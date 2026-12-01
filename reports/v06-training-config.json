@@ -1,0 +1,55 @@
+{
+  "title": "SIRIUS imaging model v0.6 candidate: training data, recipe and selection rule (declared before rendering and training)",
+  "status": "declared-before-training",
+  "declared_at_utc": "2026-12-01T22:45:00Z",
+  "external_cohorts_used": false,
+  "external_cohorts_never_read_for_training": ["BDNeuro-MRI (MRI 12K residual)", "PitNET", "BraTS-MEN"],
+  "brats_men_read_only_for": "array-hash overlap check against the selected BraTS-GLI volumes (counts only), in ml/render_v06_training.py",
+  "data": {
+    "kept_unchanged": "v0.5 pool, 8,582 images (development 4,425 + PMRAM 516 + Brain Cancer MRI 3,641), ml/train_v05.load_pool",
+    "brats_gli": {
+      "source": "ASNR-MICCAI BraTS 2023 adult glioma (BraTS-GLI) training data, Synapse syn51514132 (ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData.zip, 13,172,616,844 bytes) in syn64952532",
+      "terms": "BraTS 2023 data-use terms (CC BY-NC; cite the challenge papers; no redistribution of images)",
+      "download_rule": "whole archive downloaded (13.2 GB < the ~40 GB limit); only t1c and seg members are read",
+      "patients": "lowest timepoint per patient; 500 patients drawn with random.Random(20261202).sample(sorted patient ids, 500). The cap keeps CPU training time (~10 h) and class balance manageable; it was fixed before any image was opened",
+      "label": "glioma_tumor",
+      "slices": "t1c; tumour = seg labels 1 or 3; axial slices with tumour area >= 50% of the patient's maximum, at most 5 per patient (largest first, ties -> lower index); exclusions as in the BraTS-MEN protocol",
+      "not_brats_men": "different challenge collection with its own case IDs (BraTS-GLI-*, BraTS-MEN-*); additionally checked: no selected BraTS-GLI t1c array is byte-identical to a BraTS-MEN t1c array"
+    },
+    "ixi": {
+      "source": "IXI dataset, https://brain-development.org/ixi-dataset/ , IXI-T1.tar from https://biomedic.doc.ic.ac.uk/brain-development/downloads/IXI/IXI-T1.tar (4,840,816,640 bytes) and IXI.xls",
+      "license": "CC BY-SA 3.0",
+      "subjects": "all T1 volumes in IXI-T1.tar (T2 not used: second download of similar size and not a sequence of the evaluation cohorts' primary images)",
+      "label": "no_tumor",
+      "slices": "head mask = voxels above the volume's Otsu threshold; vertex = highest axial slice with head mask covering >= 1% of the slice; 5 axial slices at 30, 42, 54, 66, 78 mm below the vertex",
+      "skull_stripped_variant": "each IXI slice is also rendered from an approximately skull-stripped volume (Otsu foreground, 3D erosion ~5 mm, largest component, dilation ~5 mm within foreground, per-slice hole filling); voxels outside the mask set to 0, same rendering rule. Stripped variants only from IXI (BraTS-GLI is already stripped)"
+    },
+    "rendering": "exactly the rule used for the external 3D cohorts (BraTS-MEN protocol 0e8a12f / PitNET protocol 73f6f36): nibabel.as_closest_canonical, axial, full slice, window = 1st-99th percentile of nonzero voxels of the volume, 0-255 uint8, np.fliplr(np.rot90(slice)), 8-bit PNG at native resolution (ml/render_v06_training.py)",
+    "storage": "rendered images and manifest in datasets/v06/ (outside Git); only aggregate counts are committed"
+  },
+  "grouping_and_folds": {
+    "groups": "connected components of pHash Hamming distance <= 4 (as in v0.5) united with subject identity: every slice and both IXI variants of one subject stay in one fold",
+    "folds": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) on the v0.6 pool"
+  },
+  "recipe": {
+    "script": "ml/train_v06_finetune.py (imports SETTINGS, make_model, train, predict and the augmentation from the v0.5 scripts unchanged)",
+    "model": "EfficientNet-B0 ImageNet weights, full fine-tune, new 4-class head with dropout 0.2",
+    "settings": {"epochs": 8, "batch_size": 32, "lr": 0.0003, "weight_decay": 0.0001, "label_smoothing": 0.05, "augment_probability": 0.6667, "scheduler": "cosine", "seed": 42},
+    "class_balanced_loss": "cross-entropy with inverse-frequency class weights (sum / (4 * count_c)) recomputed on each training set; this is the v0.5 loss, kept identical so that the only change is the data",
+    "augmentation": "v0.5 AUGMENT unchanged (brain-mask, intensity renormalisation, gamma, zoom, translate, rotate, flip, blur)",
+    "best_epoch": "per fold, epoch with the highest validation macro-F1 (as in v0.5); final model trained on the whole pool for the median best epoch"
+  },
+  "selection_rule": {
+    "criterion": "mean grouped 5-fold CV macro-F1 on the full v0.6 pool",
+    "comparison": "v0.5 re-scored on the same folds by retraining the v0.5 recipe per fold on that fold's fit images from the v0.5 sources only (the frozen v0.5 model cannot be scored on these folds because it was trained on all v0.5 images)",
+    "decision": "v0.6 is selected iff its mean CV macro-F1 is strictly greater than the v0.5 arm's; otherwise v0.5 remains the candidate",
+    "also_reported_not_used_for_selection": ["CV macro-F1 on the development-image subset of each validation fold (comparable to the v0.5 CV dev-subset 0.988)", "CV macro-F1 on the v0.5-source subset", "per-source correct rate on BraTS-GLI, IXI, IXI-stripped validation images"],
+    "external_results_play_no_role": true
+  },
+  "limitations": [
+    "This is the second model compared on the same external cohorts; the risk of adapting choices to them rises and later external numbers are not independent validation.",
+    "The choice to add 3D-rendered and skull-stripped training data was motivated by the v0.4/v0.5 external results (the external images themselves were not used).",
+    "Skull stripping of IXI is an approximate morphological method, not a validated segmentation.",
+    "BraTS-GLI and BraTS-MEN share the BraTS pre-processing (atlas registration, 1 mm, skull stripping); stripped images in training are glioma or normal only, which may bias stripped meningioma slices toward glioma."
+  ]
+}
