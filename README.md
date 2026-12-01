@@ -225,7 +225,22 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 - **환자 단위가 아닙니다.** 환자 ID가 없어 이미지 1장을 1명처럼 취급했으므로, 같은 환자 이미지가 섞여 있다면 CI가 실제보다 좁습니다.
 - 출처가 의심스럽습니다. 원본 12,064장 중 10,278장이 Kaggle 개발 자료와 겹쳤고, 남은 1,418장도 회전·크롭 사본이나 같은 환자 이미지일 수 있습니다. 중복 제거 필터를 거친 잔존분이라 원 자료의 무작위 표본도 아닙니다.
 
-사전 등록한 BRISC 외부 평가는 1,000장 중 860장이 개발 자료와 중복되고 남은 132장 중 131장이 정상이어서 4유형 평가를 할 수 없었고, 예측도 계산하지 않았습니다. 개발에 쓰지 않은 기관의 **환자 식별자가 있는 4유형** 코호트는 아직 없습니다.
+**단일 유형 코호트 · 환자 단위** (3D MRI에서 종양 면적이 큰 슬라이스 최대 5장을 사전 규칙대로 렌더링, 환자별 확률 평균)
+
+| 코호트 | 출처 / DOI | 라이선스 | 단위 | n | 지표 | 값 | 95% CI |
+|---|---|---|---|---:|---|---:|---|
+| PitNET 뇌하수체 (축상, 주 분석) | Sci Data 2025, figshare [10.6084/m9.figshare.27894084](https://doi.org/10.6084/m9.figshare.27894084) | CC BY 4.0 | 환자 | 126 | 뇌하수체 재현율 | 0.405 | 0.323–0.492 |
+| PitNET 뇌하수체 (관상, 보조 분석) | 같은 자료 | CC BY 4.0 | 환자 | 126 | 뇌하수체 재현율 | 0.198 | 0.138–0.277 |
+| BraTS-MEN 수막종 (축상) | BraTS 2023 Meningioma, Synapse syn51514055, [arXiv:2305.07642](https://arxiv.org/abs/2305.07642) | CC BY-NC (BraTS 이용 조건) | 환자 | 943 | 수막종 재현율 | 0.172 | 0.149–0.197 |
+
+- 결과 파일: [PitNET 축상](reports/external-validation-pitnet-result.json), [PitNET 관상](reports/external-validation-pitnet-coronal-result.json), [BraTS-MEN](reports/external-validation-brats-men-result.json). 프로토콜: [PitNET](reports/external-validation-pitnet-protocol.json), [BraTS-MEN](reports/external-validation-brats-men-protocol.json). 재현율 CI는 Wilson 구간입니다.
+- PitNET은 136명 중 T1과 종양 마스크의 격자가 다른 10명을 사전 규칙대로 제외했습니다. 축상에서 126명 중 56명을 수막종, 17명을 정상으로 판정했습니다.
+- BraTS-MEN은 944명 중 1명(종양 상하 범위 3 mm 미만)을 제외했습니다. 943명 중 436명을 신경교종, 345명을 정상으로 판정했습니다. WHO 1등급 0.164, 2등급 0.185, 3등급 0.059(17명)로 등급과 무관하게 낮습니다.
+- **현재 모델은 3D MRI(특히 두개골 제거·아틀라스 정합 영상)에서 뽑은 슬라이스에 일반화되지 않습니다.** 학습 자료(두개골이 있는 2D JPEG)와 영상 형태 차이가 큰 것이 주요 원인으로 보입니다.
+- 한 유형만 있는 코호트라 재현율만 해석할 수 있고, 오탐·특이도·macro-F1은 알 수 없습니다.
+- TCIA Meningioma-SEG-CLASS는 NIH 통제 접근(dbGaP)이라 공개 경로로 받을 수 없어 평가하지 않았습니다.
+
+사전 등록한 BRISC 외부 평가는 1,000장 중 860장이 개발 자료와 중복되고 남은 132장 중 131장이 정상이어서 4유형 평가를 할 수 없었고, 예측도 계산하지 않았습니다. 개발에 쓰지 않은 기관의 **환자 식별자가 있는 4유형** 코호트는 아직 없습니다. 요약 보고서는 [external-validation.md](reports/external-validation.md)에 있습니다.
 
 준비한 도구는 다음과 같습니다.
 

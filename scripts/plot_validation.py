@@ -87,6 +87,8 @@ def external_results():
             image_level.append(r)
         elif r.get('single_class'):
             patient_level.append(r)
+    # primary analyses first, pre-registered secondary analyses (marked 보조) last
+    patient_level.sort(key=lambda r: ('보조' in r.get('short_name', ''), r.get('short_name', '')))
     return image_level, patient_level
 
 
