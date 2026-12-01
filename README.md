@@ -12,7 +12,7 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 ![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
-![Tests](https://img.shields.io/badge/JS%20tests-221%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/JS%20tests-230%20passed-brightgreen)
 ![Status](https://img.shields.io/badge/status-학습·시연용-lightgrey)
 
 </div>
@@ -108,6 +108,20 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 각 원칙을 위협 모델, 구현 파일, 회귀 테스트와 1:1로 연결한 표와 데이터 흐름도는 [개인정보 보호 설계](docs/PRIVACY_BY_DESIGN.md)에 있습니다. 이 항목들은 `npm test`와 Python 테스트로 push·PR마다 자동 확인합니다. 영상 픽셀에 찍힌 이름은 지우지 못하는 등 보호하지 못하는 범위도 같은 문서에 적었습니다.
 
+### 2-2. 보안 강화: 로컬 서버와 계정 API
+
+보낼 데이터를 줄인 데 더해, 남은 통로인 로컬 서버와 (기본 꺼짐) 메일 인증 API도 막았습니다.
+
+| 위협 | 구현 |
+|---|---|
+| 다른 사이트가 화면·API를 이용 | CSP·COOP·CORP, Host·Origin 검사, API는 `POST` + JSON만 허용 |
+| 호출 제한 우회 | 위조 가능한 `X-Forwarded-For`는 프록시를 명시할 때만 신뢰, 제한 기록을 한꺼번에 지우지 않음 |
+| 인증번호 무차별 대입 | 티켓 하나당 5회 시도, 인증번호·가입 티켓 종류 구분 |
+| 등록부 유출 | 이메일 지문을 서버 비밀키 HMAC-SHA256으로 저장, 비밀 파일은 소유자 전용 권한 |
+| 비정상 응답·느린 요청 | 분석 서버 응답 크기·형식 검증, 요청 수신 시간 제한 |
+
+각 항목의 회귀 테스트는 `test/security-hardening.test.js`에 있고, 위협별 대응표는 [개인정보 보호 설계](docs/PRIVACY_BY_DESIGN.md#4-위협--대응--코드--테스트)에 이어서 적었습니다.
+
 <br />
 
 ## 3. 근거
@@ -178,7 +192,7 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 | 간단 시야 체크 | **한 눈씩 4방향** |
 | 정밀 시야 지도 (기본 / 안장결절) | **28점 / 34점** (눈마다) |
 | 진료 요약 출력 | **A4 1페이지** |
-| JavaScript 회귀 테스트 | **221개 통과** (`npm test`, Node 22에서 2026-12-01 재실행 확인) |
+| JavaScript 회귀 테스트 | **230개 통과** (`npm test`, 2026-12-02 재실행 확인) |
 | Python 단위 테스트 | **37개** (모델 검증·개인정보 처리, GitHub Actions에서 실행) |
 | 실제 브라우저 검증 화면 | **데스크톱 + 390px 모바일** |
 
@@ -357,7 +371,7 @@ GMAIL_USER=your-address@gmail.com
 GMAIL_APP_PASSWORD=your-app-password
 ```
 
-다른 SMTP 서버를 쓰려면 `SMTP_HOST`, `SMTP_PORT`를 추가합니다. Resend를 사용하려면 Gmail 항목을 비우고 `RESEND_API_KEY`, `MAIL_FROM`을 설정합니다. 제공업체의 발송·도메인 정책을 확인하세요. `AUTH_SECRET`은 서버가 생성한 값을 유지합니다. `.env.local`은 Git에 올리지 않습니다.
+다른 SMTP 서버를 쓰려면 `SMTP_HOST`, `SMTP_PORT`를 추가합니다. Resend를 사용하려면 Gmail 항목을 비우고 `RESEND_API_KEY`, `MAIL_FROM`을 설정합니다. 제공업체의 발송·도메인 정책을 확인하세요. `AUTH_SECRET`은 서버가 생성한 값을 유지합니다(32자 미만이면 시작 시 경고). `.env.local`은 Git에 올리지 않습니다. 역방향 프록시 뒤에 둘 때만 `TRUST_PROXY=true`를 설정하세요. 그 밖에는 `X-Forwarded-For`를 무시하고 실제 연결 주소로 호출을 제한합니다.
 
 ## 선택: Python 분석 서버
 
