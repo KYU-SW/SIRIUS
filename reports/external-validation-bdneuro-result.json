@@ -1,4 +1,5 @@
 {
+  "short_name": "BDNeuro-MRI",
   "unit_of_analysis": "IMAGE-LEVEL. No patient identifiers: patient_id = audit input_sha256, so every patient_level / patient-cluster field below is identical to image level and is NOT a patient-level result.",
   "cohort": "BDNeuro-MRI (MRI 12K) residual 1,418 images, DOI 10.17632/zwr4ntf94j, CC BY 4.0",
   "by_site_means": "folder of origin in the source (Train/Test)",
