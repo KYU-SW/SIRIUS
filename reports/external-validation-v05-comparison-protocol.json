@@ -1,0 +1,54 @@
+{
+  "title": "SIRIUS imaging model v0.5 candidate vs v0.4: single pre-registered external comparison",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-01T21:05:40Z",
+  "frozen_model": {
+    "name": "v0.5 candidate: EfficientNet-B0 fully fine-tuned (ml/train_v05_finetune.py), experiment run-010-v05-finetune",
+    "architecture": "efficientnet_b0_finetuned (loader: ml/cnn_backend.EfficientNetFinetuned)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "model.pth": "3fcfb81f3c83d0ea48b480894829de70a4890d1d18cbc994670ecb26f0c1c69e"
+    },
+    "preprocessing": "ml/infer_server.py analyze() (EfficientNet-B0 ImageNet transform: resize 256, center crop 224); argmax, no threshold, no test-time augmentation"
+  },
+  "reference_model": {
+    "name": "v0.4 active model (efficientnet_b0 frozen features + logistic head)",
+    "files_sha256": {
+      "classifier.joblib": "bbb7e7d7624fd24d0ea1352d48207a14c1e04097d30e09cb1117feaa409b5952",
+      "backbone.pth": "29483d25900e6e0894d8f2fb8ad30158f5b957cdae3ee7fa6ea1d7fca4c107f9"
+    },
+    "results": "already recorded in reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-result.json"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "how_v05_was_chosen": {
+    "rule": "highest mean grouped 5-fold CV macro-F1 on the training pool only; external cohorts never read during training, augmentation design, calibration or selection",
+    "training_pool": "8,582 images: development train 4,425 (run-004-grouped) + PMRAM 516 + Brain Cancer MRI 3,641 (after exact/pHash<=4 audits against development data and against the BDNeuro eligible images)",
+    "candidates_and_cv_macro_f1": {
+      "stage1 R0 v0.4 recipe (dev only), best C=0.01": 0.9000,
+      "stage1 R1 pool, no augmentation, C=0.1": 0.9523,
+      "stage1 R2 pool + domain augmentation, C=0.1": 0.9369,
+      "stage2 EfficientNet-B0 full fine-tune, pool + domain augmentation (p=2/3), class-weighted loss": 0.9912
+    },
+    "winner": "stage2 fine-tune (CV macro-F1 0.9912 +/- 0.0019; development-subset 0.9878)",
+    "final_training": "whole pool, 8 epochs (median best epoch across folds)"
+  },
+  "cohorts_and_manifests": {
+    "bdneuro (image level)": {"protocol": "reports/external-validation-bdneuro-protocol.json", "manifest_sha256": "26cba27aa99ff6a25a9481987636f975171a92b91b193fecfdb2e003b1e9aaa4"},
+    "pitnet axial (patient level, primary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "220f1e7ab5b6dcb643f9e4410efb38003ca0a289394c9f39febe423d36513160"},
+    "pitnet coronal (patient level, secondary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "a317016b8de7e18de44a75b7348bc917137b16f4f6dfa78dd0b9c7ace4d905e7"},
+    "brats-men axial (patient level)": {"protocol": "reports/external-validation-brats-men-protocol.json", "manifest_sha256": "90b07b18ba3508cc5e467ce01038e5c95d21874cc98ce31d8805c925327002df"}
+  },
+  "procedure": "Exactly one v0.5 model is evaluated, once, on the identical manifests and rendered images used for v0.4, with ml/evaluate_external_cohort.py (this protocol file as --protocol, so the model hash is checked), 2000 bootstrap resamples, seed 0. No other v0.5 candidate is evaluated externally. Outputs: reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-v05-result.json.",
+  "metrics": {
+    "bdneuro": "image-level macro-F1 (primary) and accuracy with bootstrap CI; per-class recall with Wilson CI",
+    "pitnet / brats-men": "patient-level recall with Wilson CI (primary); slice-level recall with patient-cluster bootstrap CI; predicted-class distribution; BraTS-MEN by WHO grade",
+    "comparison": "v0.5 minus v0.4 differences reported descriptively next to both CIs; no significance claim"
+  },
+  "decision_rules": "Neither model is promoted to the app on the basis of these results alone; whichever way the numbers go they are reported as obtained. No thresholds, calibration, TTA or re-selection after seeing them.",
+  "limitations": [
+    "The choice to try domain augmentation and fine-tuning was motivated by the poor v0.4 external results (the external images themselves were not used).",
+    "Selection by internal CV on 2D JPEG folds does not reward robustness to 3D-rendered slices.",
+    "PMRAM and Brain Cancer MRI are Bangladeshi collections like BDNeuro-MRI; patient overlap cannot be checked.",
+    "All limitations of the individual cohort protocols apply (image-level BDNeuro, single-class PitNET/BraTS-MEN)."
+  ]
+}
