@@ -53,7 +53,9 @@ def load_pool_v06(root):
 
 
 def groups_v06(pool, threshold=4):
-    """Connected components of (pHash Hamming distance <= threshold) OR (same subject)."""
+    """Connected components of (same subject) OR (pHash Hamming distance <= threshold where at least one image is from
+    a 2D source without subject IDs). Two rendered 3D slices are linked only through their subject: between different
+    subjects, pHash similarity of rendered axial slices reflects anatomy, not duplication (amendment before training)."""
     n = len(pool)
     parent = np.arange(n)
 
@@ -69,8 +71,12 @@ def groups_v06(pool, threshold=4):
             parent[a] = b
 
     values = np.asarray([int(r['phash'], 16) for r in pool], dtype=np.uint64)
+    flat = np.asarray([r['subject'] is None for r in pool])
     for i in range(1, n):
-        for j in np.nonzero(np.bitwise_count(values[:i] ^ values[i]) <= threshold)[0]:
+        close = np.bitwise_count(values[:i] ^ values[i]) <= threshold
+        if not flat[i]:
+            close &= flat[:i]
+        for j in np.nonzero(close)[0]:
             union(i, int(j))
     first = {}
     for i, r in enumerate(pool):

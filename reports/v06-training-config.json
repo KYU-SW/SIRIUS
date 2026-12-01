@@ -30,7 +30,8 @@
   },
   "grouping_and_folds": {
     "groups": "connected components of pHash Hamming distance <= 4 (as in v0.5) united with subject identity: every slice and both IXI variants of one subject stay in one fold",
-    "folds": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) on the v0.6 pool"
+    "folds": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42) on the v0.6 pool",
+    "amendment_before_training": "2026-12-02T01:45Z: the declared grouping chained 355 IXI subjects (and 110 BraTS-GLI slices) into one 3,700-image component, because rendered axial slices of different subjects have pHash distance <= 4 by anatomy, giving one validation fold of 5,634 images. The run was stopped during its first epoch (no validation score had been computed) and the rule amended: rendered 3D slices are grouped by subject; pHash <= 4 links are kept only where at least one image comes from a 2D source without subject IDs. Result: 8,842 groups (largest 32 images), folds of 3,377-3,378 validation images. 5 rendered images were byte-identical to another pool image (sha256 de-duplication, as in v0.5) and dropped, pool 16,886."
   },
   "recipe": {
     "script": "ml/train_v06_finetune.py (imports SETTINGS, make_model, train, predict and the augmentation from the v0.5 scripts unchanged)",
