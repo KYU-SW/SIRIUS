@@ -1,0 +1,43 @@
+{
+  "title": "SIRIUS imaging model: external cohort, patient-level validation protocol",
+  "status": "registered-not-executed",
+  "registered_on": "2026-12-01",
+  "purpose": "Estimate how the frozen reference-only MRI type classifier behaves on patients from a source never used in development. This is not a clinical validation and does not support diagnostic use.",
+  "frozen_model": {
+    "architecture": "efficientnet_b0",
+    "files_sha256": {
+      "classifier.joblib": "bbb7e7d7624fd24d0ea1352d48207a14c1e04097d30e09cb1117feaa409b5952",
+      "backbone.pth": "29483d25900e6e0894d8f2fb8ad30158f5b957cdae3ee7fa6ea1d7fca4c107f9"
+    }
+  },
+  "selection_or_training_on_this_dataset": false,
+  "cohort_requirements": [
+    "Source institution or collection not used in any development, selection or earlier exploratory test set (Figshare, Sartaj, Br35H, Masoud 7023, BRISC and their re-packagings are excluded).",
+    "Every image carries a source patient identifier; images without one are excluded, not imputed.",
+    "Labels come from radiology report review, with pathology confirmation recorded separately where available (README section 3-4 cohort criteria).",
+    "At least 20 patients per class before a four-class result is reported; otherwise only the classes that meet the minimum are described.",
+    "Cohort access under the data provider's terms and the responsible institution's IRB or data-use agreement; no data enters Git."
+  ],
+  "leakage_checks": [
+    "Patient identifiers hashed with a private salt (HMAC-SHA256) and intersected with development patient digests where those exist; any overlap stops the run.",
+    "Image-level exact (grayscale128 SHA-256) and perceptual (pHash Hamming <= 4) overlap against development audits via ml/audit_candidate.py before predictions are computed."
+  ],
+  "unit_of_analysis": "patient: per-patient mean of image probabilities, one label per patient (patients with conflicting labels are rejected)",
+  "primary_metric": "patient-level macro-F1 over classes meeting the minimum",
+  "secondary_metrics": [
+    "patient-level accuracy, per-class precision/recall/F1, confusion matrix",
+    "image-level metrics with 95% patient-cluster bootstrap intervals (2000 resamples, seed 0)",
+    "patient-level metrics by acquisition site"
+  ],
+  "reporting": [
+    "Publish aggregate JSON only (ml/evaluate_external_cohort.py output); never publish patient digests, image paths or per-image predictions.",
+    "Report negative or inconclusive results as they are; do not retrain or re-select on this cohort and then report it as external."
+  ],
+  "known_limitations": [
+    "Public development data has no patient identifiers, so development-side patient overlap can only be checked when the external provider and development sources share identifiers; otherwise only image-level overlap is checked.",
+    "The classifier reads single 2D JPEG/PNG slices; DICOM series, sequence type and slice selection are not modelled.",
+    "A four-type slice classifier does not estimate meningioma location, size or growth, which SIRIUS takes from the radiology report entered by the user."
+  ],
+  "execution": "ml/evaluate_external_cohort.py",
+  "tests": "ml/test_patient_eval.py"
+}
