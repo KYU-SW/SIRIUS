@@ -52,12 +52,19 @@ def internal_rows():
         rows.append((label, m['mean_macro_f1'], m.get('std_macro_f1'), key == active))
     sirius = load('sirius-grouped-cross-validation.json')
     rows.append(('SiriusNet 자체 CNN (후보, 미적용)', sirius['mean_macro_f1'], sirius.get('std_macro_f1'), False))
+    if (REPORTS / 'model-selection-v05.json').exists():
+        v05 = load('model-selection-v05.json')
+        r0 = max((v for k, v in v05['stage1_frozen_features'].items() if k.startswith('R0')), key=lambda v: v['mean_macro_f1'])
+        n = v05['pool_total']
+        rows.append((f'[확장 풀 {n:,}장] v0.4 방식 (R0)', r0['mean_macro_f1'], r0['std_macro_f1'], False))
+        s2 = v05['stage2_finetune']
+        rows.append((f'[확장 풀 {n:,}장] v0.5 후보\nEfficientNet-B0 미세조정', s2['mean_macro_f1'], s2['std_macro_f1'], False))
     return rows
 
 
 def plot_internal():
     rows = internal_rows()
-    fig, ax = plt.subplots(figsize=(8.4, 4.6))
+    fig, ax = plt.subplots(figsize=(8.8, 1.2 + 0.68 * len(rows)))
     y = list(range(len(rows)))[::-1]
     for yi, (label, mean, std, active) in zip(y, rows):
         ax.barh(yi, mean, color=ACTIVE if active else OTHER, height=0.6,
@@ -73,16 +80,24 @@ def plot_internal():
     ax.set_title('내부 검증 (그룹 5분할 교차검증) · Macro-F1', fontsize=13, loc='left', color=INK)
     for side in ('top', 'right'):
         ax.spines[side].set_visible(False)
-    fig.text(0.01, 0.01, '이미지 단위·환자 ID 없음. 임상 성능 아님.', fontsize=9, color=MUTED)
+    note = '이미지 단위·환자 ID 없음. 임상 성능 아님.'
+    if len(rows) > 5:
+        note += ' [확장 풀] 막대는 다른 자료·분할에서 계산해 위 5개와 직접 비교할 수 없음.'
+    fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(OUT / 'internal-validation.png', dpi=200)
     plt.close(fig)
 
 
 def external_results():
+    """Pair each v0.4 result with its v0.5 counterpart (…-v05-result.json) when that file exists."""
     image_level, patient_level = [], []
     for path in sorted(glob.glob(str(REPORTS / 'external-validation-*-result.json'))):
+        if path.endswith('-v05-result.json'):
+            continue
         r = json.loads(Path(path).read_text(encoding='utf-8'))
+        v05_path = Path(path[:-len('-result.json')] + '-v05-result.json')
+        r['_v05'] = json.loads(v05_path.read_text(encoding='utf-8')) if v05_path.exists() else None
         if r.get('unit_of_analysis', '').startswith('IMAGE-LEVEL'):
             image_level.append(r)
         elif r.get('single_class'):
@@ -92,14 +107,24 @@ def external_results():
     return image_level, patient_level
 
 
-def bar(ax, x, value, ci, color, label_n):
+def one_bar(ax, x, value, ci, color, width, alpha=1.0, small=False):
     lo, hi = ci
-    ax.bar(x, value, color=color, width=0.62, yerr=[[value - lo], [hi - value]],
-           error_kw={'ecolor': INK, 'capsize': 4, 'lw': 1})
+    ax.bar(x, value, color=color, alpha=alpha, width=width, yerr=[[value - lo], [hi - value]],
+           error_kw={'ecolor': INK, 'capsize': 3, 'lw': 1})
+    size = 8 if small else 9.5
     if lo > 0.12:
-        ax.text(x, lo - 0.03, f'{value:.3f}', ha='center', va='top', fontsize=9.5, color='white', fontweight='bold')
+        ax.text(x, lo - 0.03, f'{value:.3f}', ha='center', va='top', fontsize=size, color='white' if alpha == 1 else INK, fontweight='bold')
     else:
-        ax.text(x, hi + 0.025, f'{value:.3f}', ha='center', fontsize=9.5, color=INK)
+        ax.text(x, hi + 0.025, f'{value:.3f}', ha='center', fontsize=size, color=INK)
+
+
+def bar(ax, x, value, ci, color, label_n, v05=None):
+    """v0.4 alone, or v0.4 (light) and v0.5 (solid) side by side."""
+    if v05 is None:
+        one_bar(ax, x, value, ci, color, 0.62)
+    else:
+        one_bar(ax, x - 0.2, value, ci, color, 0.38, alpha=0.4, small=True)
+        one_bar(ax, x + 0.2, v05[0], v05[1], color, 0.38, small=True)
     ax.text(x, -0.13, label_n, ha='center', va='top', fontsize=8, color=MUTED, transform=ax.get_xaxis_transform())
 
 
@@ -130,16 +155,20 @@ def plot_external():
         if kind == 'image':
             n = data['image_level']['n']
             ci = data['image_level_ci']
+            v = data['_v05']
             for i, key in enumerate(('accuracy', 'macro_f1')):
-                bar(ax, i, data['image_level'][key], ci[key], SLOTS[i], f'n={n:,}장')
+                bar(ax, i, data['image_level'][key], ci[key], SLOTS[i], f'n={n:,}장',
+                    (v['image_level'][key], v['image_level_ci'][key]) if v else None)
             ax.set_xticks([0, 1])
             ax.set_xticklabels(['정확도', 'macro-F1'], fontsize=9.5)
             style(ax, f"{data['short_name']}\n이미지 단위 (4유형)")
         elif kind == 'recall':
             block = data['recall_wilson_95']['image_level']
+            vb = data['_v05']['recall_wilson_95']['image_level'] if data['_v05'] else None
             names = [c for c in CLASS_KO if c in block]
             for i, c in enumerate(names):
-                bar(ax, i, block[c]['recall'], block[c]['wilson_95'], SLOTS[i], f"n={block[c]['n']:,}장")
+                bar(ax, i, block[c]['recall'], block[c]['wilson_95'], SLOTS[i], f"n={block[c]['n']:,}장",
+                    (vb[c]['recall'], vb[c]['wilson_95']) if vb else None)
             ax.set_xticks(range(len(names)))
             ax.set_xticklabels([CLASS_KO[c] for c in names], fontsize=9.5)
             style(ax, f"{data['short_name']} 유형별 재현율\n(이미지 단위, Wilson 95% CI)")
@@ -147,12 +176,19 @@ def plot_external():
             for i, r in enumerate(data):
                 c = r['single_class']
                 b = r['recall_wilson_95']['patient_level'][c]
-                bar(ax, i, b['recall'], b['wilson_95'], SLOTS[i % len(SLOTS)], f"n={b['n']}명")
+                vb = r['_v05']['recall_wilson_95']['patient_level'][c] if r['_v05'] else None
+                bar(ax, i, b['recall'], b['wilson_95'], SLOTS[i % len(SLOTS)], f"n={b['n']}명",
+                    (vb['recall'], vb['wilson_95']) if vb else None)
             ax.set_xticks(range(len(data)))
             ax.set_xticklabels([r['short_name'] for r in data], fontsize=9)
             style(ax, '단일 유형 코호트\n환자 단위 재현율 (Wilson 95% CI)')
     axes[0].set_ylabel('값 (0–1)', fontsize=10)
     fig.suptitle('외부 검증 (모델 고정, 개발에 쓰지 않은 공개 자료)', fontsize=13, x=0.01, ha='left', color=INK)
+    if any(r['_v05'] for r in image_level + patient_level):
+        from matplotlib.patches import Patch
+        fig.legend(handles=[Patch(color=MUTED, alpha=0.4, label='v0.4 (현재 모델, 각 막대 왼쪽 연한 색)'),
+                            Patch(color=MUTED, label='v0.5 후보 (미세조정, 오른쪽 진한 색)')],
+                   loc='upper right', ncol=2, fontsize=9, frameon=False)
     note = ('이미지 단위 결과(환자 ID 없음)는 환자 단위가 아니며, 정확도·macro-F1 오차 막대는 부트스트랩 95% CI입니다. '
             '단일 유형 코호트는 재현율만 해석 가능하고 오탐·특이도는 알 수 없습니다. 임상 성능 아님.')
     fig.text(0.01, 0.01, note, fontsize=8, color=MUTED, wrap=True)
