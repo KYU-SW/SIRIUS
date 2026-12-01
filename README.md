@@ -1,8 +1,7 @@
 <div align="center">
 
-<!-- 팀 로고: docs/images/logo.png 위치에 로고 파일을 넣은 뒤 아래 줄의 주석을 해제하면 표시됩니다
-<img src="docs/images/logo.png" alt="SIRIUS 팀 로고" width="180" />
--->
+<!-- 팀 로고: docs/images/logo.png 파일을 바꾸면 로고가 바뀝니다 -->
+<img src="docs/images/logo.png" alt="SIRIUS 팀 로고" width="320" />
 
 # SIRIUS
 
@@ -25,14 +24,16 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 
 ## 🖥️ 웹 화면
 
-<!-- 웹 화면 캡처를 docs/images/ 폴더에 아래 파일명으로 넣으면 표시됩니다. 파일명은 자유롭게 바꿔도 됩니다. -->
+<!-- 웹 화면 캡처는 docs/images/ 폴더에 있습니다. 같은 파일명으로 바꿔 넣으면 갱신됩니다. -->
 
-<!-- 캡처 파일을 넣은 뒤 아래 표의 주석을 해제하세요
+<img src="docs/images/screen-landing.png" alt="SIRIUS 시작 화면" width="100%" />
+
 | 로그인 | 위치·MRI 입력 | 자가 체크 | 진료 요약 |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/screen-login.png" width="200" /> | <img src="docs/images/screen-location.png" width="200" /> | <img src="docs/images/screen-check.png" width="200" /> | <img src="docs/images/screen-summary.png" width="200" /> |
 | 이메일 없는 기기 전용 계정 | 판독지 기준 위치·크기·촬영일 | 빠르게·박자 두드리기 · 시야 검사 | 기준점 대비 변화 · 인쇄용 1페이지 |
--->
+
+> 화면의 계정·종양 위치·MRI 크기는 캡처용 가상 데이터입니다. 로컬 서버(`npm start`)에서 실제로 실행해 2026-12-01에 캡처했습니다.
 
 <br />
 
@@ -214,6 +215,14 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 - [외부 코호트·환자 단위 검증 계획](docs/VALIDATION_PLAN.md): 코호트 조건, 누수 점검, 환자 단위 지표, 한계
 - [사전 등록 프로토콜](reports/patient-level-validation-protocol.json): 모델 해시 고정, 유형별 최소 20명, 재학습 금지
 - `ml/evaluate_external_cohort.py`, `ml/patient_eval.py`: 환자 ID 비가역 처리, 환자 단위 집계, 환자 군집 부트스트랩 95% 신뢰구간, 기관별 지표 (`ml/test_patient_eval.py` 9건)
+
+#### 외부 검증 그래프
+
+> 이미지 경로 · `docs/images/external-validation.png` (외부 코호트 평가를 실행한 뒤 추가)
+
+<!-- 파일을 추가한 뒤 아래 이미지 줄의 주석을 해제하면 그래프가 표시됩니다.
+![외부 검증 그래프](docs/images/external-validation.png)
+-->
 
 ### 참고 문헌
 
