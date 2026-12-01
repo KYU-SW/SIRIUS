@@ -1,0 +1,79 @@
+{
+  "title": "SIRIUS imaging model: external IMAGE-LEVEL validation on BDNeuro-MRI (MRI 12K) residual images",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-01T10:22:00Z",
+  "unit_of_analysis": "image (IMAGE-LEVEL, not patient-level): the source provides no patient identifiers, so each image is its own cluster (patient_id := audit input_sha256)",
+  "source": {
+    "name": "BDNeuro-MRI (formerly 'Brain tumor MRI dataset', Epic & CSCR Hospital, Bangladesh), referred to in this repository as MRI 12K",
+    "doi": "10.17632/zwr4ntf94j",
+    "landing_page": "https://data.mendeley.com/datasets/zwr4ntf94j",
+    "obtained_via": "Kaggle mirror https://www.kaggle.com/datasets/arvinthcinmayangk/mendely-brain-tumor (folder 'Epic and CSCR hospital Dataset/{Train,Test}/{glioma,meningioma,notumor,pituitary}')",
+    "license": "CC BY 4.0 (as stated on the Mendeley Data record)",
+    "archive_sha256": {
+      "datasets/brain-tumor-12k.zip": "b42eda8bdffeac0a2463a288b942a759dcff8e02469a2c73db45a0ab3c31d807"
+    },
+    "audit_sha256": {
+      "datasets/12k-overlap-audit.json (full audit with per-image records, kept outside Git)": "9df794d807597423fce3384efd153cf2c9da5e16dd315ddd3bb6b1bf3446642c",
+      "reports/12k-overlap-audit.json (aggregate copy in Git)": "567a1c8877e5ef3885f4ff8e73ae2704cf36a8d1247369ee3235d81ead7d068f"
+    }
+  },
+  "frozen_model": {
+    "architecture": "efficientnet_b0 frozen ImageNet features + logistic regression head (ml/model_meta.json v0.4)",
+    "torch_version": "2.15.0+cpu",
+    "sklearn_version": "1.9.1",
+    "files_sha256": {
+      "classifier.joblib": "bbb7e7d7624fd24d0ea1352d48207a14c1e04097d30e09cb1117feaa409b5952",
+      "backbone.pth": "29483d25900e6e0894d8f2fb8ad30158f5b957cdae3ee7fa6ea1d7fca4c107f9"
+    },
+    "preprocessing": "ml/infer_server.py analyze() unchanged; argmax of the four class probabilities, no threshold"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "prior_use_of_this_dataset": "Overlap audit only (connected-component-reference-exclusion-v2). reports/dataset-candidates.md records that no predictions or training were performed on it before this registration.",
+  "eligibility": {
+    "rule": "records of datasets/12k-overlap-audit.json whose 'excluded' is null/absent (i.e. survived exact SHA, pHash<=4 reference overlap, reference-linked group, internal duplicate and mixed-label exclusion)",
+    "expected_counts_verified_before_prediction": {
+      "total": 1418,
+      "glioma": 580,
+      "meningioma": 299,
+      "notumor": 221,
+      "pituitary": 318,
+      "by_split": {
+        "Train": {"glioma": 464, "meningioma": 170, "notumor": 221, "pituitary": 318},
+        "Test": {"glioma": 116, "meningioma": 129, "notumor": 0, "pituitary": 0}
+      }
+    },
+    "integrity_check": "audit fingerprint (ml/audit_dataset.fingerprint) recomputed for all 1,418 files before prediction: 0 mismatches",
+    "excluded_by_audit": {
+      "exact-reference-overlap": 6366,
+      "perceptual-reference-overlap": 3912,
+      "reference-linked-perceptual-group": 51,
+      "duplicate-candidate-group": 300,
+      "mixed-label-perceptual-group": 17
+    },
+    "label_map": {
+      "glioma": "glioma_tumor",
+      "meningioma": "meningioma_tumor",
+      "pituitary": "pituitary_tumor",
+      "notumor": "no_tumor"
+    }
+  },
+  "primary_metric": "image-level macro-F1 over the four classes",
+  "secondary_metrics": [
+    "image-level accuracy",
+    "per-class precision / recall / F1 and 4x4 confusion matrix",
+    "95% CI for accuracy and macro-F1: cluster bootstrap with one image per cluster (ml/evaluate_external_cohort.py, 2000 resamples, seed 0, percentile)",
+    "95% Wilson score interval for each per-class recall, computed from the confusion matrix",
+    "by folder of origin (site field = 'Train' or 'Test'); the authors' Test folder retains only glioma and meningioma after the audit, so its macro-F1 is over 2 classes and is descriptive only"
+  ],
+  "decision_rules": "None. No thresholds, calibration, class re-weighting or model changes are chosen on this cohort. Results are reported as obtained, including poor performance.",
+  "limitations": [
+    "IMAGE-LEVEL only: no patient identifiers, so several images of one patient may remain and the CIs (one image per cluster) are too narrow if images are correlated.",
+    "Provenance is suspect: 10,278 of 12,064 images (exact 6,366 + perceptual 3,912) duplicate the Kaggle development data, and file names such as 'Tr-pi_*.jpg' follow the Kaggle naming; the remaining 1,418 images may still be rotated, cropped or otherwise augmented copies or same-patient neighbours of development images.",
+    "The residual set is shaped by the exclusion filter (not a random sample of the source), so class mix and difficulty differ from the source and from clinical practice.",
+    "Labels are folder names from the dataset authors; no radiology report or pathology confirmation is available to us.",
+    "Single 2D JPEG slices; sequence and plane are not recorded.",
+    "This is not a clinical validation and does not support diagnostic use."
+  ],
+  "reporting": "Aggregate JSON only (reports/external-validation-bdneuro-result.json). No image paths, digests or per-image predictions enter Git.",
+  "execution": "ml/evaluate_external_cohort.py --manifest <outside Git> --protocol reports/external-validation-bdneuro-protocol.json --model-dir <active model dir> --bootstrap 2000"
+}

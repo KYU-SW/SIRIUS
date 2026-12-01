@@ -1,0 +1,51 @@
+{
+  "title": "SIRIUS imaging model: external PATIENT-LEVEL validation on pituitary neuroendocrine tumour MRI (single class)",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-01T10:50:00Z",
+  "source": {
+    "name": "Mapping pituitary neuroendocrine tumors: an annotated MRI dataset profiling tumor and carotid characteristics (Sci Data 2025, PMC11735639)",
+    "doi": "10.6084/m9.figshare.27894084.v1",
+    "api_record": "https://api.figshare.com/v2/articles/27894084",
+    "license_field": "CC BY (https://creativecommons.org/licenses/by/4.0/), value 52, read from the figshare API on 2026-12-01",
+    "archive": "Pituitary_MRI_tumor_carotids.zip, figshare file 50793273, 47,245,902,155 bytes, 533 members (136 [pid]_T1, 135 [pid]_tumor_f + 1 [pid]_tumor masks, carotid masks, T2 for 100 patients, __MACOSX entries)",
+    "download_method": "Only [pid]_T1.nii.gz and the tumour mask member of each patient are read from the remote zip with HTTP Range requests (about 32.3 GB); other members are not downloaded. Data kept outside Git under datasets/external/pitnet."
+  },
+  "pre_prediction_inspection": "Only patient 1 was opened before registration, to check file layout: T1 and tumour mask share the same grid (499x404x342, 0.5 mm isotropic, RAS affine identical), mask values {0,1}. No predictions were computed before this registration.",
+  "frozen_model": {
+    "architecture": "efficientnet_b0 frozen ImageNet features + logistic regression head (ml/model_meta.json v0.4)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "classifier.joblib": "bbb7e7d7624fd24d0ea1352d48207a14c1e04097d30e09cb1117feaa409b5952",
+      "backbone.pth": "29483d25900e6e0894d8f2fb8ad30158f5b957cdae3ee7fa6ea1d7fca4c107f9"
+    },
+    "preprocessing": "ml/infer_server.py analyze() unchanged on the rendered PNG; argmax, no threshold"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "sequence": "[pid]_T1.nii.gz, described by the authors as contrast-enhanced T1",
+  "slice_rendering_rule": {
+    "loading": "nibabel load -> nibabel.as_closest_canonical (RAS+). Tumour mask = [pid]_tumor_f.nii.gz, or [pid]_tumor.nii.gz when that is the only mask; voxels > 0 are tumour. T1 and mask must have the same shape and affine (atol 1e-3 mm) or the patient is excluded.",
+    "primary_plane": "axial (slices along the S axis)",
+    "secondary_plane": "coronal (slices along the A axis), pre-registered secondary analysis, reported separately",
+    "slice_selection": "per plane: tumour-mask area per slice; keep slices with area >= 50% of that patient's maximum area in that plane; if more than 5, keep the 5 with the largest area (ties broken by lower slice index)",
+    "rendering": "full slice, not cropped; intensities clipped to the 1st and 99th percentile of all nonzero voxels of the patient's T1 volume and scaled linearly to 0-255 uint8; orientation radiological: axial = anterior up, patient right on image left; coronal = superior up, patient right on image left; saved as 8-bit grayscale PNG at native voxel resolution (model resizes)",
+    "exclusions": "patient excluded and counted if: a volume fails to load, T1/mask grids differ, the mask is empty, or the tumour extent along the plane normal is < 3 mm (fewer than 3 mm / slice thickness slices containing tumour), the last criterion applied per plane"
+  },
+  "manifest": "label pituitary_tumor for every image; patient_id = figshare pid (hashed with a private salt by the script); site = 'pitnet'",
+  "aggregation": "patient = mean of its slice probabilities, argmax (ml/patient_eval.py)",
+  "primary_metric": "patient-level recall (sensitivity) for pituitary_tumor on the axial analysis, with 95% Wilson interval; image-level accuracy (= slice-level recall) with 95% patient-cluster bootstrap CI (2000 resamples, seed 0)",
+  "secondary_metrics": [
+    "distribution of patient-level and slice-level predicted classes",
+    "the same metrics for the coronal analysis"
+  ],
+  "not_interpretable": "Only one class is present, so macro-F1, four-class accuracy, precision and specificity are not interpretable and are not reported as results (the script still writes them).",
+  "decision_rules": "None. No thresholds, calibration or model changes are chosen on this cohort; results are reported as obtained.",
+  "limitations": [
+    "Single-class cohort: measures only how often pituitary tumours are called pituitary; says nothing about false positives.",
+    "Volumes are resampled to 0.5 mm isotropic by the authors; the 5 largest slices are adjacent and nearly identical, so slices are not independent views.",
+    "Full-FOV slices from 3D volumes rendered by us differ from the JPEG slices the model was trained on (windowing, plane, field of view, contrast).",
+    "Development data had no patient identifiers, so patient overlap with development cannot be checked; this is an independent collection by its source description.",
+    "Not a clinical validation; does not support diagnostic use."
+  ],
+  "reporting": "Aggregate JSON only (reports/external-validation-pitnet-result.json). No pids, digests, image paths or per-image predictions enter Git.",
+  "execution": "render script (outside Git, rule above) -> ml/evaluate_external_cohort.py --manifest <outside Git> --protocol reports/external-validation-pitnet-protocol.json --model-dir <active model dir> --bootstrap 2000"
+}

@@ -37,7 +37,9 @@ CNN_ASSETS = {
     'mobilenet_v3_small': ['classifier.joblib', 'backbone.pth'],
     'mobilenet_v3_small_finetuned': ['model.pth'],
     'efficientnet_b0': ['classifier.joblib', 'backbone.pth'],
+    'efficientnet_b0_finetuned': ['model.pth'],
 }
+TORCH_ONLY = {'mobilenet_v3_small_finetuned', 'efficientnet_b0_finetuned'}
 
 
 def load_model():
@@ -50,7 +52,7 @@ def load_model():
     architecture = meta.get('architecture')
     if architecture and architecture not in CNN_ASSETS:
         sys.exit('Unsupported model architecture')
-    if architecture != 'mobilenet_v3_small_finetuned' and meta.get("sklearn_version") != sklearn.__version__:
+    if architecture not in TORCH_ONLY and meta.get("sklearn_version") != sklearn.__version__:
         sys.exit(
             f"scikit-learn 버전이 다릅니다 (모델 {meta.get('sklearn_version', '정보 없음')} / 설치 {sklearn.__version__}).\n"
             "  pip install -r requirements.txt  를 다시 실행하세요."
@@ -61,8 +63,9 @@ def load_model():
             with open(os.path.join(MODEL_DIR, filename), 'rb') as fh:
                 if not expected or hashlib.sha256(fh.read()).hexdigest() != expected:
                     sys.exit(f'{filename} does not match model metadata')
-        from cnn_backend import MobileClassifier, TorchMRIClassifier
-        backend = TorchMRIClassifier if architecture == 'mobilenet_v3_small_finetuned' else MobileClassifier
+        from cnn_backend import EfficientNetFinetuned, MobileClassifier, TorchMRIClassifier
+        backend = {'mobilenet_v3_small_finetuned': TorchMRIClassifier,
+                   'efficientnet_b0_finetuned': EfficientNetFinetuned}.get(architecture, MobileClassifier)
         return backend(MODEL_DIR, meta), meta
     # joblib 파일은 불러올 때 코드가 실행될 수 있어, 배포된 파일과 같은지 먼저 확인합니다.
     with open(model_path, "rb") as fh:
