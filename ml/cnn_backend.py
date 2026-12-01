@@ -99,6 +99,27 @@ class MobileClassifier:
         return probs, result
 
 
+def make_finetuned_efficientnet():
+    model = efficientnet_b0(weights=None)
+    model.classifier = torch.nn.Sequential(torch.nn.Dropout(.2), torch.nn.Linear(1280, 4))
+    return model
+
+
+class EfficientNetFinetuned(MobileClassifier):
+    """Fully fine-tuned EfficientNet-B0 (ml/train_v05_finetune.py); same preprocessing as the frozen backbone."""
+
+    def __init__(self, directory, meta):
+        check_torch_version(meta)
+        torch.set_num_threads(4)
+        self.backbone = make_finetuned_efficientnet().eval()
+        self.backbone.load_state_dict(torch.load(Path(directory) / 'model.pth', weights_only=True, map_location='cpu'))
+        self.transform = EfficientNet_B0_Weights.IMAGENET1K_V1.transforms()
+
+    def predict_tensors(self, tensors):
+        with torch.inference_mode():
+            return self.backbone(tensors).softmax(dim=1).numpy()
+
+
 class TorchMRIClassifier(MobileClassifier):
     def __init__(self, directory, meta):
         check_torch_version(meta)

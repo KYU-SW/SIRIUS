@@ -80,6 +80,30 @@ class CNNInputChecks(unittest.TestCase):
             self.assertAlmostEqual(sum(result['probs']), 1, places=6)
             self.assertEqual(result['regions'], [])
 
+    def test_finetuned_efficientnet_checkpoint_roundtrip_without_network(self):
+        import numpy as np
+        from PIL import Image
+        import torch
+        from cnn_backend import make_finetuned_efficientnet
+        with tempfile.TemporaryDirectory() as work:
+            directory = Path(work)
+            model = make_finetuned_efficientnet()
+            with torch.no_grad():
+                model.classifier[-1].weight.zero_()
+                model.classifier[-1].bias.zero_()
+                model.classifier[-1].bias[2] = 5
+            torch.save(model.state_dict(), directory / 'model.pth')
+            metadata = {'name': 'synthetic unit-test fixture', 'classes': CLASS_DIRS, 'architecture': 'efficientnet_b0_finetuned', 'torch_version': torch.__version__, 'files_sha256': {'model.pth': hashlib.sha256((directory / 'model.pth').read_bytes()).hexdigest()}}
+            (directory / 'model_meta.json').write_text(json.dumps(metadata), encoding='utf-8')
+            data = io.BytesIO()
+            Image.new('RGB', (128, 128), '#808080').save(data, format='PNG')
+            with patch.object(infer_server, 'MODEL_DIR', work), patch('torch.hub.download_url_to_file', side_effect=AssertionError('Inference must not download weights')):
+                loaded, meta = infer_server.load_model()
+                with patch.object(infer_server, 'MODEL', loaded), patch.object(infer_server, 'META', meta):
+                    result = infer_server.analyze(data.getvalue())
+            self.assertEqual(int(np.argmax(result['probs'])), 2)
+            self.assertAlmostEqual(sum(result['probs']), 1, places=6)
+
     def test_extreme_aspect_ratio_rejected_before_resize(self):
         from PIL import Image
         from cnn_backend import MobileClassifier
