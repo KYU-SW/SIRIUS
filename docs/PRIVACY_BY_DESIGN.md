@@ -52,14 +52,14 @@ flowchart LR
 | 외부 웹사이트가 로컬 서버에 영상·요청을 보냄 | Host/Origin/Sec-Fetch-Site 검사, CORS 허용 헤더 없음 | `server.js`, `ml/infer_server.py` | `test/claude-privacy-flow.test.js` "서버: 잘못된 Host·Origin…", `ml/test_handler_privacy.py` `test_foreign_browser_requests_never_reach_analysis` |
 | 경로 우회로 데이터·모델·환경변수 파일 노출 | 정적 파일 허용 목록, `../`·인코딩·대소문자·ADS 차단 | `server.js` | "서버: 허용 목록 밖 파일과 경로 우회…", "서버: 정적 허용 목록은…" |
 | 영상이 디스크·로그·오류 응답에 남음 | 메모리 처리, 요청 로그 비활성, 일반 오류 메시지 | `server.js`, `ml/infer_server.py` | "서버: 영상은 127.0.0.1 분석 서버로만…", `test_private_exception_details_and_image_bytes_are_not_logged_or_returned`, `test_real_image_pipeline_does_not_echo_metadata_or_save_images` |
-| 영상 메타데이터(EXIF, PNG 텍스트의 환자명) 유출 | 브라우저에서 JPEG 재인코딩, 응답에 메타데이터 없음 | `js/engine.js`, `ml/infer_server.py` | `test_real_image_pipeline_does_not_echo_metadata_or_save_images` |
+| 영상 메타데이터(EXIF, PNG 텍스트의 환자명) 유출 | 브라우저에서 JPEG 재인코딩, 응답에 메타데이터 없음 | `js/engine.js`, `js/viewer.js`, `ml/infer_server.py` | `test_real_image_pipeline_does_not_echo_metadata_or_save_images` |
 | 화면 코드가 외부 주소로 데이터 전송 | CSP로 외부 연결 차단, 인라인 스크립트 금지, 정적 검사 | `index.html`, `js/` | "정적 점검: index.html 에 … 외부 주소가 없고 CSP 가…", "정적 점검: js/ 에는 원격 전송·영구 저장 API가…", "정적 점검: 시야 기록 코드에는 네트워크·저장소·동적 코드 실행이 없다" |
-| 기기를 같이 쓰는 사람이 기록 열람 | 로그인 필수, 10분 유휴 잠금, 나가기 시 화면·메모리 정리 | `js/shell.js`, `js/auth-ui.js` | "로그인 필수: … 로그인 없이 앱 화면을 열지 못한다", "로그인 상태에도 10분 유휴 잠금이 적용된다", "경과 관찰: 로그아웃하면 S.followup 과 화면이 지워지고…" |
+| 기기를 같이 쓰는 사람이 기록 열람 | 로그인 필수, 10분 유휴 잠금, 나가기 시 화면·메모리 정리 | `js/app.js`, `js/shell.js`, `js/auth-ui.js` | "로그인 필수: … 로그인 없이 앱 화면을 열지 못한다", "로그인 상태에도 10분 유휴 잠금이 적용된다", "경과 관찰: 로그아웃하면 S.followup 과 화면이 지워지고…" |
 | 브라우저 저장소 탈취 | 계정별 AES-256-GCM 보관함, 비밀번호·복구 키는 PBKDF2-SHA256 600,000회 | `js/store.js`, `js/vault.js` | `test/store.test.js`, `test/vault.test.js` "암호화 계정은 비밀번호·복구 키로 열리고…" |
 | 백업 파일 변조·무차별 대입 유도 | 인증 암호(GCM), 반복 횟수·salt 길이·파일 크기 범위 검증, 일반 오류 | `js/followup-file.js`, `js/vf-file.js` | `test/followup-file.test.js`, `test/vf-file.test.js` "헤더의 반복 횟수를 비정상 값으로 바꿔…", "너무 큰 파일은…" |
 | 백업 파일·파일 이름에 신원 정보 포함 | 계정 아이디·이메일·별명 제외, 파일 이름은 날짜만 | `js/followup-file.js` | "경과관찰 백업은 … 계정 식별자와 알 수 없는 필드는 제외한다", "백업 비밀번호와 파일 이름에는 계정 식별 정보를 사용하지 않는다" |
-| 여러 탭 동시 저장으로 기록 덮어쓰기·이전 비밀번호 부활 | Web Locks + 저장 전 원본 비교, 미지원 브라우저는 저장 거절 | `js/vault.js` | `test/account-concurrency.test.js` 5건 |
-| 읽어주기(TTS)가 클라우드 음성 엔진으로 문장 전송 | `localService:true` 한국어 음성만 사용, 없으면 기능 끔 | `js/report.js` | "읽어주기(TTS)는 기기 안에서 동작하는 음성만 쓴다 (F-04)" |
+| 여러 탭 동시 저장으로 기록 덮어쓰기·이전 비밀번호 부활 | Web Locks + 저장 전 원본 비교, 미지원 브라우저는 저장 거절 | `js/store.js`, `js/vault.js` | `test/account-concurrency.test.js` 5건 |
+| 읽어주기(TTS)가 클라우드 음성 엔진으로 문장 전송 | `localService:true` 한국어 음성만 사용, 없으면 기능 끔 | `js/app.js` | "읽어주기(TTS)는 기기 안에서 동작하는 음성만 쓴다 (F-04)" |
 | 저장된 텍스트로 스크립트 주입 | 고정 문구·숫자만 렌더링, `textContent` 사용 | `js/render.js`, `js/vf-ui.js` | "화면에 넣는 텍스트는 이스케이프되고…", "저장된 기록 데이터를 HTML 에 그대로 끼워 넣지 않는다 (F-07)" |
 | 모델 평가 결과로 환자 식별자 공개 | 환자 ID는 읽는 즉시 salt HMAC-SHA256, 공개 보고서는 집계값만 | `ml/audit_patient_groups.py`, `ml/patient_eval.py` | `ml/test_patient_audit.py`, `ml/test_patient_eval.py` |
 
