@@ -1,0 +1,51 @@
+{
+  "title": "SIRIUS imaging model: external PATIENT-LEVEL validation on BraTS 2023 meningioma training cases (single class)",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-01T10:45:02Z",
+  "source": {
+    "name": "ASNR-MICCAI BraTS 2023 Meningioma (BraTS-MEN) Challenge training data",
+    "synapse": "syn64952532 > BraTS-MEN syn51514106: ASNR-MICCAI-BraTS2023-MEN-Challenge-TrainingData.zip (syn51514055, 20,178,168,566 bytes), BraTS-MEN-TRAIN-FIX-V4.zip (syn51718026, 931,703,897 bytes), supplementary clinical xlsx (syn58633127, 128,167 bytes); downloaded with the data owner's own Synapse account after accepting the data-use terms",
+    "citation": "LaBella D. et al., The ASNR-MICCAI Brain Tumor Segmentation (BraTS) Challenge 2023: Intracranial Meningioma, arXiv:2305.07642",
+    "license": "BraTS 2023 data-use terms: CC BY-NC (non-commercial), cite the challenge papers; no redistribution of images",
+    "validation_set": "not used (labels not released with it)"
+  },
+  "pre_prediction_inspection": "Only the Synapse folder listing and file sizes were viewed before registration. No image was opened and no prediction was computed.",
+  "frozen_model": {
+    "architecture": "efficientnet_b0 frozen ImageNet features + logistic regression head (ml/model_meta.json v0.4)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "classifier.joblib": "bbb7e7d7624fd24d0ea1352d48207a14c1e04097d30e09cb1117feaa409b5952",
+      "backbone.pth": "29483d25900e6e0894d8f2fb8ad30158f5b957cdae3ee7fa6ea1d7fca4c107f9"
+    },
+    "preprocessing": "ml/infer_server.py analyze() unchanged on the rendered PNG; argmax, no threshold"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "case_selection": "One case per patient: case folders are BraTS-MEN-<patient>-<timepoint>; the lowest timepoint of each patient is used. If BraTS-MEN-TRAIN-FIX-V4.zip contains a file for a case, that file replaces the original one.",
+  "sequence": "<case>-t1c.nii.gz (T1 post-contrast)",
+  "tumour_mask": "<case>-seg.nii.gz labels 1 (non-enhancing tumour core) and 3 (enhancing tumour); label 2 (surrounding FLAIR hyperintensity / oedema) is NOT tumour for slice selection",
+  "slice_rendering_rule": {
+    "loading": "nibabel load -> nibabel.as_closest_canonical (RAS+); t1c and seg must share shape and affine (atol 1e-3 mm) or the case is excluded",
+    "primary_plane": "axial (slices along the S axis)",
+    "secondary_plane": "none for this cohort",
+    "slice_selection": "tumour (labels 1 or 3) area per axial slice; keep slices with area >= 50% of the patient's maximum; if more than 5, keep the 5 largest (ties -> lower index)",
+    "rendering": "full slice, not cropped; clip to the 1st and 99th percentile of the nonzero voxels of the patient's t1c volume, scale to 0-255 uint8; radiological orientation (anterior up, patient right on image left); 8-bit grayscale PNG at native resolution",
+    "exclusions": "excluded and counted: load failure, grid mismatch, no voxel with label 1 or 3, or tumour extent along S < 3 mm"
+  },
+  "manifest": "label meningioma_tumor; patient_id = BraTS patient number (hashed with the private salt); site = WHO grade from the supplementary clinical xlsx ('who-grade-1', 'who-grade-2', 'who-grade-3') or 'grade-unknown' when unavailable; the column used and its value counts are recorded before prediction",
+  "aggregation": "patient = mean of slice probabilities, argmax (ml/patient_eval.py)",
+  "primary_metric": "patient-level recall (sensitivity) for meningioma_tumor with 95% Wilson interval; slice-level recall with 95% patient-cluster bootstrap CI (2000 resamples, seed 0)",
+  "secondary_metrics": [
+    "distribution of patient-level and slice-level predicted classes",
+    "patient-level recall by WHO grade (descriptive; Wilson intervals)"
+  ],
+  "not_interpretable": "Single class: macro-F1, four-class accuracy, precision and specificity are not interpretable.",
+  "decision_rules": "None. No thresholds, calibration or model changes are chosen on this cohort; results are reported as obtained.",
+  "limitations": [
+    "Single-class cohort: no information on false positives.",
+    "BraTS volumes are co-registered to an atlas, resampled to 1 mm and skull-stripped; the development images were mostly unstripped 2D JPEG slices, so there is a large acquisition/pre-processing shift.",
+    "Patient overlap with development data cannot be checked (development data has no patient IDs); BraTS-MEN is a multi-institution US/International pre-operative collection described as independent.",
+    "Not a clinical validation; does not support diagnostic use."
+  ],
+  "reporting": "Aggregate JSON only (reports/external-validation-brats-men-result.json). No case IDs, digests, paths or per-image predictions enter Git; no images are redistributed.",
+  "execution": "render script (outside Git, rule above) -> ml/evaluate_external_cohort.py --protocol reports/external-validation-brats-men-protocol.json --model-dir <active model dir> --bootstrap 2000"
+}
