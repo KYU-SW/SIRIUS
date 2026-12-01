@@ -294,13 +294,6 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
   - [사전 등록 프로토콜](reports/patient-level-validation-protocol.json)
   - `ml/evaluate_external_cohort.py`, `ml/patient_eval.py`: 환자 ID 비가역 처리, 환자 단위 집계, 환자 군집 부트스트랩 95% 신뢰구간, 기관별 지표 (`ml/test_patient_eval.py` 9건)
 
-#### 외부 검증 그래프
-
-> 이미지 경로 · `docs/images/external-validation.png` (외부 코호트 평가를 실행한 뒤 추가)
-
-<!-- 파일을 추가한 뒤 아래 이미지 줄의 주석을 해제하면 그래프가 표시됩니다.
-![외부 검증 그래프](docs/images/external-validation.png)
--->
 
 ### 참고 문헌
 
