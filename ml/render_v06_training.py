@@ -85,22 +85,30 @@ def otsu_threshold(values, bins=512):
     return centers[int(np.argmax(between))]
 
 
+def _dilate(mask, mm, zooms):
+    return ndimage.distance_transform_edt(~mask, sampling=zooms) <= mm
+
+
+def _erode(mask, mm, zooms):
+    return ndimage.distance_transform_edt(mask, sampling=zooms) > mm
+
+
 def brain_mask_3d(vol, zooms):
-    """Approximate skull stripping (no external tool): Otsu foreground -> 3D erosion (~5 mm) to cut the
-    brain from scalp/skull -> largest component -> dilation back (~5 mm) within the foreground -> fill holes
-    slice by slice. Training-data variant only; not a validated segmentation."""
+    """Approximate skull stripping (no external tool): Otsu foreground -> 3D erosion (5 mm) to cut the
+    brain from scalp/skull -> largest component -> dilation back (5 mm) within the foreground -> 3D closing
+    (8 mm) to take back sulcal/peripheral CSF -> hole filling (3D, then slice by slice). Morphology uses
+    Euclidean distance transforms in mm. Training-data variant only; not a validated segmentation."""
+    zooms = tuple(float(z) for z in zooms[:3])
     fg = vol > otsu_threshold(vol[vol > 0])
-    r = [max(1, int(round(5.0 / float(z)))) for z in zooms[:3]]
-    ball = np.zeros([2 * k + 1 for k in r], bool)
-    zz, yy, xx = np.ogrid[-r[0]:r[0] + 1, -r[1]:r[1] + 1, -r[2]:r[2] + 1]
-    ball[(zz / r[0]) ** 2 + (yy / r[1]) ** 2 + (xx / r[2]) ** 2 <= 1] = True
-    core = ndimage.binary_erosion(fg, structure=ball)
+    core = _erode(fg, 5.0, zooms)
     labels, n = ndimage.label(core)
     if n == 0:
         return None
     sizes = ndimage.sum(core, labels, range(1, n + 1))
     brain = labels == (1 + int(np.argmax(sizes)))
-    brain = ndimage.binary_dilation(brain, structure=ball) & fg
+    brain = _dilate(brain, 5.0, zooms) & fg
+    brain = _erode(_dilate(brain, 8.0, zooms), 8.0, zooms)
+    brain = ndimage.binary_fill_holes(brain)
     for k in range(brain.shape[2]):
         brain[:, :, k] = ndimage.binary_fill_holes(brain[:, :, k])
     return brain

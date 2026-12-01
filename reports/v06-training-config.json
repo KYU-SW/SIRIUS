@@ -22,7 +22,8 @@
       "subjects": "all T1 volumes in IXI-T1.tar (T2 not used: second download of similar size and not a sequence of the evaluation cohorts' primary images)",
       "label": "no_tumor",
       "slices": "head mask = voxels above the volume's Otsu threshold; vertex = highest axial slice with head mask covering >= 1% of the slice; 5 axial slices at 30, 42, 54, 66, 78 mm below the vertex",
-      "skull_stripped_variant": "each IXI slice is also rendered from an approximately skull-stripped volume (Otsu foreground, 3D erosion ~5 mm, largest component, dilation ~5 mm within foreground, per-slice hole filling); voxels outside the mask set to 0, same rendering rule. Stripped variants only from IXI (BraTS-GLI is already stripped)"
+      "skull_stripped_variant": "each IXI slice is also rendered from an approximately skull-stripped volume (Otsu foreground, 3D erosion 5 mm, largest component, dilation 5 mm within foreground, 3D closing 8 mm, hole filling); voxels outside the mask set to 0, same rendering rule. Stripped variants only from IXI (BraTS-GLI is already stripped)",
+      "amendment_before_training": "2026-12-01T23:50Z: after a visual check of 8 IXI training subjects (no external image viewed), the 8 mm closing and 3D hole filling were added to the stripping and morphology switched to mm-based distance transforms; slice rule unchanged"
     },
     "rendering": "exactly the rule used for the external 3D cohorts (BraTS-MEN protocol 0e8a12f / PitNET protocol 73f6f36): nibabel.as_closest_canonical, axial, full slice, window = 1st-99th percentile of nonzero voxels of the volume, 0-255 uint8, np.fliplr(np.rot90(slice)), 8-bit PNG at native resolution (ml/render_v06_training.py)",
     "storage": "rendered images and manifest in datasets/v06/ (outside Git); only aggregate counts are committed"
