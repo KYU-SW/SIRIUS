@@ -1,0 +1,50 @@
+{
+  "title": "Final hold-out overlap audit, Mendeley 10.17632/82mtzd8x72.3 (no image displayed, no prediction computed)",
+  "protocol": "reports/final-holdout-protocol.json (commit 7bae44e)",
+  "images_in_zip": 1137,
+  "by_class_in_zip": {
+    "glioma_tumor": 295,
+    "no_tumor": 291,
+    "meningioma_tumor": 277,
+    "pituitary_tumor": 274
+  },
+  "reference_images_fingerprinted": {
+    "brain-tumor": 3264,
+    "brain-tumor-7023": 7200,
+    "brain-tumor-12k": 12064,
+    "bangladesh-brain-cancer": 6056,
+    "pmram": 7509,
+    "brisc-external": 1000,
+    "sirius-grouped": 4425,
+    "v06": 8309,
+    "v07-stripped": 8582
+  },
+  "exact_overlap_with_reference": 0,
+  "phash_le4_overlap_with_reference": 847,
+  "overlap_by_reference_collection": {
+    "brain-tumor-7023": 729,
+    "brain-tumor-12k": 692,
+    "sirius-grouped": 553,
+    "brain-tumor": 438,
+    "pmram": 269,
+    "brisc-external": 144,
+    "v06": 8,
+    "bangladesh-brain-cancer": 5,
+    "v07-stripped": 3
+  },
+  "removed_as_linked_within_holdout": 1,
+  "removed_internal_exact_duplicates": 0,
+  "removed_internal_label_conflicts": 0,
+  "eligible": 289,
+  "eligible_by_class": {
+    "glioma_tumor": 37,
+    "no_tumor": 198,
+    "meningioma_tumor": 52,
+    "pituitary_tumor": 2
+  },
+  "eligible_overlapping_external_cohort_images_info_only": 0,
+  "external_images_fingerprinted_info_only": 7363,
+  "manifest_sha256": "027b6613a06a3ddb67c6794d392ccc86ece61e4b9afe709b8e6242678dd6b143",
+  "outcome": "Four-class evaluation NOT run: the pre-registered minimum of 20 eligible images per class is not met (pituitary_tumor 2). 847 of 1,137 images are pHash<=4 near-duplicates of development collections (mostly the Kaggle brain-tumor 7023/12K/3264 sets), as with BDNeuro-MRI.",
+  "note": "pHash flags candidates; it does not prove identical clinical content. Counts by collection overlap because the Kaggle collections share images."
+}
