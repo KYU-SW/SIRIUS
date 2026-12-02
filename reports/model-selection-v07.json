@@ -253,5 +253,25 @@
     "torch_version": "2.15.0+cpu"
   },
   "external_cohorts_used": false,
-  "holdout_used": false
+  "holdout_used": false,
+  "exploratory_test": {
+    "n": 1376,
+    "note": "run-004 exploratory test (development images inspected in earlier experiments; not in the v0.7 pool); reference only, not independent, not used for selection",
+    "v07": {
+      "accuracy": 0.9964,
+      "macro_f1": 0.9959
+    },
+    "v06": {
+      "accuracy": 0.9971,
+      "macro_f1": 0.9967
+    },
+    "v05": {
+      "accuracy": 0.9935,
+      "macro_f1": 0.9927
+    },
+    "v04": {
+      "accuracy": 0.976,
+      "macro_f1": 0.9732
+    }
+  }
 }

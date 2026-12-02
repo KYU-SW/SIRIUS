@@ -64,6 +64,9 @@ def internal_rows():
         n = v06['pool_total']
         rows.append((f'[v0.6 풀 {n:,}장] v0.5 방식 재학습\n(같은 fold)', v06['cv']['v05']['mean_macro_f1'], v06['cv']['v05']['std_macro_f1'], False))
         rows.append((f'[v0.6 풀 {n:,}장] v0.6 후보\nEfficientNet-B0 미세조정', v06['cv']['v06']['mean_macro_f1'], v06['cv']['v06']['std_macro_f1'], False))
+    if (REPORTS / 'model-selection-v07.json').exists():
+        v07 = load('model-selection-v07.json')
+        rows.append((f'[v0.6 풀 fold] v0.7 후보\n+ 두개골 제거본 {v07["stripped_copies"]:,}장', v07['cv']['v07']['mean_macro_f1'], v07['cv']['v07']['std_macro_f1'], False))
     return rows
 
 
@@ -94,9 +97,9 @@ def plot_internal():
     plt.close(fig)
 
 
-LATER = ('v05', 'v06')  # later models compared on the same manifests: …-v05-result.json, …-v06-result.json
-VERSION_ALPHA = {'v04': 0.3, 'v05': 0.6, 'v06': 1.0}
-VERSION_KO = {'v04': 'v0.4 (현재 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보'}
+LATER = ('v05', 'v06', 'v07')  # later models compared on the same manifests: …-v05-result.json, …-v06-, …-v07-
+VERSION_ALPHA = {'v04': 0.25, 'v05': 0.5, 'v06': 0.75, 'v07': 1.0}
+VERSION_KO = {'v04': 'v0.4 (현재 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보', 'v07': 'v0.7 후보'}
 
 
 def external_results():
