@@ -1,0 +1,257 @@
+{
+  "rule": "v0.7 selected iff mean CV macro-F1 on the v0.6 folds (original validation images) > recorded v0.6 mean (declared in reports/v07-training-config.json, commit 90e5826, before training)",
+  "pool_total": 25468,
+  "v06_pool": 16886,
+  "stripped_copies": 8582,
+  "stripped_by_class": {
+    "glioma_tumor": 3217,
+    "meningioma_tumor": 3468,
+    "pituitary_tumor": 1224,
+    "no_tumor": 673
+  },
+  "folds": "exactly the v0.6 folds (run-011 groups, StratifiedGroupKFold 5, seed 42); stripped copies on the training side only",
+  "cv": {
+    "v07": {
+      "mean_macro_f1": 0.993038114680383,
+      "std_macro_f1": 0.0015087045863602594,
+      "mean_dev_subset_macro_f1": 0.9854847664750824,
+      "mean_stripped_val_macro_f1": 0.9782701637672739,
+      "folds": [
+        {
+          "fold": 1,
+          "arm": "v07",
+          "best_epoch": 8,
+          "macro_f1": 0.9953592697848567,
+          "accuracy": 0.9958543085578916,
+          "dev_subset_macro_f1": 0.9898793690309736,
+          "v05_pool_subset_macro_f1": 0.9915225179420654,
+          "brats-gli_correct_rate": 1.0,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 0.9982758620689656,
+          "stripped_val_macro_f1": 0.9856926546221405,
+          "stripped_val_confusion": [
+            [
+              642,
+              5,
+              1,
+              0
+            ],
+            [
+              1,
+              691,
+              0,
+              2
+            ],
+            [
+              0,
+              3,
+              242,
+              0
+            ],
+            [
+              1,
+              4,
+              1,
+              129
+            ]
+          ]
+        },
+        {
+          "fold": 2,
+          "arm": "v07",
+          "best_epoch": 6,
+          "macro_f1": 0.9931959692958872,
+          "accuracy": 0.9946714031971581,
+          "dev_subset_macro_f1": 0.9851068872491033,
+          "v05_pool_subset_macro_f1": 0.98653407601973,
+          "brats-gli_correct_rate": 1.0,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 0.9982758620689656,
+          "stripped_val_macro_f1": 0.9721582847162804,
+          "stripped_val_confusion": [
+            [
+              635,
+              7,
+              1,
+              0
+            ],
+            [
+              0,
+              683,
+              7,
+              4
+            ],
+            [
+              0,
+              1,
+              244,
+              0
+            ],
+            [
+              3,
+              1,
+              7,
+              125
+            ]
+          ]
+        },
+        {
+          "fold": 3,
+          "arm": "v07",
+          "best_epoch": 7,
+          "macro_f1": 0.99150526697693,
+          "accuracy": 0.9940775836541309,
+          "dev_subset_macro_f1": 0.9833089019378664,
+          "v05_pool_subset_macro_f1": 0.9872044785113938,
+          "brats-gli_correct_rate": 0.992,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "stripped_val_macro_f1": 0.9791717749895228,
+          "stripped_val_confusion": [
+            [
+              642,
+              1,
+              1,
+              0
+            ],
+            [
+              4,
+              679,
+              8,
+              2
+            ],
+            [
+              0,
+              1,
+              241,
+              2
+            ],
+            [
+              4,
+              0,
+              2,
+              135
+            ]
+          ]
+        },
+        {
+          "fold": 4,
+          "arm": "v07",
+          "best_epoch": 8,
+          "macro_f1": 0.9938242070484125,
+          "accuracy": 0.9958543085578916,
+          "dev_subset_macro_f1": 0.9856814609126425,
+          "v05_pool_subset_macro_f1": 0.9895767535227249,
+          "brats-gli_correct_rate": 1.0,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "stripped_val_macro_f1": 0.980536630946467,
+          "stripped_val_confusion": [
+            [
+              635,
+              3,
+              0,
+              1
+            ],
+            [
+              3,
+              686,
+              4,
+              0
+            ],
+            [
+              0,
+              2,
+              243,
+              0
+            ],
+            [
+              4,
+              2,
+              3,
+              117
+            ]
+          ]
+        },
+        {
+          "fold": 5,
+          "arm": "v07",
+          "best_epoch": 8,
+          "macro_f1": 0.9913058602958289,
+          "accuracy": 0.9940775836541309,
+          "dev_subset_macro_f1": 0.9834472132448261,
+          "v05_pool_subset_macro_f1": 0.988460087951873,
+          "brats-gli_correct_rate": 0.988,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "stripped_val_macro_f1": 0.973791473561959,
+          "stripped_val_confusion": [
+            [
+              642,
+              0,
+              1,
+              0
+            ],
+            [
+              5,
+              682,
+              5,
+              2
+            ],
+            [
+              1,
+              2,
+              241,
+              1
+            ],
+            [
+              2,
+              3,
+              6,
+              124
+            ]
+          ]
+        }
+      ]
+    },
+    "v06_recorded": {
+      "mean_macro_f1": 0.9927410971967227,
+      "folds": [
+        {
+          "fold": 1,
+          "macro_f1": 0.9943566041147345
+        },
+        {
+          "fold": 2,
+          "macro_f1": 0.9924273095162559
+        },
+        {
+          "fold": 3,
+          "macro_f1": 0.9923112315966571
+        },
+        {
+          "fold": 4,
+          "macro_f1": 0.9961857844671856
+        },
+        {
+          "fold": 5,
+          "macro_f1": 0.9884245562887805
+        }
+      ]
+    }
+  },
+  "selected": "v07",
+  "margin": 0.00029701748366040004,
+  "margin_note": "The margin (0.0003) is smaller than run-to-run noise (~0.002, unseeded augmentation); v0.7 and v0.6 are effectively tied internally and v0.7 is chosen only because the pre-declared rule says so.",
+  "selected_model": {
+    "name": "v0.7 candidate: EfficientNet-B0 full fine-tune on the v0.7 pool",
+    "experiment": "run-012-v07-finetune",
+    "files_sha256": {
+      "model.pth": "05a75188a831fa9f6ef9ba9537067c4b2e359b3bda78f151d5ad4ab33926dfe1"
+    },
+    "final_epochs": 8,
+    "torch_version": "2.15.0+cpu"
+  },
+  "external_cohorts_used": false,
+  "holdout_used": false
+}
