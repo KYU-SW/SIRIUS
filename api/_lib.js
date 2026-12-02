@@ -28,8 +28,15 @@ function key(){
   if(!s || s.length < 16) throw new Error('AUTH_SECRET 환경변수가 설정되지 않았습니다.');
   return crypto.createHash('sha256').update(s).digest();      // 32바이트
 }
+const normEmail = email => String(email).trim().toLowerCase();
+/* 등록부·티켓에 들어가는 이메일 지문은 서버 비밀키(AUTH_SECRET)로 HMAC 합니다.
+   등록부 파일만 새어 나가도 흔한 이메일 목록을 대입해 원래 주소를 되찾을 수 없습니다. */
 export const emailHash = email =>
-  crypto.createHash('sha256').update('mri/' + String(email).trim().toLowerCase()).digest('hex').slice(0, 32);
+  crypto.createHmac('sha256', key()).update('mri/email/v2/' + normEmail(email)).digest('hex').slice(0, 32);
+/* 예전 버전(키 없는 SHA-256)으로 저장된 등록부 항목과의 중복 확인에만 씁니다. 새로 저장하지 않습니다. */
+export const legacyEmailHash = email =>
+  crypto.createHash('sha256').update('mri/' + normEmail(email)).digest('hex').slice(0, 32);
+export const emailHashes = email => [emailHash(email), legacyEmailHash(email)];
 
 /* 티켓 = 인증번호를 서버 키로 암호화한 문자열.
    브라우저가 들고 다니지만 내용을 볼 수 없고, 위조하면 복호화가 실패합니다.
@@ -57,16 +64,46 @@ export function sameCode(a, b){
 /* 아주 단순한 호출 제한 — 인스턴스 메모리 기준이라 완벽하지 않습니다.
    실서비스에서는 Vercel KV / Upstash 같은 공용 저장소를 쓰세요. */
 const hits = new Map();
-export function tooMany(ip, limit, windowMs){
-  const now = Date.now();
-  const list = (hits.get(ip) || []).filter(t => now - t < windowMs);
-  list.push(now);
-  hits.set(ip, list);
-  if(hits.size > 5000) hits.clear();
-  return list.length > limit;
+const MAX_KEYS = 5000;
+/* 예전에는 키가 5000개를 넘으면 기록을 전부 지웠습니다. 그러면 키를 대량으로 만들어
+   다른 사람(공격 대상)의 제한 기록까지 지울 수 있었습니다.
+   이제는 기간이 지난 기록만 정리하고, 그래도 가득 차 있으면 새 키를 "제한됨"으로 처리합니다
+   (안전한 쪽으로 실패 — 이미 쌓인 기록은 절대 지우지 않습니다). */
+function pruneExpired(now){
+  for(const [k, v] of hits) if(!v.times.some(t => now - t < v.windowMs)) hits.delete(k);
 }
-export const clientIp = req =>
-  (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+export function tooMany(ip, limit, windowMs, now = Date.now()){
+  let entry = hits.get(ip);
+  if(!entry){
+    if(hits.size >= MAX_KEYS) pruneExpired(now);
+    if(hits.size >= MAX_KEYS) return true;
+    entry = { times: [], windowMs };
+    hits.set(ip, entry);
+  }
+  entry.windowMs = Math.max(entry.windowMs, windowMs);
+  entry.times = entry.times.filter(t => now - t < windowMs);
+  entry.times.push(now);
+  if(entry.times.length > limit + 1) entry.times = entry.times.slice(-(limit + 1));   // 메모리가 끝없이 늘지 않게
+  return entry.times.length > limit;
+}
+export const resetRateLimits = () => hits.clear();   // 테스트 전용
+
+/* 호출 제한에 쓰는 주소.
+   X-Forwarded-For 는 누구나 마음대로 적어 보낼 수 있으므로, 앞단 프록시(Vercel 등)가
+   있다고 명시한 경우(VERCEL 또는 TRUST_PROXY=true)에만 믿습니다.
+   로컬 서버(node server.js)에서는 실제 연결 주소를 씁니다. */
+export function clientIp(req){
+  const trustProxy = Boolean(process.env.VERCEL) || process.env.TRUST_PROXY === 'true';
+  if(trustProxy){
+    const fwd = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim();
+    if(fwd) return fwd.slice(0, 64);
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+/* 티켓 하나로 인증번호를 맞혀 볼 수 있는 횟수 — 주소를 바꿔 가며 대입하는 것을 막습니다 */
+export const ticketId = token =>
+  crypto.createHash('sha256').update(String(token)).digest('hex').slice(0, 24);
 
 /* 메일 발송 — Resend REST API (외부 패키지 없이 fetch만 사용) */
 /* 메일 설정이 되어 있는지 — Gmail 또는 Resend 중 하나면 됩니다 */

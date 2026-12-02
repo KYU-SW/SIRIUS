@@ -63,7 +63,17 @@ flowchart LR
 | 저장된 텍스트로 스크립트 주입 | 고정 문구·숫자만 렌더링, `textContent` 사용 | `js/render.js`, `js/vf-ui.js` | "화면에 넣는 텍스트는 이스케이프되고…", "저장된 기록 데이터를 HTML 에 그대로 끼워 넣지 않는다 (F-07)" |
 | 모델 평가 결과로 환자 식별자 공개 | 환자 ID는 읽는 즉시 salt HMAC-SHA256, 공개 보고서는 집계값만 | `ml/audit_patient_groups.py`, `ml/patient_eval.py` | `ml/test_patient_audit.py`, `ml/test_patient_eval.py` |
 
-위 테스트는 모두 `npm test`(JavaScript 221건)와 `python -m unittest discover -s ml -p "test_*.py"`에 포함되며, GitHub Actions에서 push·PR마다 실행됩니다.
+| 위조한 X-Forwarded-For 로 호출 제한 우회 | 프록시를 명시(`VERCEL`/`TRUST_PROXY=true`)한 경우에만 헤더를 믿고, 로컬은 실제 연결 주소 사용 | `api/_lib.js` | `test/security-hardening.test.js` "X-Forwarded-For 를 바꿔 보내도 인증번호 확인 호출 제한을 피할 수 없다" |
+| 키를 대량으로 만들어 호출 제한 기록 지우기 | 기간이 지난 기록만 정리, 표가 가득 차면 새 키를 제한(쌓인 기록은 지우지 않음) | `api/_lib.js` | "호출 제한 기록은 키를 대량으로 만들어도 지워지지 않는다" |
+| 인증번호 무차별 대입 | 티켓 하나당 5회까지만 확인, 티켓 종류(`code`/`reg`) 구분 | `api/verify-code.js`, `api/register.js` | "티켓 하나로는 다섯 번까지만 맞혀 볼 수 있다…", "티켓 종류를 섞어 쓸 수 없다…" |
+| 등록부 유출 시 이메일 역추적 | 이메일 지문을 `AUTH_SECRET` HMAC-SHA256으로 저장(예전 지문과는 중복 확인만) | `api/_lib.js`, `api/_store.js` | "이메일 지문은 서버 비밀키로 HMAC…", "등록부: 예전 지문으로 가입된 이메일도…" |
+| 다른 사이트 `<form>`·단순 요청으로 계정 API 호출 | API는 `POST` + `application/json`만 허용(405/415) | `server.js` | "서버: 추가 보안 헤더와 API 요청 형식(POST·JSON) 강제" |
+| 다른 창·사이트가 화면·응답을 끌어다 씀 | COOP·CORP `same-origin`, 쓰지 않는 브라우저 기능 차단(Permissions-Policy) | `server.js` | 같은 테스트 |
+| 분석 서버의 잘리거나 이상한 응답이 화면에 전달 | 1MB 초과·JSON 객체가 아닌 응답은 502로 막음 | `server.js` | "서버: 분석 서버의 잘리거나 JSON이 아닌 응답은…" |
+| 느린 요청으로 서버 연결 점유 | 헤더 15초·요청 60초 수신 제한 | `server.js` | (설정값, 수동 확인) |
+| 비밀키 파일을 같은 PC의 다른 계정이 읽음 | `.env.local`·`data/registry.json`을 소유자 전용(0600)으로 저장(Windows는 사용자 폴더 권한에 따름) | `server.js`, `api/_store.js` | (운영체제별 권한, 수동 확인) |
+
+위 테스트는 모두 `npm test`(JavaScript 230건)와 `python -m unittest discover -s ml -p "test_*.py"`에 포함되며, GitHub Actions에서 push·PR마다 실행됩니다.
 
 ## 5. 보호하지 못하는 것 (한계)
 

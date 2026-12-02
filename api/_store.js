@@ -25,7 +25,7 @@ function read(){
 function write(data){
   fs.mkdirSync(DIR, {recursive: true});
   const tmp = FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2), {encoding: 'utf8', mode: 0o600});   // 다른 사용자 계정이 읽지 못하게 (Windows에서는 무시)
   fs.renameSync(tmp, FILE);                     // 쓰다 만 파일이 남지 않도록
 }
 
@@ -34,19 +34,24 @@ const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 export function idTaken(id){
   return read().users.some(u => same(u.id, id));
 }
+/* 이메일 지문은 하나 또는 [새 지문, 예전 지문] 목록으로 받습니다 — 예전 버전 항목과도 중복을 막습니다 */
+const hashList = h => (Array.isArray(h) ? h : [h]).map(String);
 export function emailTaken(emailHash){
-  return read().users.some(u => u.emailHash === emailHash);
+  const list = hashList(emailHash);
+  return read().users.some(u => list.includes(u.emailHash));
 }
 export function findIdByEmail(emailHash){
-  const u = read().users.find(x => x.emailHash === emailHash);
+  const list = hashList(emailHash);
+  const u = read().users.find(x => list.includes(x.emailHash));
   return u ? u.id : null;
 }
 /* 아이디 선점 — 이메일 인증을 마친 뒤에만 호출됩니다 */
 export function reserve(id, emailHash){
   const data = read();
   if(data.users.some(u => same(u.id, id)))        return {ok:false, reason:'ID_TAKEN'};
-  if(data.users.some(u => u.emailHash === emailHash)) return {ok:false, reason:'EMAIL_TAKEN'};
-  data.users.push({ id, emailHash, at: new Date().toISOString() });
+  const list = hashList(emailHash);
+  if(data.users.some(u => list.includes(u.emailHash))) return {ok:false, reason:'EMAIL_TAKEN'};
+  data.users.push({ id, emailHash: list[0], at: new Date().toISOString() });
   write(data);
   return {ok:true};
 }
