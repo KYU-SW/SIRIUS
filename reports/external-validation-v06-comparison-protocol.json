@@ -1,0 +1,44 @@
+{
+  "title": "SIRIUS imaging model v0.6 candidate vs v0.5 and v0.4: single pre-registered external comparison",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-02T12:35:00Z",
+  "frozen_model": {
+    "name": "v0.6 candidate: EfficientNet-B0 fully fine-tuned on the v0.6 pool (ml/train_v06_finetune.py), experiment run-011-v06-finetune",
+    "architecture": "efficientnet_b0_finetuned (loader: ml/cnn_backend.EfficientNetFinetuned)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "model.pth": "5811edcc969af189689abfc45d144818a8562c5eeac780cd2d5d5b7dd0d3c861"
+    },
+    "preprocessing": "ml/infer_server.py analyze() (EfficientNet-B0 ImageNet transform: resize 256, center crop 224); argmax, no threshold, no test-time augmentation"
+  },
+  "reference_models": {
+    "v0.5": {"files_sha256": {"model.pth": "3fcfb81f3c83d0ea48b480894829de70a4890d1d18cbc994670ecb26f0c1c69e"}, "results": "reports/external-validation-*-v05-result.json (recorded, unchanged)"},
+    "v0.4": {"files_sha256": {"classifier.joblib": "bbb7e7d7624fd24d0ea1352d48207a14c1e04097d30e09cb1117feaa409b5952", "backbone.pth": "29483d25900e6e0894d8f2fb8ad30158f5b957cdae3ee7fa6ea1d7fca4c107f9"}, "results": "reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-result.json (recorded, unchanged)"}
+  },
+  "selection_or_training_on_this_dataset": false,
+  "how_v06_was_chosen": {
+    "rule": "declared in reports/v06-training-config.json (commit 6e12652, amendments 0fac4bb and 2c0afa3, all before any score): v0.6 selected iff mean grouped 5-fold CV macro-F1 on the v0.6 pool exceeds the v0.5 recipe retrained on the same folds",
+    "result": "v06 0.9927 +/- 0.0026 vs v05 arm 0.9459 +/- 0.0077 -> v0.6 selected (reports/model-selection-v06.json)",
+    "training_pool": "16,886 images: v0.5 pool 8,582 + BraTS-GLI 2,499 slices (500 patients) + IXI 2,905 slices and 2,905 skull-stripped variants (581 subjects), minus 5 byte-identical duplicates",
+    "final_training": "whole pool, 7 epochs (median best epoch of the v06 arm)"
+  },
+  "cohorts_and_manifests": {
+    "bdneuro (image level)": {"protocol": "reports/external-validation-bdneuro-protocol.json", "manifest_sha256": "26cba27aa99ff6a25a9481987636f975171a92b91b193fecfdb2e003b1e9aaa4"},
+    "pitnet axial (patient level, primary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "220f1e7ab5b6dcb643f9e4410efb38003ca0a289394c9f39febe423d36513160"},
+    "pitnet coronal (patient level, secondary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "a317016b8de7e18de44a75b7348bc917137b16f4f6dfa78dd0b9c7ace4d905e7"},
+    "brats-men axial (patient level)": {"protocol": "reports/external-validation-brats-men-protocol.json", "manifest_sha256": "90b07b18ba3508cc5e467ce01038e5c95d21874cc98ce31d8805c925327002df"}
+  },
+  "procedure": "Exactly one v0.6 model is evaluated, once, on the identical manifests and rendered images used for v0.4 and v0.5, with ml/evaluate_external_cohort.py (this protocol as --protocol, so the model hash is checked), 2000 bootstrap resamples, seed 0, then per-class Wilson intervals as before. Outputs: reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-v06-result.json.",
+  "metrics": {
+    "bdneuro": "image-level macro-F1 (primary) and accuracy with bootstrap CI; per-class recall with Wilson CI",
+    "pitnet / brats-men": "patient-level recall with Wilson CI (primary); slice-level recall with patient-cluster bootstrap CI; predicted-class distribution; BraTS-MEN by WHO grade",
+    "comparison": "v0.6 next to v0.5 and v0.4, differences descriptive only; no significance claim"
+  },
+  "decision_rules": "No model is put into the web service on the basis of these results alone; whichever way the numbers go they are reported as obtained. No thresholds, calibration, TTA or re-selection after seeing them. This is the last model round on these cohorts.",
+  "limitations": [
+    "v0.6 is the second model compared on the same external cohorts. The decision to add 3D-rendered (BraTS-GLI, IXI) and skull-stripped training data was motivated by earlier results on these cohorts, so these numbers are a preliminary external test, not independent validation.",
+    "BraTS-GLI shares BraTS pre-processing with BraTS-MEN (atlas registration, 1 mm, skull stripping), so BraTS-MEN is no longer as far from the training images as it was for v0.4/v0.5.",
+    "Stripped training images are glioma or normal only; stripped meningioma slices may be pulled toward glioma.",
+    "All limitations of the individual cohort protocols apply (image-level BDNeuro, single-class PitNET/BraTS-MEN)."
+  ]
+}
