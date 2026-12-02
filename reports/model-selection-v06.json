@@ -231,5 +231,21 @@
     "Grouped CV uses subject groups for rendered 3D slices and pHash groups for 2D images without patient IDs; internal selection only, not independent validation.",
     "The v05 arm never saw rendered BraTS-GLI or IXI images, so the gap mostly measures performance on the new sources (BraTS-GLI correct rate 0.63 vs 0.99); on the v0.5-source subset both arms score the same (0.988).",
     "Best epoch per fold is chosen on the validation fold for both arms (optimistic for both)."
-  ]
+  ],
+  "exploratory_test": {
+    "n": 1376,
+    "note": "run-004 exploratory test (development images inspected in earlier experiments; not in the v0.6 pool); reference only, not independent, not used for selection",
+    "v06": {
+      "accuracy": 0.9971,
+      "macro_f1": 0.9967
+    },
+    "v05": {
+      "accuracy": 0.9935,
+      "macro_f1": 0.9927
+    },
+    "v04": {
+      "accuracy": 0.976,
+      "macro_f1": 0.9732
+    }
+  }
 }
