@@ -2,7 +2,8 @@
 
   python scripts/plot_validation.py
 
-Writes docs/readme/internal-validation.png and docs/readme/external-validation.png.
+Writes docs/readme/internal-validation.png, docs/readme/external-validation.png and docs/readme/v04-vs-v08.png.
+Colours: one blue per model version, oldest lightest (v0.4 #c6dbef) to newest darkest (v0.8 #08519c).
 No metric value is written in this file: every number comes from reports/*.json,
 and an external cohort is drawn only when its result JSON exists.
 """
@@ -19,8 +20,11 @@ from matplotlib import font_manager
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / 'reports'
 OUT = ROOT / 'docs' / 'readme'
-SLOTS = ['#257de0', '#f47230', '#00b894', '#f2a600']
-ACTIVE, OTHER, INK, MUTED = '#257de0', '#9c9c9c', '#222222', '#666666'
+VERSION_COLOR = {'v04': '#c6dbef', 'v05': '#9ecae1', 'v06': '#6baed6', 'v07': '#3182bd', 'v08': '#08519c'}
+DARK_BARS = {'#3182bd', '#08519c'}  # white value labels on these
+SINGLE = '#3182bd'
+LIGHT = '#eef1f4'  # internal rows that are neither the web model nor the selected model
+INK, MUTED, TITLE, GRID, ERR = '#1b2a3a', '#5b6b7b', '#0b3d91', '#e3edf7', '#4a4a4a'
 CLASS_KO = {'glioma_tumor': '신경교종', 'meningioma_tumor': '수막종', 'pituitary_tumor': '뇌하수체', 'no_tumor': '정상'}
 
 
@@ -31,6 +35,11 @@ def setup_font():
             break
     plt.rcParams['axes.unicode_minus'] = False
     plt.rcParams['savefig.facecolor'] = 'white'
+    plt.rcParams['axes.edgecolor'] = MUTED
+    plt.rcParams['text.color'] = INK
+    plt.rcParams['axes.labelcolor'] = INK
+    plt.rcParams['xtick.color'] = INK
+    plt.rcParams['ytick.color'] = INK
 
 
 def load(name):
@@ -44,29 +53,33 @@ def internal_rows():
         'run-004-grouped': 'HOG + SVM',
         'run-005-grouped-transfer': 'MobileNet V3 Small (고정 특징)',
         'run-006-finetune': 'MobileNet V3 Small (미세조정)',
-        'run-007-efficientnet': 'EfficientNet-B0 (고정 특징)\n[현재 모델]',
+        'run-007-efficientnet': 'EfficientNet-B0 (고정 특징)\n[현재 웹 모델 v0.4]',
     }
+    # row = (label, mean, std, color)
     rows = []
     for key, label in labels.items():
         m = selection['models'][key]
-        rows.append((label, m['mean_macro_f1'], m.get('std_macro_f1'), key == active))
+        rows.append((label, m['mean_macro_f1'], m.get('std_macro_f1'), VERSION_COLOR['v04'] if key == active else LIGHT))
     sirius = load('sirius-grouped-cross-validation.json')
-    rows.append(('SiriusNet 자체 CNN (후보, 미적용)', sirius['mean_macro_f1'], sirius.get('std_macro_f1'), False))
+    rows.append(('SiriusNet 자체 CNN (후보, 미적용)', sirius['mean_macro_f1'], sirius.get('std_macro_f1'), LIGHT))
     if (REPORTS / 'model-selection-v05.json').exists():
         v05 = load('model-selection-v05.json')
         r0 = max((v for k, v in v05['stage1_frozen_features'].items() if k.startswith('R0')), key=lambda v: v['mean_macro_f1'])
         n = v05['pool_total']
-        rows.append((f'[확장 풀 {n:,}장] v0.4 방식 (R0)', r0['mean_macro_f1'], r0['std_macro_f1'], False))
+        rows.append((f'[확장 풀 {n:,}장] v0.4 방식 (R0)', r0['mean_macro_f1'], r0['std_macro_f1'], LIGHT))
         s2 = v05['stage2_finetune']
-        rows.append((f'[확장 풀 {n:,}장] v0.5 후보\nEfficientNet-B0 미세조정', s2['mean_macro_f1'], s2['std_macro_f1'], False))
+        rows.append((f'[확장 풀 {n:,}장] v0.5 후보\nEfficientNet-B0 미세조정', s2['mean_macro_f1'], s2['std_macro_f1'], VERSION_COLOR['v05']))
     if (REPORTS / 'model-selection-v06.json').exists():
         v06 = load('model-selection-v06.json')
         n = v06['pool_total']
-        rows.append((f'[v0.6 풀 {n:,}장] v0.5 방식 재학습\n(같은 fold)', v06['cv']['v05']['mean_macro_f1'], v06['cv']['v05']['std_macro_f1'], False))
-        rows.append((f'[v0.6 풀 {n:,}장] v0.6 후보\nEfficientNet-B0 미세조정', v06['cv']['v06']['mean_macro_f1'], v06['cv']['v06']['std_macro_f1'], False))
+        rows.append((f'[v0.6 풀 {n:,}장] v0.5 방식 재학습\n(같은 fold)', v06['cv']['v05']['mean_macro_f1'], v06['cv']['v05']['std_macro_f1'], LIGHT))
+        rows.append((f'[v0.6 풀 {n:,}장] v0.6 후보\nEfficientNet-B0 미세조정', v06['cv']['v06']['mean_macro_f1'], v06['cv']['v06']['std_macro_f1'], VERSION_COLOR['v06']))
     if (REPORTS / 'model-selection-v07.json').exists():
         v07 = load('model-selection-v07.json')
-        rows.append((f'[v0.6 풀 fold] v0.7 후보\n+ 두개골 제거본 {v07["stripped_copies"]:,}장', v07['cv']['v07']['mean_macro_f1'], v07['cv']['v07']['std_macro_f1'], False))
+        rows.append((f'[v0.6 풀 fold] v0.7 후보\n+ 두개골 제거본 {v07["stripped_copies"]:,}장', v07['cv']['v07']['mean_macro_f1'], v07['cv']['v07']['std_macro_f1'], VERSION_COLOR['v07']))
+    if (REPORTS / 'model-selection-v08.json').exists():
+        v08 = load('model-selection-v08.json')
+        rows.append((f'[v0.6 풀 fold] v0.8 후보 [선택됨]\n+ MEN-RT 수막종 {v08["pool"]["menrt_images"]:,}장', v08['cv']['v08']['mean_macro_f1'], v08['cv']['v08']['std_macro_f1'], VERSION_COLOR['v08']))
     return rows
 
 
@@ -74,21 +87,23 @@ def plot_internal():
     rows = internal_rows()
     fig, ax = plt.subplots(figsize=(8.8, 1.2 + 0.68 * len(rows)))
     y = list(range(len(rows)))[::-1]
-    for yi, (label, mean, std, active) in zip(y, rows):
-        ax.barh(yi, mean, color=ACTIVE if active else OTHER, height=0.6,
-                xerr=std, error_kw={'ecolor': INK, 'capsize': 3, 'lw': 1})
+    ax.set_axisbelow(True)
+    ax.grid(axis='x', color=GRID, lw=0.8)
+    for yi, (label, mean, std, color) in zip(y, rows):
+        ax.barh(yi, mean, color=color, height=0.6, edgecolor=TITLE if color != LIGHT else 'none', linewidth=1.2 if color != LIGHT else 0,
+                xerr=std, error_kw={'ecolor': ERR, 'capsize': 3, 'lw': 1})
         ax.text(mean - (std or 0) - 0.015, yi, f'{mean:.3f}', va='center', ha='right', fontsize=10,
-                color='white', fontweight='bold')
+                color='white' if color in DARK_BARS else INK, fontweight='bold')
     ax.set_yticks(y)
     ax.set_yticklabels([r[0] for r in rows], fontsize=10)
     ax.set_xlim(0, 1.08)
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.axvline(1.0, color=MUTED, lw=0.8, ls='--')
     ax.set_xlabel('평균 macro-F1 (5 fold, 오차 막대 = 표준편차)', fontsize=10)
-    ax.set_title('내부 검증 (그룹 5분할 교차검증) · Macro-F1', fontsize=13, loc='left', color=INK)
+    ax.set_title('내부 검증 (그룹 5분할 교차검증) · Macro-F1', fontsize=13, loc='left', color=TITLE)
     for side in ('top', 'right'):
         ax.spines[side].set_visible(False)
-    note = '이미지 단위·환자 ID 없음. 임상 성능 아님.'
+    note = '이미지 단위·환자 ID 없음. 임상 성능 아님. 색이 진할수록 최신 버전.'
     if len(rows) > 5:
         note += ' [확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
     fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
@@ -97,9 +112,8 @@ def plot_internal():
     plt.close(fig)
 
 
-LATER = ('v05', 'v06', 'v07')  # later models compared on the same manifests: …-v05-result.json, …-v06-, …-v07-
-VERSION_ALPHA = {'v04': 0.25, 'v05': 0.5, 'v06': 0.75, 'v07': 1.0}
-VERSION_KO = {'v04': 'v0.4 (현재 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보', 'v07': 'v0.7 후보'}
+LATER = ('v05', 'v06', 'v07', 'v08')  # later models compared on the same manifests: …-v05-result.json, …-v06-, …
+VERSION_KO = {'v04': 'v0.4 (현재 웹 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보', 'v07': 'v0.7 후보', 'v08': 'v0.8 후보 (선택됨)'}
 
 
 def external_results():
@@ -123,34 +137,38 @@ def external_results():
     return image_level, patient_level
 
 
-def one_bar(ax, x, value, ci, color, width, alpha=1.0, small=False):
+def one_bar(ax, x, value, ci, color, width, small=False, rotate=False):
     lo, hi = ci
-    ax.bar(x, value, color=color, alpha=alpha, width=width, yerr=[[value - lo], [hi - value]],
-           error_kw={'ecolor': INK, 'capsize': 3, 'lw': 1})
-    size = 8 if small else 9.5
-    if lo > 0.12:
-        ax.text(x, lo - 0.03, f'{value:.3f}', ha='center', va='top', fontsize=size, color='white' if alpha == 1 else INK, fontweight='bold')
+    ax.bar(x, value, color=color, width=width, yerr=[[value - lo], [hi - value]],
+           error_kw={'ecolor': ERR, 'capsize': 2 if small else 3, 'lw': 1})
+    size = 7 if rotate else 8 if small else 9.5
+    inside = lo > (0.3 if rotate else 0.12)
+    if inside:
+        ax.text(x, lo - 0.02, f'{value:.3f}', ha='center', va='top', fontsize=size, rotation=90 if rotate else 0,
+                color='white' if color in DARK_BARS else INK, fontweight='bold')
     else:
-        ax.text(x, hi + 0.025, f'{value:.3f}', ha='center', fontsize=size, color=INK)
+        ax.text(x, hi + 0.02, f'{value:.3f}', ha='center', va='bottom', fontsize=size, rotation=90 if rotate else 0, color=INK)
 
 
-def bar(ax, x, series, color, label_n):
-    """series = [(version, value, ci), ...]: one bar per model version, older versions lighter."""
+def bar(ax, x, series, label_n):
+    """series = [(version, value, ci), ...]: one bar per model version, coloured by version (oldest lightest)."""
     k = len(series)
     if k == 1:
-        one_bar(ax, x, series[0][1], series[0][2], color, 0.62)
+        one_bar(ax, x, series[0][1], series[0][2], SINGLE, 0.62)
     else:
-        width = 0.8 / k
+        width = 0.84 / k
         for i, (v, value, ci) in enumerate(series):
-            one_bar(ax, x - 0.4 + width * (i + 0.5), value, ci, color, width * 0.92, alpha=VERSION_ALPHA[v], small=True)
+            one_bar(ax, x - 0.42 + width * (i + 0.5), value, ci, VERSION_COLOR[v], width * 0.92, small=True, rotate=k >= 4)
     ax.text(x, -0.13, label_n, ha='center', va='top', fontsize=8, color=MUTED, transform=ax.get_xaxis_transform())
 
 
 def style(ax, title):
-    ax.set_ylim(0, 1.12)
+    ax.set_ylim(0, 1.15)
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_axisbelow(True)
+    ax.grid(axis='y', color=GRID, lw=0.8)
     ax.axhline(1.0, color=MUTED, lw=0.8, ls='--')
-    ax.set_title(title, fontsize=10.5, loc='left', color=INK)
+    ax.set_title(title, fontsize=10.5, loc='left', color=TITLE)
     for side in ('top', 'right'):
         ax.spines[side].set_visible(False)
 
@@ -174,7 +192,7 @@ def plot_external():
             n = data['image_level']['n']
             versions = [('v04', data)] + data['_later']
             for i, key in enumerate(('accuracy', 'macro_f1')):
-                bar(ax, i, [(v, r['image_level'][key], r['image_level_ci'][key]) for v, r in versions], SLOTS[i], f'n={n:,}장')
+                bar(ax, i, [(v, r['image_level'][key], r['image_level_ci'][key]) for v, r in versions], f'n={n:,}장')
             ax.set_xticks([0, 1])
             ax.set_xticklabels(['정확도', 'macro-F1'], fontsize=9.5)
             style(ax, f"{data['short_name']}\n이미지 단위 (4유형)")
@@ -185,7 +203,7 @@ def plot_external():
             for i, c in enumerate(names):
                 series = [(v, r['recall_wilson_95']['image_level'][c]['recall'], r['recall_wilson_95']['image_level'][c]['wilson_95'])
                           for v, r in versions]
-                bar(ax, i, series, SLOTS[i], f"n={block[c]['n']:,}장")
+                bar(ax, i, series, f"n={block[c]['n']:,}장")
             ax.set_xticks(range(len(names)))
             ax.set_xticklabels([CLASS_KO[c] for c in names], fontsize=9.5)
             style(ax, f"{data['short_name']} 유형별 재현율\n(이미지 단위, Wilson 95% CI)")
@@ -195,25 +213,89 @@ def plot_external():
                 b = r['recall_wilson_95']['patient_level'][c]
                 series = [(v, x['recall_wilson_95']['patient_level'][c]['recall'], x['recall_wilson_95']['patient_level'][c]['wilson_95'])
                           for v, x in [('v04', r)] + r['_later']]
-                bar(ax, i, series, SLOTS[i % len(SLOTS)], f"n={b['n']}명")
+                bar(ax, i, series, f"n={b['n']}명")
             ax.set_xticks(range(len(data)))
             ax.set_xticklabels([r['short_name'] for r in data], fontsize=9)
             style(ax, '단일 유형 코호트\n환자 단위 재현율 (Wilson 95% CI)')
     axes[0].set_ylabel('값 (0–1)', fontsize=10)
-    fig.suptitle('외부 검증 (모델 고정, 개발에 쓰지 않은 공개 자료)', fontsize=13, x=0.01, ha='left', color=INK)
+    fig.suptitle('예비 외부 테스트 (모델 고정, 개발에 쓰지 않은 공개 자료 · 재사용)', fontsize=13, x=0.01, ha='left', color=TITLE)
     shown = sorted({v for r in image_level + patient_level for v, _ in r['_later']})
     if shown:
         from matplotlib.patches import Patch
-        fig.legend(handles=[Patch(color=MUTED, alpha=VERSION_ALPHA[v], label=VERSION_KO[v]) for v in ['v04'] + shown],
-                   title='막대 순서: 왼쪽(연함) → 오른쪽(진함)', title_fontsize=8.5,
+        fig.legend(handles=[Patch(color=VERSION_COLOR[v], label=VERSION_KO[v]) for v in ['v04'] + shown],
+                   title='막대 순서: 왼쪽(연함, 오래된 버전) → 오른쪽(진함, 최신)', title_fontsize=8.5,
                    loc='upper right', ncol=1 + len(shown), fontsize=9, frameon=False)
     note = ('이미지 단위 결과(환자 ID 없음)는 환자 단위가 아니며, 정확도·macro-F1 오차 막대는 부트스트랩 95% CI입니다. '
             '단일 유형 코호트는 재현율만 해석 가능하고 오탐·특이도는 알 수 없습니다. 임상 성능 아님.')
     if len(shown) > 1:
-        note += ' 같은 외부 자료로 여러 모델을 비교했으므로 독립 검증이 아닌 예비 외부 테스트입니다.'
+        note += f' 같은 외부 자료로 {len(shown)}개 후보를 비교했으므로 독립 검증이 아닌 예비 외부 테스트입니다.'
+    if 'v08' in shown:
+        note += ' v0.8은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있습니다.'
     fig.text(0.01, 0.01, note, fontsize=8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     fig.savefig(OUT / 'external-validation.png', dpi=200)
+    plt.close(fig)
+    return True
+
+
+def v04_vs_v08_rows():
+    """(label, v04 (value, err), v08 (value, err)) with err = (lo, hi) or None. Only from report JSONs."""
+    if not (REPORTS / 'model-selection-v08.json').exists() or not (REPORTS / 'external-validation-brats-men-v08-result.json').exists():
+        return None
+    sel = load('model-selection.json')
+    m4 = sel['models'][sel['selected_experiment']]
+    v08 = load('model-selection-v08.json')
+    c8 = v08['cv']['v08']
+    ex = v08['exploratory_test']
+
+    def sd(mean, std):
+        return (mean, (mean - std, mean + std)) if std else (mean, None)
+
+    rows = [('내부 교차검증\nmacro-F1 (±SD)*', sd(m4['mean_macro_f1'], m4.get('std_macro_f1')), sd(c8['mean_macro_f1'], c8['std_macro_f1'])),
+            ('탐색용 테스트\n정확도 (참고)', (ex['v04']['accuracy'], None), (ex['v08']['accuracy'], None))]
+    b4, b8 = load('external-validation-bdneuro-result.json'), load('external-validation-bdneuro-v08-result.json')
+    for key, name in (('accuracy', '정확도'), ('macro_f1', 'macro-F1')):
+        rows.append((f'BDNeuro\n{name}', (b4['image_level'][key], tuple(b4['image_level_ci'][key])), (b8['image_level'][key], tuple(b8['image_level_ci'][key]))))
+    for cohort, name in (('pitnet', 'PitNET 축상\n뇌하수체 재현율'), ('pitnet-coronal', 'PitNET 관상(보조)\n뇌하수체 재현율'), ('brats-men', 'BraTS-MEN\n수막종 재현율')):
+        out = []
+        for suffix in ('', '-v08'):
+            r = load(f'external-validation-{cohort}{suffix}-result.json')
+            b = r['recall_wilson_95']['patient_level'][r['single_class']]
+            out.append((b['recall'], tuple(b['wilson_95'])))
+        rows.append((name, out[0], out[1]))
+    return rows
+
+
+def plot_v04_vs_v08():
+    rows = v04_vs_v08_rows()
+    if not rows:
+        return False
+    fig, ax = plt.subplots(figsize=(12.5, 4.8))
+    width = 0.36
+    for i, (label, a, b) in enumerate(rows):
+        for dx, (value, err), v in ((-width / 2, a, 'v04'), (width / 2, b, 'v08')):
+            color = VERSION_COLOR[v]
+            kw = {}
+            if err:
+                kw = {'yerr': [[value - err[0]], [err[1] - value]], 'error_kw': {'ecolor': ERR, 'capsize': 3, 'lw': 1}}
+            ax.bar(i + dx, value, width * 0.94, color=color, **kw)
+            top = err[1] if err else value
+            ax.text(i + dx, top + 0.02, f'{value:.3f}', ha='center', va='bottom', fontsize=9, color=INK, fontweight='bold')
+    ax.set_xticks(range(len(rows)))
+    ax.set_xticklabels([r[0] for r in rows], fontsize=9)
+    style(ax, '')
+    ax.set_ylim(0, 1.18)
+    ax.set_ylabel('값 (0–1)', fontsize=10)
+    ax.set_title('v0.4 (현재 웹 모델) vs v0.8 (선택된 후보, 웹 미적용) · 한눈에 비교', fontsize=13, loc='left', color=TITLE)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=VERSION_COLOR['v04'], label='v0.4 (현재 웹 모델)'), Patch(color=VERSION_COLOR['v08'], label='v0.8 후보 (선택됨, 미적용)')],
+              loc='upper right', bbox_to_anchor=(1.0, 1.13), ncol=2, fontsize=9, frameon=False)
+    note = ('* 내부 교차검증은 서로 다른 자료·분할(v0.4: 개발 4,425장 / v0.8: v0.6 풀 fold + MEN-RT)이라 직접 비교 불가. '
+            '외부 수치는 같은 자료를 여러 번 재사용한 예비 외부 테스트(독립 검증 아님), 오차 막대는 95% CI(부트스트랩·Wilson). '
+            'v0.8은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. 임상 성능 아님.')
+    fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.savefig(OUT / 'v04-vs-v08.png', dpi=200)
     plt.close(fig)
     return True
 
@@ -223,7 +305,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plot_internal()
     drew = plot_external()
-    print('wrote', OUT / 'internal-validation.png', OUT / 'external-validation.png' if drew else '(no external results)')
+    pair = plot_v04_vs_v08()
+    print('wrote', OUT / 'internal-validation.png', OUT / 'external-validation.png' if drew else '(no external results)',
+          OUT / 'v04-vs-v08.png' if pair else '(no v0.8 results)')
 
 
 if __name__ == '__main__':
