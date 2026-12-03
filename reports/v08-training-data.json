@@ -1,0 +1,46 @@
+{
+  "title": "v0.8 added training data: BraTS 2024 MEN-RT download, overlap audit vs BraTS-MEN 2023 and rendering counts (training only)",
+  "created_utc": "2026-12-03T06:30:00Z",
+  "external_cohorts_used_for_training": false,
+  "downloads": {
+    "brats_2024_men_rt": {
+      "doi": "10.7303/syn59059779",
+      "training_zip": {"synapse_id": "syn60085033", "file": "BraTS2024-MEN-RT-TrainingData.zip", "bytes": 11311988527,
+                       "md5_synapse_verified": "5bd14a6794e5874b6dd2a09a64795a4c",
+                       "sha256": "77b88e95ac0dd38e63f7b3e78fa1928bf6c81a6b72c76fd86091aa8791c25a18"},
+      "corrected_case": {"synapse_id": "syn64826221", "file": "BraTS-MEN-RT-0402-1.zip", "bytes": 22282019,
+                         "md5_synapse_verified": "aadfd702c07ce72709e5249b73333ad8",
+                         "sha256": "edfe7ddb510f0f93fdfaaec78ca49e049e1cf6119ffff5a9d1629750ea09560b",
+                         "use": "replaces that case from the training zip"},
+      "also": [
+        {"synapse_id": "syn59808907", "file": "CITATION.bib", "bytes": 1414, "md5": "bd244914a968e20f0ed22f9abc7ba739"},
+        {"synapse_id": "syn65415290", "file": "Meningioma radiotherapy supplementary clinical data and imaging parameters for training and validation sets v2.xlsx",
+         "bytes": 91390, "md5": "422e57dfdceb7a22c81baba01453209d", "used": false}
+      ],
+      "not_downloaded": "validation data (syn61484746)",
+      "terms": "BraTS 2024 post-challenge terms: CC BY-NC 4.0 (non-commercial only), attribution statement 'Data used in this publication were obtained as part of the Brain Tumor Segmentation (BraTS) Challenge project through Synapse ID syn53708249', and the challenge citations in CITATION.bib. Images are not redistributed. Models trained on these data inherit the non-commercial restriction.",
+      "storage": "C:/neuro/datasets/brats-men-rt (outside Git)"
+    }
+  },
+  "overlap_audit_vs_brats_men_2023": {
+    "brats_men_2023_t1c_volumes": 944,
+    "brats_men_2023_rendered_slices": 4685,
+    "menrt_patients_checked": 500,
+    "identical_t1c_arrays": 0,
+    "slices_with_phash_candidate": 797,
+    "confirmed_near_duplicate_slices": 0,
+    "patients_excluded": 0,
+    "rule": "identical t1c voxel array, or a rendered slice with pHash Hamming <= 4 AND 64x64 pixel Pearson r >= 0.95 to a BraTS-MEN 2023 render -> patient excluded before training",
+    "limitation": "BraTS-MEN 2023 volumes are SRI24-registered and skull-stripped, MEN-RT volumes native-space; the checks catch identical or same-geometry re-exports only. The same patient scanned at another session or re-registered cannot be ruled out (contributing institutions may overlap)."
+  },
+  "rendered": {
+    "menrt": {"case_folders_with_t1c_and_gtv": 500, "patients": 500, "excluded": {}, "patients_rendered": 500, "images_rendered": 2471,
+              "label": "meningioma_tumor", "rule": "reports/v08-training-config.json rendering (3D external-cohort rule, GTV area >= 50% of max, at most 5 slices)"},
+    "menrt_stripped": {"rule": "reports/v08-training-config.json amendment 3 (erosion radius 5/8/11 mm per patient; slice kept only if solidity >= 0.85, mask/head area in [0.45, 0.95] and outer-band median <= 1.1 x interior median)",
+                       "patients_by_radius_mm": {"5": 243, "8": 9, "no slice passed": 248},
+                       "slices_kept": 1073, "of_native_slices": 2471, "patients_with_stripped": 252, "label": "meningioma_tumor"}
+  },
+  "v08_pool": {"v07_pool": 25468, "menrt_images": 3544, "total": 29012, "menrt_patients_per_fold": 100},
+  "v07_final_model_on_menrt": {"patients": 500, "patient_level_meningioma_recall": 0.466,
+                               "note": "frozen v0.7 (never trained on MEN-RT), majority vote over each patient's native + stripped renders; the reference for selection criterion (b)"}
+}
