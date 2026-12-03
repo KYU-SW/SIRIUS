@@ -9,18 +9,20 @@
 
 MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으로 채우는 로컬 웹 프로젝트
 
-![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
-![Tests](https://img.shields.io/badge/JS%20tests-221%20passed-brightgreen)
-![Status](https://img.shields.io/badge/status-학습·시연용-lightgrey)
+![Node.js](https://img.shields.io/badge/Node.js-20+-0b3d91?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-08519c?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-3182bd?logo=pytorch&logoColor=white)
+![Tests](https://img.shields.io/badge/JS%20tests-221%20passed-6baed6)
+![Status](https://img.shields.io/badge/status-학습·시연용-9ecae1)
+
+<img src="docs/readme/banner.svg" alt="SIRIUS 수막종 위치 맞춤 경과관찰 도우미" width="100%" />
 
 </div>
 
 > [!WARNING]
 > 학습·시연용 프로젝트입니다. 임상 검증된 검사나 진단 도구가 아니며, 분석 결과는 의료 진단이 아닙니다. 갑작스러운 마비·말 어눌함·극심한 두통·급격한 시력 변화가 있으면 웹 서비스 확인을 기다리지 말고 119 또는 응급진료를 이용하세요.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 🖥️ 웹 화면
 
@@ -35,7 +37,7 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 
 > 화면의 계정·종양 위치·MRI 크기는 캡처용 가상 데이터입니다. 로컬 서버(`npm start`)에서 실제로 실행해 2026-12-01에 캡처했습니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 1. 연구 배경
 
@@ -78,7 +80,7 @@ pie showData
 - **하는 일**: 위치 맞춤 자가 체크, 개인 기준점 대비 변화 표시, MRI 크기 추이와 함께 보기, 진료 요약 작성.
 - **하지 않는 일**: 진단, 정상/이상 판정, 치료 결정, 응급 판단, 영상에서 종양 위치·크기 자동 판독.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 2. 연구 목적
 
@@ -108,7 +110,7 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 각 원칙을 위협 모델, 구현 파일, 회귀 테스트와 1:1로 연결한 표와 데이터 흐름도는 [개인정보 보호 설계](docs/PRIVACY_BY_DESIGN.md)에 있습니다. 이 항목들은 `npm test`와 Python 테스트로 push·PR마다 자동 확인합니다. 영상 픽셀에 찍힌 이름은 지우지 못하는 등 보호하지 못하는 범위도 같은 문서에 적었습니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 3. 근거
 
@@ -130,7 +132,7 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 - 집에서 하는 간단한 체크는 병원 검사의 정상 범위와 직접 비교할 수 없습니다. 대신 **같은 기기·같은 조건에서 자신의 기준점(처음 2회 평균)과 비교**하고, 나빠지는 방향만 변화로 표시하도록 설계했습니다.
 - 같은 시야 지도(mapId)·같은 기기로 측정한 기록끼리만 기준선과 비교해, 측정 조건이 달라서 생기는 오차를 줄입니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ### 3-4. (향후 연구) 수막종군과 대조군의 구분 기준
 
@@ -151,6 +153,8 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 - Goldbrunner R, et al. *EANO guideline on the diagnosis and management of meningiomas*. Neuro-Oncology. 2021;23(11):1821–1834. [doi:10.1093/neuonc/noab150](https://doi.org/10.1093/neuonc/noab150)
 - Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 4. 근거 자료 수치화
 
@@ -412,6 +416,8 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 수막종 위치에 맞춰 자가 체크를 기록하고, MRI 크기·기준점과의 변화·진료 질문을 함께 살펴보는 로컬 웹 프로젝트입니다. 기존 MRI 뷰어와 참고용 유형 분류는 영상 보기에서 유지합니다.
 
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
 ## 빠른 시작
 
 Node.js 20 이상을 설치한 뒤 실행합니다. 보안 수정이 지원되는 Nodemailer 10을 사용하기 위한 최소 버전입니다.
@@ -598,6 +604,8 @@ Windows 실행 스크립트는 프로젝트 `.venv`를 우선 사용합니다. `
 경과 관찰의 백업 화면에서 별도 비밀번호로 암호화한 `.sirius-followup` 파일을 내려받을 수 있습니다. 이 파일에는 경과관찰 기록이 들어가며 계정 자격증명이나 원본 영상은 포함하지 않습니다. 불러오기는 복호화한 미리보기를 확인하고 명시적으로 동의한 뒤 현재 경과관찰 기록 전체를 교체합니다. 다른 사람의 기록을 섞지 마세요. 기존 고급 시야 도구의 `.sirius` 파일과는 서로 다른 형식입니다.
 
 여러 탭에서 같은 계정을 수정하면 최신 기록을 덮어쓰지 않도록 이전 탭을 잠급니다. 저장에는 Web Locks를 지원하는 브라우저가 필요합니다. 지원하지 않으면 저장을 거절하고 안내합니다. 시야 체크 도중 화면 폭이나 배율이 바뀌면 해당 측정을 기록하지 않고 다시 시작하도록 안내합니다.
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 👥 팀원 및 역할
 

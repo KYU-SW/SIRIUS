@@ -3,7 +3,7 @@
   python scripts/plot_validation.py
 
 Writes docs/readme/internal-validation.png, docs/readme/external-validation.png and docs/readme/v04-vs-v08.png.
-Colours: one blue per model version, oldest lightest (v0.4 #c6dbef) to newest darkest (v0.8 #08519c).
+Style: soft blue gradient background with a navy accent strip. Colours: one blue per model version, oldest lightest (v0.4 #c6dbef) to newest darkest (v0.8 #08519c).
 No metric value is written in this file: every number comes from reports/*.json,
 and an external cohort is drawn only when its result JSON exists.
 """
@@ -25,6 +25,8 @@ DARK_BARS = {'#3182bd', '#08519c'}  # white value labels on these
 SINGLE = '#3182bd'
 LIGHT = '#eef1f4'  # internal rows that are neither the web model nor the selected model
 INK, MUTED, TITLE, GRID, ERR = '#1b2a3a', '#5b6b7b', '#0b3d91', '#e3edf7', '#4a4a4a'
+BG = ('#ffffff', '#f3f8fd', '#e1edf9')  # chart background gradient
+STRIP = ('#0b3d91', '#3182bd', '#9ecae1')
 CLASS_KO = {'glioma_tumor': '신경교종', 'meningioma_tumor': '수막종', 'pituitary_tumor': '뇌하수체', 'no_tumor': '정상'}
 
 
@@ -40,6 +42,20 @@ def setup_font():
     plt.rcParams['axes.labelcolor'] = INK
     plt.rcParams['xtick.color'] = INK
     plt.rcParams['ytick.color'] = INK
+    plt.rcParams['axes.facecolor'] = 'none'
+
+
+def decorate(fig):
+    """Soft blue gradient background (white top-left -> pale blue bottom-right) and a thin navy-to-blue accent strip on top."""
+    import numpy as np
+    from matplotlib.colors import LinearSegmentedColormap
+    xx, yy = np.meshgrid(np.linspace(0, 1, 256), np.linspace(0, 1, 256))
+    bg = fig.add_axes((0, 0, 1, 1), zorder=-10)
+    bg.imshow(0.6 * xx + 0.4 * yy, cmap=LinearSegmentedColormap.from_list('bg', BG), aspect='auto', extent=(0, 1, 0, 1), origin='upper')
+    bg.axis('off')
+    strip = fig.add_axes((0, 0.985, 1, 0.015), zorder=-9)
+    strip.imshow(np.linspace(0, 1, 256)[None, :], cmap=LinearSegmentedColormap.from_list('strip', STRIP), aspect='auto')
+    strip.axis('off')
 
 
 def load(name):
@@ -108,6 +124,7 @@ def plot_internal():
         note += ' [확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
     fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
+    decorate(fig)
     fig.savefig(OUT / 'internal-validation.png', dpi=200)
     plt.close(fig)
 
@@ -233,6 +250,7 @@ def plot_external():
         note += ' v0.8은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있습니다.'
     fig.text(0.01, 0.01, note, fontsize=8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+    decorate(fig)
     fig.savefig(OUT / 'external-validation.png', dpi=200)
     plt.close(fig)
     return True
@@ -295,6 +313,7 @@ def plot_v04_vs_v08():
             'v0.8은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. 임상 성능 아님.')
     fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
+    decorate(fig)
     fig.savefig(OUT / 'v04-vs-v08.png', dpi=200)
     plt.close(fig)
     return True
