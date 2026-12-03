@@ -1,0 +1,33 @@
+{
+  "title": "SIRIUS imaging model v0.9 candidate: training data, recipe and selection rule (declared before training)",
+  "status": "declared-before-training",
+  "declared_at_utc": "2026-12-03T07:10:00Z",
+  "approved_by_owner": "owner message 2026-12-03T06:49Z after the v0.9 proposal (fifth comparison on the reused cohorts)",
+  "motivation": "v0.8 raised BraTS-MEN 2023 meningioma recall to 0.806 but PitNET axial pituitary recall fell from 0.865 (v0.7) to 0.032: 121 of 126 patients were called meningioma. In the v0.8 pool the only 3D-rendered tumour slices that kept the skull were MEN-RT meningiomas ('menrt' native renders), so 'non-stripped 3D-rendered tumour -> meningioma' became a usable shortcut. v0.9 removes the native MEN-RT renders and keeps only the quality-gated skull-stripped ones, so every 3D-rendered tumour slice is skull-stripped (BraTS-GLI glioma, MEN-RT meningioma) and the only non-stripped 3D-rendered slices are IXI normals, as in v0.7. The motivation comes from external results; no external image is used.",
+  "external_cohorts_used": false,
+  "never_read_for_training_or_selection": ["BDNeuro-MRI", "PitNET", "BraTS-MEN 2023", "Mendeley 10.17632/82mtzd8x72.3"],
+  "data": {
+    "kept": "v0.7 pool unchanged: v0.6 pool 16,886 images + 8,582 stripped 2D copies (reports/v07-training-config.json)",
+    "added": "MEN-RT 'menrt-stripped' renders only (1,073 slices from 252 patients; ml/restrip_v08_menrt.py, v0.8 amendment 3 gate; datasets/v08/manifest.json unchanged, overlap audit in reports/v08-training-data.json)",
+    "removed_relative_to_v08": "MEN-RT 'menrt' native (non-stripped) renders, 2,471 slices: not used for training; used only descriptively on held-out patients",
+    "ixi_native": "unchanged (2,905 slices in the v0.6 pool); with native MEN-RT removed the non-stripped 3D-rendered slices are all normal again, as in v0.7, so no re-weighting is applied",
+    "licence": "includes BraTS 2024 MEN-RT (CC BY-NC 4.0): non-commercial use only; the model inherits the restriction"
+  },
+  "folds": "v0.7 pool: exactly the v0.6/v0.7/v0.8 folds (run-011 groups.npy, StratifiedGroupKFold(5, shuffle=True, random_state=42)). MEN-RT: the v0.8 patient folds (all 500 sorted patient ids shuffled by random.Random(42), fold = position mod 5), so a fold's MEN-RT patients are never on its training side.",
+  "recipe": "identical to v0.5-v0.8 (ml/train_v05_finetune.py SETTINGS, augmentation, inverse-frequency class-weighted cross-entropy, 8 epochs, best epoch per fold by validation macro-F1 on the original v0.6 validation images); script ml/train_v09_finetune.py",
+  "selection_rule": {
+    "decision": "v0.9 is selected iff all three hold; otherwise no final v0.9 model is trained and the result is reported as a failed round",
+    "a_non_inferior_cv": "mean grouped 5-fold CV macro-F1 on the v0.6 validation folds (original images only) >= recorded v0.7 mean 0.99304 - 0.003",
+    "b_menrt_recall": "pooled held-out MEN-RT patient-level meningioma recall >= 0.90 (each patient scored by the fold model that did not train on it; majority vote over the patient's stripped renders, ties -> lowest class index; the 252 patients with stripped renders)",
+    "c_shortcut_check": "pooled share of non-stripped IXI normal validation slices (source 'ixi', original v0.6 validation folds) predicted as meningioma <= 0.05",
+    "descriptive_only": ["development-subset macro-F1", "held-out MEN-RT native-render recall (never trained on native MEN-RT)", "per-source validation predictions"],
+    "external_results_play_no_role": true
+  },
+  "after_selection": "If selected, v0.9 is frozen (model.pth sha256), a comparison protocol is committed before any prediction, and it is evaluated once on BDNeuro, PitNET (axial primary, coronal secondary) and BraTS-MEN 2023 with no TTA, thresholds or calibration, labelled as the FIFTH comparison on reused data, not independent validation. No model is put into the web service on the basis of these results.",
+  "limitations": [
+    "No non-PitNET 3D pituitary data is available, so pituitary on 3D native images cannot be checked before the external run; criterion (c) is only an indirect check for the shortcut.",
+    "Fifth comparison on the same external cohorts: adaptation to them through design choices is possible.",
+    "Possible MEN-RT / BraTS-MEN 2023 institution or patient overlap (reports/v08-training-data.json).",
+    "Run-to-run noise of about +/-0.002 on the CV comparison."
+  ]
+}
