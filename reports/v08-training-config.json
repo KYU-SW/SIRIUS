@@ -46,6 +46,13 @@
       "at_utc": "2026-12-03T02:45:00Z",
       "before_any_training_score": true,
       "clarification": "Why the comparison with the recorded v0.7 mean is like-for-like: the selection score (and best-epoch choice) of every v0.8 fold is computed on exactly the same validation images as v0.7's (the v0.6 validation folds, original images only); MEN-RT validation patients are scored separately and only descriptively. The two arms differ only on the training side (+MEN-RT), which is the intervention. A 'v0.7 arm retrained on the same folds' is the recorded v0.7 run itself, so it is not repeated; the residual difference is run-to-run noise (~+/-0.002), stated under limitations. Rule unchanged."
+    },
+    {
+      "at_utc": "2026-12-03T02:55:00Z",
+      "before_any_training_score": true,
+      "change": "selection rule replaced (applied by ml/train_v08_finetune.py)",
+      "new_rule": "v0.8 is selected iff (a) mean grouped CV macro-F1 on the v0.6 validation folds (original images only) >= recorded v0.7 mean 0.99304 - 0.003, AND (b) pooled held-out MEN-RT patient-level meningioma recall of v0.8 (each patient scored by the fold model that did not train on it; majority vote over all of the patient's native + stripped renders, ties -> lowest class index) is higher than the recall of the frozen v0.7 final model (model.pth 05a75188..., never trained on MEN-RT) on the same patients with the same vote.",
+      "reason": "The original rule (strictly higher original-image CV) cannot see the targeted 3D-meningioma fix, and at a ~0.99 ceiling a +/-0.002 noise draw would decide it. The 0.003 margin is set from the observed run-to-run noise (~0.002). Criterion (b) tests the intended fix on MEN-RT patients without touching BraTS-MEN 2023 or any external cohort. v0.7 fold checkpoints were not saved, so v0.7 is represented by its final model, which is valid because it never saw MEN-RT. The original strictly-higher criterion is still computed and reported."
     }
   ],
   "limitations": [

@@ -10,8 +10,9 @@ Validation for selection and best-epoch choice = the v0.6 validation fold (origi
 directly comparable with the recorded v0.7 fold scores. Descriptive only: meningioma recall of the same best-epoch model on the
 held-out MEN-RT patients of fold k (native and stripped renders, patient-level majority vote also reported).
 
-Selection (pre-declared): v0.8 is selected iff its mean CV macro-F1 on these folds is strictly greater than v0.7's recorded
-0.99304. The final v0.8 model is trained (whole v0.8 pool, median best epoch) only if selected; otherwise the frozen v0.7
+Selection (pre-declared, amendment 2 before any score): v0.8 is selected iff (a) its mean CV macro-F1 on these folds is
+>= v0.7's recorded 0.99304 - 0.003 (noise margin) AND (b) its pooled held-out MEN-RT patient-level meningioma recall is higher
+than that of the frozen v0.7 final model (never trained on MEN-RT) on the same patients. The final v0.8 model is trained (whole v0.8 pool, median best epoch) only if selected; otherwise the frozen v0.7
 model (model.pth 05a75188...) stays the final model.
 
   python ml/train_v08_finetune.py --root C:/neuro --v06 C:/neuro/ml/experiments/run-011-v06-finetune --v07 C:/neuro/ml/experiments/run-012-v07-finetune --output C:/neuro/ml/experiments/run-013-v08-finetune
@@ -99,6 +100,25 @@ def main():
     (args.output / 'pool.json').write_text(json.dumps(info, indent=2))
     log(json.dumps(info))
 
+    def patient_recall(pred_by_index):
+        """Pooled patient-level meningioma recall: majority vote over all of a patient's MEN-RT renders (native + stripped),
+        ties -> lowest class index (np.argmax), as in the external patient-level protocols."""
+        votes = {}
+        for i, c in pred_by_index.items():
+            votes.setdefault(m_subj[int(i)], []).append(int(c))
+        return float(np.mean([np.bincount(v, minlength=4).argmax() == MEN for v in votes.values()])), len(votes)
+
+    v07_menrt_file = args.output / 'v07-final-on-menrt.json'
+    if not v07_menrt_file.exists():
+        ref = make_model(pretrained=False)
+        ref.load_state_dict(torch.load(args.v07 / 'model.pth', map_location='cpu'))
+        rp = predict(ref, DataLoader(Images(m_paths, m_y, False), batch_size=64, num_workers=4)).argmax(1)
+        v07_menrt_file.write_text(json.dumps({int(i): int(c) for i, c in enumerate(rp)}))
+        del ref
+    v07_menrt_pred = {int(i): int(c) for i, c in json.loads(v07_menrt_file.read_text()).items()}
+    v07_menrt_recall, n_pat = patient_recall(v07_menrt_pred)
+    log(json.dumps({'v07_final_menrt_patient_recall': v07_menrt_recall, 'patients': n_pat}))
+
     v07 = json.loads((args.v07 / 'cv-progress.json').read_text())
     progress_file = args.output / 'cv-progress.json'
     progress = json.loads(progress_file.read_text()) if progress_file.exists() else []
@@ -128,7 +148,7 @@ def main():
                         'patients': len(votes), 'patient_majority_recall': float(np.mean(np.asarray(votes) == MEN)),
                         'predicted_counts': {CLASS_DIRS[c]: int((pred == c).sum()) for c in range(4)}}
         progress.append({'fold': k, 'arm': 'v08', 'best_epoch': best['epoch'], **scores(y[val], vp, source[val]),
-                         'menrt_heldout': menrt,
+                         'menrt_heldout': menrt, 'menrt_pred': {int(i): int(c) for i, c in zip(m_val, mp)},
                          'epochs': [{kk: vv for kk, vv in h.items() if kk != 'state'} for h in history]})
         progress_file.write_text(json.dumps(progress, indent=2))
         log(json.dumps({'fold': k, 'macro_f1': progress[-1]['macro_f1'], 'menrt_heldout': menrt}))
@@ -143,8 +163,21 @@ def main():
                   'menrt_heldout_mean_patient_recall': {s: float(np.mean([p['menrt_heldout'][s]['patient_majority_recall'] for p in progress])) for s in srcs},
                   'folds': [{kk: vv for kk, vv in p.items() if kk != 'epochs'} for p in progress]},
           'v07_recorded': {'mean_macro_f1': v07_mean, 'folds': [{'fold': p['fold'], 'macro_f1': p['macro_f1']} for p in v07]},
-          'rule': 'v0.8 selected iff mean CV macro-F1 on the v0.6 folds (original validation images) > recorded v0.7 mean'}
-    cv['selected'] = 'v08' if v08_mean > v07_mean else 'v07'
+          'rule': 'amended (reports/v08-training-config.json amendment 2): v0.8 selected iff (a) mean CV macro-F1 on the v0.6 folds '
+                  '(original validation images) >= recorded v0.7 mean - 0.003 AND (b) pooled held-out MEN-RT patient-level meningioma '
+                  'recall > v0.7 final model recall on the same patients'}
+    pooled = {}
+    for p in progress:
+        pooled.update(p['menrt_pred'])
+    v08_menrt_recall, n08 = patient_recall(pooled)
+    assert n08 == n_pat
+    crit_a = v08_mean >= v07_mean - 0.003
+    crit_b = v08_menrt_recall > v07_menrt_recall
+    cv['menrt_patient_recall'] = {'v08_pooled_heldout': v08_menrt_recall, 'v07_final': v07_menrt_recall, 'patients': n_pat}
+    cv['criteria'] = {'a_non_inferior_cv': crit_a, 'b_menrt_recall_higher': crit_b, 'original_rule_strictly_higher_cv': v08_mean > v07_mean}
+    for p in cv['v08']['folds']:
+        p.pop('menrt_pred', None)
+    cv['selected'] = 'v08' if crit_a and crit_b else 'v07'
     (args.output / 'cross-validation.json').write_text(json.dumps(cv, indent=2))
     log(json.dumps({'v08': v08_mean, 'v07': v07_mean, 'selected': cv['selected']}))
     if cv['selected'] != 'v08':
