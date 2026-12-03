@@ -1,0 +1,50 @@
+{
+  "title": "SIRIUS imaging model v0.8 candidate: training data, overlap audit, recipe and selection rule (declared before rendering or training)",
+  "status": "declared-before-training",
+  "declared_at_utc": "2026-12-03T02:20:00Z",
+  "motivation": "v0.7 classified 517 of 943 BraTS-MEN 2023 meningioma patients as glioma. Every BraTS-style 3D-rendered tumour slice in the v0.7 pool was glioma (BraTS-GLI), so '3D-rendered tumour slice -> glioma' remained a usable shortcut; 2D stripping alone did not remove it. v0.8 adds 3D-rendered meningioma from a separate collection. The motivation comes from an external result; the external images themselves are not used.",
+  "external_cohorts_used": false,
+  "never_read_for_training_or_selection": ["BDNeuro-MRI", "PitNET", "BraTS-MEN 2023 (read only by the overlap audit below; counts only)", "Mendeley 10.17632/82mtzd8x72.3"],
+  "new_source": {
+    "name": "BraTS 2024 MEN-RT training data (pre-radiotherapy meningioma, T1c + GTV)",
+    "synapse": "syn60085033 (BraTS2024-MEN-RT-TrainingData.zip, 11,311,988,527 bytes) in folder syn59059779 (DOI 10.7303/syn59059779), plus corrected case syn64826221 (BraTS-MEN-RT-0402-1.zip), which replaces that case",
+    "licence": "CC BY-NC 4.0 (BraTS 2024 post-challenge terms): non-commercial use only, attribution and citations required. A model trained on it inherits the non-commercial restriction.",
+    "attribution": "Data used in this work were obtained as part of the Brain Tumor Segmentation (BraTS) Challenge project through Synapse ID syn53708249.",
+    "storage": "C:/neuro/datasets/brats-men-rt (outside Git); checksums in reports/v08-training-data.json",
+    "validation_set": "not downloaded, not used"
+  },
+  "overlap_audit_vs_brats_men_2023": {
+    "checks": [
+      "sha256 of every MEN-RT t1c voxel array vs every BraTS-MEN 2023 t1c voxel array used for external evaluation",
+      "every rendered MEN-RT slice (native and stripped) vs every rendered BraTS-MEN 2023 evaluation slice: candidate if pHash Hamming <= 4, confirmed if 64x64 pixel Pearson r >= 0.95"
+    ],
+    "rule": "any MEN-RT patient with a hit in either check is excluded before training",
+    "limitation": "BraTS-MEN 2023 volumes are SRI24-registered and skull-stripped, MEN-RT volumes are native-space; the checks catch identical or same-geometry re-exports only. Both collections draw on contributing institutions that may overlap, so the same patient (different session or re-registered) cannot be ruled out. BraTS-MEN results for v0.8 are labelled accordingly."
+  },
+  "rendering": {
+    "script": "ml/render_v08_menrt.py",
+    "rule": "exactly the 3D rule of the external cohorts and v0.6 (render_v06_training.render_slice/tumour_slices): RAS+ canonical, axial, full slice, 1st-99th percentile window of nonzero voxels, fliplr(rot90), 8-bit PNG; tumour = GTV > 0; slices with GTV area >= 50% of the patient maximum, at most 5; lowest timepoint per patient; exclusions grid mismatch / load failure / empty GTV / extent < 3 mm",
+    "variants": "each slice rendered as distributed ('menrt', defaced but not skull-stripped) and approximately skull-stripped ('menrt-stripped': render_v06_training.brain_mask_3d, mask united with the GTV so the extra-axial tumour is kept)",
+    "label": "meningioma_tumor for all MEN-RT slices",
+    "patients": "all training patients that pass exclusions and the overlap audit (no sampling)"
+  },
+  "data": {
+    "kept": "v0.7 pool unchanged: v0.6 pool 16,886 images + 8,582 stripped 2D copies (reports/v07-training-config.json)",
+    "added": "MEN-RT slices, native and stripped"
+  },
+  "folds": "v0.7 pool: exactly the v0.6/v0.7 folds (run-011 groups.npy, StratifiedGroupKFold(5, shuffle=True, random_state=42); stripped copies on the training side of their source's fold). MEN-RT: patient-level, sorted patient ids shuffled by random.Random(42), fold = position mod 5, both variants of a patient in the same fold; a fold's MEN-RT patients are never on its training side.",
+  "recipe": "identical to v0.5-v0.7 (ml/train_v05_finetune.py SETTINGS, augmentation, inverse-frequency class-weighted cross-entropy, 8 epochs, best epoch per fold by validation macro-F1 on the original v0.6 validation images); script ml/train_v08_finetune.py",
+  "selection_rule": {
+    "criterion": "mean grouped 5-fold CV macro-F1 on the v0.6 validation folds (original images only), the same quantity recorded for v0.7",
+    "decision": "v0.8 is selected iff its mean is strictly greater than the recorded v0.7 mean 0.99304 on the same folds; otherwise v0.7 (model.pth 05a75188...) remains the final model and no final v0.8 model is trained",
+    "descriptive_only": ["development-subset macro-F1", "meningioma recall on each fold's held-out MEN-RT patients (native and stripped renders; image level and patient majority vote)"],
+    "external_results_play_no_role": true
+  },
+  "after_selection": "If v0.8 is selected, it is frozen (model.pth sha256) and a comparison protocol is committed before any prediction; it is evaluated once on BDNeuro, PitNET (axial primary, coronal secondary) and BraTS-MEN 2023 with no TTA, thresholds or calibration, labelled as the FOURTH comparison on reused data, not independent validation. No model is put into the web service on the basis of these results.",
+  "limitations": [
+    "v0.7 fold scores come from a separate run; augmentation sampling is not seeded per image, so run-to-run noise of about +/-0.002 applies to the comparison, and the rule may keep v0.7 even if v0.8 handles 3D-rendered meningioma better.",
+    "MEN-RT is a radiotherapy-planning population (some post-operative, higher-grade share than typical pre-operative series); BraTS-MEN 2023 is pre-operative.",
+    "Approximate skull stripping of MEN-RT is not a validated segmentation.",
+    "Possible patient overlap with BraTS-MEN 2023 (see overlap audit limitation)."
+  ]
+}
