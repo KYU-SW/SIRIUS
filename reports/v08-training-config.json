@@ -41,6 +41,13 @@
     "external_results_play_no_role": true
   },
   "after_selection": "If v0.8 is selected, it is frozen (model.pth sha256) and a comparison protocol is committed before any prediction; it is evaluated once on BDNeuro, PitNET (axial primary, coronal secondary) and BraTS-MEN 2023 with no TTA, thresholds or calibration, labelled as the FOURTH comparison on reused data, not independent validation. No model is put into the web service on the basis of these results.",
+  "amendments": [
+    {
+      "at_utc": "2026-12-03T02:45:00Z",
+      "before_any_training_score": true,
+      "clarification": "Why the comparison with the recorded v0.7 mean is like-for-like: the selection score (and best-epoch choice) of every v0.8 fold is computed on exactly the same validation images as v0.7's (the v0.6 validation folds, original images only); MEN-RT validation patients are scored separately and only descriptively. The two arms differ only on the training side (+MEN-RT), which is the intervention. A 'v0.7 arm retrained on the same folds' is the recorded v0.7 run itself, so it is not repeated; the residual difference is run-to-run noise (~+/-0.002), stated under limitations. Rule unchanged."
+    }
+  ],
   "limitations": [
     "v0.7 fold scores come from a separate run; augmentation sampling is not seeded per image, so run-to-run noise of about +/-0.002 applies to the comparison, and the rule may keep v0.7 even if v0.8 handles 3D-rendered meningioma better.",
     "MEN-RT is a radiotherapy-planning population (some post-operative, higher-grade share than typical pre-operative series); BraTS-MEN 2023 is pre-operative.",
