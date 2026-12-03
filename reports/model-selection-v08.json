@@ -1,0 +1,279 @@
+{
+  "rule": "amended (reports/v08-training-config.json amendment 2): v0.8 selected iff (a) mean CV macro-F1 on the v0.6 folds (original validation images) >= recorded v0.7 mean - 0.003 AND (b) pooled held-out MEN-RT patient-level meningioma recall > v0.7 final model recall on the same patients",
+  "rule_history": "declared in reports/v08-training-config.json (27a1b7f); amendment 1 (aca425a) clarification; amendment 2 (a8557c7) replaced the strictly-higher rule with (a) non-inferiority margin 0.003 AND (b) higher held-out MEN-RT patient recall; amendment 3 (ff1a370) quality-gated stripping. All before any training score.",
+  "pool": {
+    "v07_pool": 25468,
+    "menrt_patients": 500,
+    "menrt_images": 3544,
+    "menrt_by_source": {
+      "menrt": 2471,
+      "menrt-stripped": 1073
+    },
+    "v08_pool": 29012,
+    "menrt_patients_per_fold": {
+      "1": 100,
+      "2": 100,
+      "3": 100,
+      "4": 100,
+      "5": 100
+    }
+  },
+  "folds": "v0.6/v0.7 folds for the v0.7 pool (run-011 groups, StratifiedGroupKFold 5, seed 42); MEN-RT by patient (random.Random(42), 100 patients per fold)",
+  "cv": {
+    "v08": {
+      "mean_macro_f1": 0.9901117361144702,
+      "std_macro_f1": 0.0033727381883754378,
+      "mean_dev_subset_macro_f1": 0.9839290441008552,
+      "menrt_heldout_mean_image_recall": {
+        "menrt": 0.9963480365020801,
+        "menrt-stripped": 0.9833693853446069
+      },
+      "menrt_heldout_mean_patient_recall": {
+        "menrt": 0.998,
+        "menrt-stripped": 0.9838367346938774
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "arm": "v08",
+          "best_epoch": 8,
+          "macro_f1": 0.994455549982829,
+          "accuracy": 0.9952620669233047,
+          "dev_subset_macro_f1": 0.9894414213792826,
+          "v05_pool_subset_macro_f1": 0.9915922231787533,
+          "brats-gli_correct_rate": 0.9919191919191919,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "menrt_heldout": {
+            "menrt": {
+              "images": 495,
+              "image_recall": 0.997979797979798,
+              "patients": 100,
+              "patient_majority_recall": 1.0,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 494,
+                "pituitary_tumor": 1,
+                "no_tumor": 0
+              }
+            },
+            "menrt-stripped": {
+              "images": 254,
+              "image_recall": 0.9921259842519685,
+              "patients": 57,
+              "patient_majority_recall": 1.0,
+              "predicted_counts": {
+                "glioma_tumor": 1,
+                "meningioma_tumor": 252,
+                "pituitary_tumor": 1,
+                "no_tumor": 0
+              }
+            }
+          }
+        },
+        {
+          "fold": 2,
+          "arm": "v08",
+          "best_epoch": 8,
+          "macro_f1": 0.9891997143481445,
+          "accuracy": 0.9917110716400237,
+          "dev_subset_macro_f1": 0.9879932698716638,
+          "v05_pool_subset_macro_f1": 0.9889506927856284,
+          "brats-gli_correct_rate": 0.972,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 0.9982758620689656,
+          "menrt_heldout": {
+            "menrt": {
+              "images": 492,
+              "image_recall": 0.9878048780487805,
+              "patients": 100,
+              "patient_majority_recall": 0.99,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 486,
+                "pituitary_tumor": 3,
+                "no_tumor": 3
+              }
+            },
+            "menrt-stripped": {
+              "images": 190,
+              "image_recall": 1.0,
+              "patients": 46,
+              "patient_majority_recall": 1.0,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 190,
+                "pituitary_tumor": 0,
+                "no_tumor": 0
+              }
+            }
+          }
+        },
+        {
+          "fold": 3,
+          "arm": "v08",
+          "best_epoch": 7,
+          "macro_f1": 0.9892430263887022,
+          "accuracy": 0.9914124962984898,
+          "dev_subset_macro_f1": 0.9858702449766567,
+          "v05_pool_subset_macro_f1": 0.9879381189933653,
+          "brats-gli_correct_rate": 0.972,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "menrt_heldout": {
+            "menrt": {
+              "images": 494,
+              "image_recall": 0.9979757085020243,
+              "patients": 100,
+              "patient_majority_recall": 1.0,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 493,
+                "pituitary_tumor": 1,
+                "no_tumor": 0
+              }
+            },
+            "menrt-stripped": {
+              "images": 207,
+              "image_recall": 0.9758454106280193,
+              "patients": 50,
+              "patient_majority_recall": 0.98,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 202,
+                "pituitary_tumor": 5,
+                "no_tumor": 0
+              }
+            }
+          }
+        },
+        {
+          "fold": 4,
+          "arm": "v08",
+          "best_epoch": 8,
+          "macro_f1": 0.992900634680838,
+          "accuracy": 0.9943737044714244,
+          "dev_subset_macro_f1": 0.9828942596646465,
+          "v05_pool_subset_macro_f1": 0.986179850274588,
+          "brats-gli_correct_rate": 0.9920634920634921,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "menrt_heldout": {
+            "menrt": {
+              "images": 495,
+              "image_recall": 1.0,
+              "patients": 100,
+              "patient_majority_recall": 1.0,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 495,
+                "pituitary_tumor": 0,
+                "no_tumor": 0
+              }
+            },
+            "menrt-stripped": {
+              "images": 221,
+              "image_recall": 0.9638009049773756,
+              "patients": 49,
+              "patient_majority_recall": 0.9591836734693877,
+              "predicted_counts": {
+                "glioma_tumor": 8,
+                "meningioma_tumor": 213,
+                "pituitary_tumor": 0,
+                "no_tumor": 0
+              }
+            }
+          }
+        },
+        {
+          "fold": 5,
+          "arm": "v08",
+          "best_epoch": 7,
+          "macro_f1": 0.9847597551718379,
+          "accuracy": 0.9893396505774356,
+          "dev_subset_macro_f1": 0.9734460246120268,
+          "v05_pool_subset_macro_f1": 0.9816693201385068,
+          "brats-gli_correct_rate": 0.974,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0,
+          "menrt_heldout": {
+            "menrt": {
+              "images": 495,
+              "image_recall": 0.997979797979798,
+              "patients": 100,
+              "patient_majority_recall": 1.0,
+              "predicted_counts": {
+                "glioma_tumor": 0,
+                "meningioma_tumor": 494,
+                "pituitary_tumor": 0,
+                "no_tumor": 1
+              }
+            },
+            "menrt-stripped": {
+              "images": 201,
+              "image_recall": 0.9850746268656716,
+              "patients": 50,
+              "patient_majority_recall": 0.98,
+              "predicted_counts": {
+                "glioma_tumor": 3,
+                "meningioma_tumor": 198,
+                "pituitary_tumor": 0,
+                "no_tumor": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "v07_recorded": {
+      "mean_macro_f1": 0.993038114680383,
+      "folds": [
+        {
+          "fold": 1,
+          "macro_f1": 0.9953592697848567
+        },
+        {
+          "fold": 2,
+          "macro_f1": 0.9931959692958872
+        },
+        {
+          "fold": 3,
+          "macro_f1": 0.99150526697693
+        },
+        {
+          "fold": 4,
+          "macro_f1": 0.9938242070484125
+        },
+        {
+          "fold": 5,
+          "macro_f1": 0.9913058602958289
+        }
+      ]
+    }
+  },
+  "menrt_patient_recall": {
+    "v08_pooled_heldout": 0.998,
+    "v07_final": 0.466,
+    "patients": 500
+  },
+  "criteria": {
+    "a_non_inferior_cv": true,
+    "b_menrt_recall_higher": true,
+    "original_rule_strictly_higher_cv": false
+  },
+  "selected": "v08",
+  "margin": -0.002926378565912824,
+  "margin_note": "v0.8 is 0.0029 below v0.7 on the original validation images, just inside the pre-declared 0.003 non-inferiority margin (the original strictly-higher rule would have kept v0.7). Criterion (b) is decisive: 99.8% vs 46.6% patient-level meningioma recall on MEN-RT patients each model never trained on.",
+  "selected_model": {
+    "name": "v0.8 candidate: EfficientNet-B0 full fine-tune on the v0.8 pool",
+    "experiment": "run-013-v08-finetune",
+    "files_sha256": {
+      "model.pth": "dc3dfc1a65563121f1abff134ccfce449673669d291846e51f4db799714378a1"
+    },
+    "final_epochs": 8,
+    "torch_version": "2.15.0+cpu",
+    "licence_note": "includes BraTS 2024 MEN-RT (CC BY-NC 4.0): non-commercial use only"
+  },
+  "external_cohorts_used": false,
+  "holdout_used": false
+}
