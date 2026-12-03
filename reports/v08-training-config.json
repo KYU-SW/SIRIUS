@@ -53,6 +53,13 @@
       "change": "selection rule replaced (applied by ml/train_v08_finetune.py)",
       "new_rule": "v0.8 is selected iff (a) mean grouped CV macro-F1 on the v0.6 validation folds (original images only) >= recorded v0.7 mean 0.99304 - 0.003, AND (b) pooled held-out MEN-RT patient-level meningioma recall of v0.8 (each patient scored by the fold model that did not train on it; majority vote over all of the patient's native + stripped renders, ties -> lowest class index) is higher than the recall of the frozen v0.7 final model (model.pth 05a75188..., never trained on MEN-RT) on the same patients with the same vote.",
       "reason": "The original rule (strictly higher original-image CV) cannot see the targeted 3D-meningioma fix, and at a ~0.99 ceiling a +/-0.002 noise draw would decide it. The 0.003 margin is set from the observed run-to-run noise (~0.002). Criterion (b) tests the intended fix on MEN-RT patients without touching BraTS-MEN 2023 or any external cohort. v0.7 fold checkpoints were not saved, so v0.7 is represented by its final model, which is valid because it never saw MEN-RT. The original strictly-higher criterion is still computed and reported."
+    },
+    {
+      "at_utc": "2026-12-03T05:10:00Z",
+      "before_any_training_score": true,
+      "change": "skull-stripped MEN-RT variant re-made with a quality gate (ml/restrip_v08_menrt.py); native renders, patients, labels, folds and selection rule unchanged",
+      "reason": "Visual QA of the first render showed that the IXI-tuned brain_mask_3d often fails on non-stripped contrast-enhanced MEN-RT T1c (scalp ring kept, brain fragmented). Such images are not skull-stripped meningioma and would teach artefacts.",
+      "new_rule": "per patient, core erosion radius 5/8/11 mm (then as brain_mask_3d), mask united with the GTV; per slice, keep the stripped render only if solidity >= 0.85, mask/head area in [0.45, 0.95], and the median of the mask's outer 3 mm band (GTV excluded) <= 1.1 x the interior median; radius with most passing slices (ties -> smaller). Slices failing the gate get no stripped render. In a 16-patient trial 7 of 16 slices passed and looked brain-only. The gate uses only MEN-RT images; no external image is involved."
     }
   ],
   "limitations": [
