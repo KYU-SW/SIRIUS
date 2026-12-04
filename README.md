@@ -41,21 +41,21 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 
 **수막종은 가장 흔한 원발성 뇌종양이지만, 상당수는 "바로 치료"가 아니라 "지켜보기"로 관리됩니다.**
 
-- 미국 CBTRUS 보고서 기준 수막종은 **원발성 뇌·중추신경계 종양의 38.3%**로, 비악성 종양 중 가장 흔합니다.
-- 국내 전국 등록 자료(2013년, 11,827명)에서도 **수막종이 37.3%로 1위**였습니다.
-- MRI가 보편화되면서 증상 없이 **우연히 발견되는 수막종**이 늘고 있습니다. 중·노년 인구 대상 MRI 연구에서 우연 발견 빈도는 **약 2.5%**였습니다.
-- 작고 증상 없는 수막종은 보통 **경과관찰(active surveillance)**을 합니다. 유럽신경종양학회(EANO)는 1등급·추정 수막종에 대해 **5년간 매년 MRI, 이후 간격을 두 배로** 늘리는 방식을 권고합니다.
+- 미국 CBTRUS 최신 보고서(2018–2022년 진단)에서 수막종은 **원발성 뇌·중추신경계 종양의 42.6%**로, 비악성 종양 중 가장 흔합니다.
+- 국내 전국 등록 자료(2013년 기준, 11,827명)에서도 **수막종이 37.3%로 1위**였습니다.
+- MRI가 보편화되면서 증상 없이 **우연히 발견되는 수막종**이 늘고 있습니다. 중·노년 인구(평균 65세, 5,800명) 대상 MRI 연구에서 우연 발견 빈도는 **약 2.5%**였습니다. 새로 진단되는 수막종의 약 30%는 이렇게 우연히 발견됩니다(Islim 외, 2019).
+- 작고 증상 없는 수막종은 보통 **경과관찰(active surveillance)**을 합니다. 유럽신경종양학회(EANO)는 1등급·추정 수막종에 대해 **5년간 매년 MRI, 이후 간격을 두 배로** 늘리는 방식을 권고합니다(근거 등급 4, 전문가 의견 수준).
 
 ```mermaid
 pie showData
-    title 원발성 뇌·중추신경계 종양 중 수막종 비율 (CBTRUS)
-    "수막종" : 38.3
-    "기타 원발성 종양" : 61.7
+    title 원발성 뇌·중추신경계 종양 중 수막종 비율 (CBTRUS 2018–2022)
+    "수막종" : 42.6
+    "기타 원발성 종양" : 57.4
 ```
 
 **문제는 MRI와 MRI 사이의 1년입니다.**
 
-지켜보는 수막종에서 새 증상이 생기는 경우는 **드뭅니다.** 우연 발견 수막종 연구를 모은 메타분석에서, 적극적 모니터링 중 증상이 생길 위험은 합산 **8.1%**였습니다(Islim 외, 2019). 하지만 드물다는 것이 없다는 뜻은 아닙니다. 관찰은 **수년** 동안 이어지고, 그 사이 변화가 생겨도 정해진 다음 MRI는 **최대 1년 뒤**입니다.
+지켜보는 수막종에서 새 증상이 생기는 경우는 **드뭅니다.** 우연 발견 수막종 연구를 모은 메타분석에서, 적극적 모니터링 중 증상이 생길 위험은 합산 **8.4%**였습니다(Islim 외, 2019, 정정본 기준). 하지만 드물다는 것이 없다는 뜻은 아닙니다. 관찰은 **수년** 동안 이어지고, 그 사이 변화가 생겨도 정해진 다음 MRI는 **최대 1년 뒤**입니다.
 
 또 증상이 생긴다면 **종양 위치에 따라 먼저 영향을 받는 기능이 다를 수 있습니다.** 신경해부학적으로 시신경 근처는 시야, 운동 영역 근처는 반대쪽 손 움직임, 후각구 근처는 후각과 관련됩니다. 일반적인 증상 체크리스트로는 "내 종양 위치에서 무엇을 봐야 하는지" 알기 어렵습니다.
 
@@ -134,24 +134,24 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 ### 3-1. 지켜보는 수막종이 대부분이다 → 장기 자가 관찰 도구가 필요
 
-- 우연히 발견된 수막종을 추적한 전향적 연구에서 **86%가 처음 4년간 치료 없이 관찰**되었고, 대부분은 성장 폭이 20% 이내였으며 증상이 생긴 경우는 매우 적었습니다.
-- 다른 전향적 장기 추적 연구는 적극적 모니터링을 안전한 1차 관리로 보았고, 성장이 느린 종양에서는 **40% 이상이 치료를 피할 수 있었다**고 보고했습니다.
+- 우연히 발견된 수막종을 추적한 전향적 연구(Delgado-López 외, 2021; 환자 85명·종양 109개, 추적 중앙값 49.3개월)에서 **종양의 86%(109개 중 94개)가 처음 4년간 치료 없이 관찰**되었고, 대부분은 성장 폭이 20% 이내였으며 증상이 생긴 경우는 매우 적었습니다.
+- 다른 전향적 장기 추적 연구(Strømsnes 외; 환자 62명·종양 68개, 최장 12년)는 적극적 모니터링을 안전한 1차 관리로 보았고, **코호트의 40% 이상은 성장이 느린 종양이어서 치료 없이 지냈다**고 보고했습니다. 이 연구에서 치료를 받은 환자 중 치료 전에 증상이 생긴 사람은 없었습니다.
 - 다만 개인별 성장 속도는 예측하기 어려워 **연속적인 영상 추적이 필요**합니다. → 관찰 기간이 길기 때문에 그 사이를 꾸준히 기록할 도구가 의미를 가집니다.
-- **증상 발생은 드뭅니다.** 위 86% 코호트에서 우연 발견 환자 중 신경학적 증상이 생긴 사람은 1명(1.2%)이었고, 메타분석에서 적극적 모니터링 중 증상 발생 위험은 합산 **8.1%**(95% CI 2.7–16.1)였습니다. → SIRIUS는 증상이 자주 생긴다고 가정하지 않습니다. 드물게 생기는 변화를 다음 MRI까지 기다리지 않고 기록해 의료진과 상의할 근거를 남기는 데 목적을 둡니다.
+- **증상 발생은 드뭅니다.** 위 86% 코호트에서 우연 발견 환자 85명 중 신경학적 증상이 생긴 사람은 1명(1.2%)이었습니다. 27개 연구를 모은 메타분석에서는 평균 53개월 동안 989명 중 46명(4.7%)에게 증상이 생겼고(Nakasu 외, 2020; 일찍 치료받은 환자가 많아 실제보다 낮을 수 있음), 다른 메타분석에서 적극적 모니터링 중 증상 발생 위험은 합산 **8.4%**(95% CI 2.8–16.7, 575명 중 69명)였습니다. 원 논문 초록의 8.1%는 저자들의 정정본(2019)에서 8.4%로 수정되었고, 논문 스스로 이 근거의 확실성을 GRADE '매우 낮음'으로 평가했습니다. → SIRIUS는 증상이 자주 생긴다고 가정하지 않습니다. 드물게 생기는 변화를 다음 MRI까지 기다리지 않고 기록해 의료진과 상의할 근거를 남기는 데 목적을 둡니다.
 
 ### 3-2. 증상은 위치에 따라 다르다 → "위치 맞춤" 체크가 필요
 
-- 미국 국립암연구소(NCI)는 수막종 증상이 **종양 위치에 따라 달라지며**, 시력 변화·청력/후각 저하·발작·두통 등이 나타날 수 있다고 설명합니다. 단, NCI 자료는 위치별 증상을 짝지어 제시하지 않으며, 아래 위치-기능 대응은 신경해부학에 기반한 팀의 설계입니다(위치별 증상 근거 문헌 보강 예정).
+- 미국 국립암연구소(NCI)는 수막종 증상이 **종양 위치에 따라 달라지며**, 시력 변화·청력/후각 저하·발작·두통 등이 나타날 수 있다고 설명합니다. NCI 자료는 위치별 증상을 짝지어 제시하지 않지만, MSD 매뉴얼 전문가판(2026)은 부위별 증상을 표로 정리합니다. 예를 들어 후각구는 후각 상실, 시상주위·대뇌낫은 주로 반대쪽 다리부터 시작되는 마비·감각 저하, 안장결절은 시력 저하, 사대(clivus)·추체첨부는 보행 장애·사지 실조·뇌신경(V·VII·VIII) 이상과 관련됩니다. SIRIUS의 위치-검사 대응은 이 표를 바탕으로 한 팀의 설계입니다.
 - 예를 들어 **안장결절(tuberculum sellae) 수막종**은 전체 수막종의 5~10%이며(Margalit 외, 2013), 62명 환자 분석에서 **첫 증상이 시력 저하인 경우가 87.1%**, 진찰상 **시야 장애가 64.5%**였습니다. 이 자료는 이미 증상이 생겨 수술받은 환자를 분석한 것이므로, 관찰 중인 무증상 환자의 증상 발생률로 해석하지 않습니다. "이 위치에서 증상이 생긴다면 시력·시야로 먼저 나타날 가능성이 높다"는 근거로만 사용합니다.
 - 그래서 SIRIUS의 시야 체크는 종양 위치·치우친 쪽에 따라 검사 지도를 바꿉니다(기본 28점, 안장결절 34점 — 집중 구역 3쌍 추가).
-- 운동 영역 근처 수막종은 **종양 반대쪽 손**의 빠르게 두드리기를 기록합니다.
-- 소뇌 부근(소뇌교각) 수막종은 **종양 같은 쪽 손**의 박자 흔들림을 기록합니다. 이 항목은 소뇌의 리듬·협응 기능에 기반한 **팀의 설계 가정**이며, 박자 흔들림을 소뇌교각 수막종의 변화 지표로 쓴 직접 근거는 아직 확보하지 못했습니다. 이 위치에서 흔히 보고되는 청력 변화는 증상 기록으로 함께 확인합니다.
+- 시상주위·대뇌낫과 대뇌 볼록면 수막종은 **종양 반대쪽 손**의 빠르게 두드리기를 기록합니다. 다만 MSD 표에서 시상주위·대뇌낫 수막종은 보통 **반대쪽 다리**부터 영향을 받으므로, 손 두드리기는 이 위치에서 간접 지표라는 한계가 있습니다(다리 힘·감각 변화는 증상 기록으로 함께 확인).
+- 소뇌 부근(소뇌교각) 수막종은 **종양 같은 쪽 손**의 박자 흔들림을 기록합니다. 이 항목은 소뇌의 리듬·협응 기능에 기반한 **팀의 설계 가정**이며(MSD 표의 사지 실조는 소뇌교각이 아닌 사대·추체첨부 항목에 있습니다), 박자 흔들림을 소뇌교각 수막종의 변화 지표로 쓴 직접 근거는 아직 확보하지 못했습니다. 이 위치에서 흔히 보고되는 청력 변화는 증상 기록으로 함께 확인합니다.
 
 ### 3-3. 개인 기준점 비교 → 정상 범위가 아닌 "나의 변화"
 
 - 집에서 하는 간단한 체크는 병원 검사의 정상 범위와 직접 비교할 수 없습니다. 대신 **같은 기기·같은 조건에서 자신의 기준점(처음 2회 평균)과 비교**하고, 나빠지는 방향만 변화로 표시하도록 설계했습니다.
 - 같은 시야 지도(mapId)·같은 기기로 측정한 기록끼리만 기준선과 비교해, 측정 조건이 달라서 생기는 오차를 줄입니다.
-- **유사 분야 근거:** 수막종 환자에서 가정용 자가 체크를 검증한 연구는 아직 찾지 못했습니다. 다만 녹내장 환자의 태블릿 가정 시야검사 연구에서, 6개월간의 가정 측정 기록을 병원 검사에 더하자 97%의 눈에서 측정 오차가 줄었습니다(Jones 외, 2021). 또 태블릿 시야검사 앱은 6개월 동안 병원 시야검사 장비(HFA)와 강한 상관과 좋은 반복 신뢰도를 보였습니다(2018). 스마트폰 손가락 두드리기도 신경질환의 원격 손 기능 평가에 가장 많이 쓰인 항목입니다. SIRIUS는 이 방식을 수막종 경과관찰에 적용하며, 수막종 환자에서의 유효성은 별도 검증이 필요합니다.
+- **유사 분야 근거:** 수막종 환자에서 가정용 자가 체크를 검증한 연구는 아직 찾지 못했습니다. 다만 녹내장 환자의 태블릿 가정 시야검사 연구에서, 환자 20명이 6개월간 매달 집에서 측정한 기록을 병원 검사 2회에 더하자 평가한 눈 38개 중 37개(97%)에서 측정 오차가 줄었고, 검사 완료율은 98.3%였습니다(Jones 외, 2021). 또 태블릿 시야검사 앱(Melbourne Rapid Fields)은 녹내장 환자 60명에서 6개월 동안 병원 시야검사 장비(HFA)와 강한 상관과 좋은 반복 신뢰도를 보였습니다(Prea 외, 2018). 신경질환의 원격 손 기능 평가 연구를 모은 체계적 문헌고찰에서는 **손가락 두드리기 속도**가 가장 많이 평가된 손 기능 영역이었고, 연구의 27%(74개 중 20개)가 스마트폰·태블릿 앱을 사용했습니다(Gopal 외, 2022). SIRIUS는 이 방식을 수막종 경과관찰에 적용하며, 수막종 환자에서의 유효성은 별도 검증이 필요합니다.
 
 <br />
 
@@ -168,12 +168,12 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 | 수막종 미확인 대조군 | 비교에 사용하는 뇌 MRI 판독에서 수막종 소견이 없고, 진료기록에 수막종 진단 이력이 없는 경우. ‘정상’의 범위는 수막종 여부로 한정합니다. |
 | 분류 보류 | MRI 판독이나 진료기록을 확인할 수 없거나, 병변의 성격이 불명확한 경우. 전문의 재검토 전에는 어느 군에도 넣지 않습니다. |
 
-EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조직을 확보하면 병리학적 확진과 WHO 등급 분류가 가능하다고 설명합니다. Butts 등의 연구는 MRI 판독 기록과 불명확한 영상의 전문의 재검토로 수막종군 48명을 선정하고, 같은 코호트에서 나이·성별·교육 수준을 맞춘 대조군 240명(수막종 1명당 5명)과 비교했습니다. 위 표는 두 자료를 바탕으로 정리한 **연구용 분류안**입니다. 내부 모델의 MRI 유형 분류와 웹 자가 체크에는 두 집단을 진단하는 임상 기준값이 설정되어 있지 않습니다.
+EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조직을 확보하면 병리학적 확진과 WHO 등급 분류가 가능하다고 설명합니다. Butts 등의 연구는 지역사회 노화 코호트(Mayo Clinic Study of Aging, 2,402명, 평균 77세)의 MRI 판독문을 검색하고 '가능성 있음' 판독은 방사선종양학 전문의가 확인해 수막종군 48명을 선정한 뒤, 같은 코호트에서 나이·성별·교육 수준·검사 경험 횟수를 맞춘 치매 없는 대조군 240명(수막종 1명당 5명)과 비교했습니다. 이 연구는 대조군의 수막종 부재를 MRI로 따로 확인했다고 밝히지 않았으므로, 위 표의 대조군 기준은 SIRIUS가 더 엄격하게 정한 것입니다. 위 표는 두 자료를 바탕으로 정리한 **연구용 분류안**입니다. 내부 모델의 MRI 유형 분류와 웹 자가 체크에는 두 집단을 진단하는 임상 기준값이 설정되어 있지 않습니다.
 
 **논문 출처**
 
 - Goldbrunner R, et al. *EANO guideline on the diagnosis and management of meningiomas*. Neuro-Oncology. 2021;23(11):1821–1834. [doi:10.1093/neuonc/noab150](https://doi.org/10.1093/neuonc/noab150)
-- Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
+- Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017;134(1):125–132. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
 
 ## 4. 근거 자료 수치화
 
@@ -181,16 +181,18 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 | 구분 | 수치 | 출처 |
 |---|---:|---|
-| 원발성 뇌·CNS 종양 중 수막종 비율 (미국) | **38.3%** | CBTRUS 2013–2017 |
+| 원발성 뇌·CNS 종양 중 수막종 비율 (미국) | **42.6%** | CBTRUS 2018–2022 (2025 보고서) |
 | 원발성 뇌·CNS 종양 중 수막종 비율 (한국) | **37.3%** | 국내 전국 등록 자료 2013 (11,827명) |
-| 중·노년 MRI에서 우연 발견 수막종 빈도 | **2.5%** | Bos 외, Radiology 2016 (로테르담 연구, 5,800명) |
-| 우연 발견 수막종 중 4년간 치료 없이 관찰 | **86%** | Acta Neurochirurgica 2021 |
-| 적극적 모니터링으로 치료를 피한 비율 | **> 40%** | Neuro-Oncology Practice 2022 |
-| 적극적 모니터링 중 증상 발생 위험 (합산) | **8.1%** | Islim 외, J Neurooncol 2019 (메타분석) |
-| 권고 MRI 추적 간격 (1등급·추정) | **매년 × 5년 → 이후 2배** | EANO 가이드라인 2021 |
-| 안장결절 수막종의 전체 수막종 중 비율 | **5–10%** | Margalit 외, 2013 (51명 수술 연구) |
-| 안장결절 수막종의 첫 증상이 시력 저하 | **87.1%** | Surgical Neurology 2006 (수술 환자 62명) |
-| 안장결절 수막종 진찰상 시야 장애 | **64.5%** | Surgical Neurology 2006 (수술 환자 62명) |
+| 중·노년 MRI에서 우연 발견 수막종 빈도 | **2.5%** | Bos 외, Radiology 2016 (로테르담 연구, 5,800명, 평균 65세) |
+| 새로 진단된 수막종 중 우연 발견 비율 | **30%** | Islim 외, J Neurooncol 2019 |
+| 우연 발견 수막종 중 4년간 치료 없이 관찰 | **86%** (종양 109개 중 94개) | Delgado-López 외, Acta Neurochirurgica 2021 |
+| 적극적 모니터링으로 치료 없이 지낸 비율 (성장이 느린 종양) | **> 40%** | Strømsnes 외, Neuro-Oncology Practice 2023 (62명, 최장 12년) |
+| 적극적 모니터링 중 증상 발생 위험 (합산) | **8.4%** | Islim 외, J Neurooncol 2019 (메타분석, 정정본) |
+| 무증상·미치료 수막종의 증상 발생 | **4.7%** (989명 중 46명, 평균 53개월) | Nakasu 외, Neurol Med Chir 2020 (메타분석) |
+| 권고 MRI 추적 간격 (1등급·추정) | **매년 × 5년 → 이후 2배** | EANO 가이드라인 2021 (근거 등급 4) |
+| 안장결절 수막종의 전체 수막종 중 비율 | **5–10%** | Margalit 외, J Neurol Surg B 2013 (51명 수술 연구) |
+| 안장결절 수막종의 첫 증상이 시력 저하 | **87.1%** | Bassiouni 외, Surgical Neurology 2006 (수술 환자 62명) |
+| 안장결절 수막종 진찰상 시야 장애 | **64.5%** | Bassiouni 외, Surgical Neurology 2006 (수술 환자 62명) |
 
 ### 4-2. SIRIUS 구현·검증 수치
 
@@ -302,7 +304,8 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
   - 1등급 0.699
   - 2등급 0.790
   - 3등급 0.706 (17명)
-  - 등급 미상 0.388 (v0.4는 0.06~0.19)
+  - 등급 미상 0.388
+  - (v0.4의 등급별 재현율은 0.06~0.19)
 - 한 유형만 있는 코호트라 재현율만 해석할 수 있고, 오탐·특이도·macro-F1은 알 수 없습니다.
 - TCIA Meningioma-SEG-CLASS는 NIH 통제 접근(dbGaP)이라 공개 경로로 받을 수 없어 평가하지 않았습니다.
 - 사전 등록한 BRISC 외부 평가는 1,000장 중 860장이 개발 자료와 중복되고, 남은 132장 중 131장이 정상이었습니다. 그래서 4유형 평가를 할 수 없었고 예측도 계산하지 않았습니다.
@@ -321,21 +324,22 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 ### 참고 문헌
 
-1. Ostrom QT et al. *CBTRUS Statistical Report: Primary Brain and Other CNS Tumors Diagnosed in the United States in 2013–2017.* Neuro-Oncology, 2020. [PMC7596247](https://pmc.ncbi.nlm.nih.gov/articles/PMC7596247)
-2. *An Updated Nationwide Epidemiology of Primary Brain Tumors in Republic of Korea, 2013.* Brain Tumor Research and Treatment, 2017. [KoreaMed](https://synapse.koreamed.org/articles/1059712)
-3. *Incidental meningioma natural history, growth rate and growth curve (volumetry).* Neurologia medico-chirurgica, 2020. [PMC7073704](https://pmc.ncbi.nlm.nih.gov/articles/PMC7073704)
-4. *Incidental asymptomatic meningioma volumetric growth cohort.* Acta Neurochirurgica 163(6):1665–1675, 2021. [doi:10.1007/s00701-021-04815-1](https://doi.org/10.1007/s00701-021-04815-1)
-5. *Growth dynamics of incidental meningiomas: A prospective long-term follow-up study.* Neuro-Oncology Practice, 2022.
+1. *CBTRUS Statistical Report: Primary Brain and Other Central Nervous System Tumors Diagnosed in the United States in 2018–2022.* Neuro-Oncology 27(Suppl 4):iv1–iv66, 2025. [doi:10.1093/neuonc/noaf194](https://doi.org/10.1093/neuonc/noaf194)
+2. Dho YS et al. *An Updated Nationwide Epidemiology of Primary Brain Tumors in Republic of Korea, 2013.* Brain Tumor Research and Treatment 5(1):16–23, 2017. [KoreaMed](https://synapse.koreamed.org/articles/1059712)
+3. Nakasu S, Nakasu Y. *Natural History of Meningiomas: Review with Meta-analyses.* Neurologia medico-chirurgica 60(3):109–120, 2020. [PMC7073704](https://pmc.ncbi.nlm.nih.gov/articles/PMC7073704)
+4. Delgado-López PD et al. *Volumetric growth rate of incidental asymptomatic meningiomas: a single-center prospective cohort study.* Acta Neurochirurgica 163(6):1665–1675, 2021. [doi:10.1007/s00701-021-04815-1](https://doi.org/10.1007/s00701-021-04815-1)
+5. Strømsnes TA et al. *Growth dynamics of incidental meningiomas: A prospective long-term follow-up study.* Neuro-Oncology Practice 10(3):238–248, 2023 (온라인 2022).
 6. Goldbrunner R et al. *EANO guideline on the diagnosis and management of meningiomas.* Neuro-Oncology 23(11):1821–1834, 2021. [PMC8563316](https://pmc.ncbi.nlm.nih.gov/articles/PMC8563316)
-7. *Tuberculum sellae meningioma: clinical presentation and long-term functional outcome (62 patients).* Surgical Neurology 66(1):37–45, 2006. [doi:10.1016/j.surneu.2005.11.059](https://doi.org/10.1016/j.surneu.2005.11.059)
+7. Bassiouni H, Asgari S, Stolke D. *Tuberculum sellae meningiomas: functional outcome in a consecutive series treated microsurgically.* Surgical Neurology 66(1):37–45, 2006. [doi:10.1016/j.surneu.2005.11.059](https://doi.org/10.1016/j.surneu.2005.11.059)
 8. National Cancer Institute. [Meningioma](https://www.cancer.gov/rare-brain-spine-tumor/tumors/meningioma).
 9. Cheng J. *Brain tumor dataset* (Figshare v8). [doi:10.6084/m9.figshare.1512427.v8](https://doi.org/10.6084/m9.figshare.1512427.v8)
 10. Bos D et al. *Prevalence, Clinical Management, and Natural Course of Incidental Findings on Brain MR Images: The Population-based Rotterdam Scan Study.* Radiology 281(2):507–515, 2016. [doi:10.1148/radiol.2016160218](https://doi.org/10.1148/radiol.2016160218)
-11. Islim AI et al. *Incidental intracranial meningiomas: a systematic review and meta-analysis of prognostic factors and outcomes.* Journal of Neuro-Oncology, 2019. [doi:10.1007/s11060-019-03104-3](https://doi.org/10.1007/s11060-019-03104-3)
-12. Margalit N et al. *Tuberculum Sellae Meningiomas: Surgical Technique, Visual Outcome, and Prognostic Factors in 51 Cases.* 2013. [PMC3715609](https://pmc.ncbi.nlm.nih.gov/articles/PMC3715609)
-13. Jones PR et al. *Glaucoma Home Monitoring Using a Tablet-Based Visual Field Test (Eyecatcher): An Assessment of Accuracy and Adherence Over 6 Months.* American Journal of Ophthalmology, 2021. [PMC7462567](https://pmc.ncbi.nlm.nih.gov/articles/PMC7462567)
-14. *Six-month Longitudinal Comparison of a Portable Tablet Perimeter With the Humphrey Field Analyzer.* 2018. [PMID: 29550190](https://pubmed.ncbi.nlm.nih.gov/29550190/)
-15. *Remote Assessments of Hand Function in Neurological Disorders: Systematic Review.* 2022. [PMC8943610](https://pmc.ncbi.nlm.nih.gov/articles/PMC8943610)
+11. Islim AI et al. *Incidental intracranial meningiomas: a systematic review and meta-analysis of prognostic factors and outcomes.* Journal of Neuro-Oncology 142:211–221, 2019. [doi:10.1007/s11060-019-03104-3](https://doi.org/10.1007/s11060-019-03104-3) · 정정본: [doi:10.1007/s11060-019-03237-5](https://doi.org/10.1007/s11060-019-03237-5)
+12. Margalit N et al. *Tuberculum Sellae Meningiomas: Surgical Technique, Visual Outcome, and Prognostic Factors in 51 Cases.* Journal of Neurological Surgery Part B: Skull Base, 2013. [PMC3715609](https://pmc.ncbi.nlm.nih.gov/articles/PMC3715609)
+13. Jones PR et al. *Glaucoma Home Monitoring Using a Tablet-Based Visual Field Test (Eyecatcher): An Assessment of Accuracy and Adherence Over 6 Months.* American Journal of Ophthalmology 223:42–52, 2021. [PMC7462567](https://pmc.ncbi.nlm.nih.gov/articles/PMC7462567)
+14. Prea SM et al. *Six-month Longitudinal Comparison of a Portable Tablet Perimeter With the Humphrey Field Analyzer.* American Journal of Ophthalmology 190:9–16, 2018. [PMID: 29550190](https://pubmed.ncbi.nlm.nih.gov/29550190/)
+15. Gopal A et al. *Remote Assessments of Hand Function in Neurological Disorders: Systematic Review.* JMIR Rehabilitation and Assistive Technologies 9(1):e33157, 2022. [PMC8943610](https://pmc.ncbi.nlm.nih.gov/articles/PMC8943610)
+16. *Symptoms of Meningiomas by Site* (표). MSD Manual Professional Version, Meningiomas 항목(2026년 5월 개정). [MSD Manuals](https://www.msdmanuals.com/professional/multimedia/table/symptoms-of-meningiomas-by-site)
 
 ---
 
