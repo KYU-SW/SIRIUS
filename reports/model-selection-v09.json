@@ -1,0 +1,424 @@
+{
+  "rule": "reports/v09-training-config.json: selected iff (a) and (b) and (c)",
+  "rule_history": "declared in reports/v09-training-config.json (7838c59) before any training; no amendments.",
+  "pool": {
+    "v07_pool": 25468,
+    "menrt_stripped_images": 1073,
+    "menrt_stripped_patients": 252,
+    "menrt_native_images_not_trained": 2471,
+    "v09_pool": 26541
+  },
+  "folds": "v0.6/v0.7/v0.8 folds for the v0.7 pool; MEN-RT patients keep their v0.8 folds (random.Random(42), 100 patients per fold); only stripped MEN-RT renders trained on",
+  "cv": {
+    "mean_macro_f1": 0.9912272234491424,
+    "std_macro_f1": 0.002677545622934547,
+    "mean_dev_subset_macro_f1": 0.9863564051252391,
+    "folds": [
+      {
+        "fold": 1,
+        "arm": "v09",
+        "best_epoch": 6,
+        "macro_f1": 0.995461462316978,
+        "accuracy": 0.9955581877405981,
+        "dev_subset_macro_f1": 0.9939940784429688,
+        "v05_pool_subset_macro_f1": 0.9933677767334241,
+        "brats-gli_correct_rate": 0.9878787878787879,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 741,
+            "predicted_counts": {
+              "glioma_tumor": 355,
+              "meningioma_tumor": 386,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 495,
+            "predicted_counts": {
+              "glioma_tumor": 489,
+              "meningioma_tumor": 6,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 879,
+            "predicted_counts": {
+              "glioma_tumor": 265,
+              "meningioma_tumor": 250,
+              "pituitary_tumor": 244,
+              "no_tumor": 120
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "pmram": {
+            "n": 102,
+            "predicted_counts": {
+              "glioma_tumor": 24,
+              "meningioma_tumor": 63,
+              "pituitary_tumor": 0,
+              "no_tumor": 15
+            }
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "arm": "v09",
+        "best_epoch": 7,
+        "macro_f1": 0.9891541792878904,
+        "accuracy": 0.9914150384843102,
+        "dev_subset_macro_f1": 0.986574965879757,
+        "v05_pool_subset_macro_f1": 0.9881276420527225,
+        "brats-gli_correct_rate": 0.974,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 0.9982758620689656,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 714,
+            "predicted_counts": {
+              "glioma_tumor": 349,
+              "meningioma_tumor": 365,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 500,
+            "predicted_counts": {
+              "glioma_tumor": 487,
+              "meningioma_tumor": 13,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 893,
+            "predicted_counts": {
+              "glioma_tumor": 258,
+              "meningioma_tumor": 269,
+              "pituitary_tumor": 248,
+              "no_tumor": 118
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 1,
+              "no_tumor": 579
+            }
+          },
+          "pmram": {
+            "n": 111,
+            "predicted_counts": {
+              "glioma_tumor": 37,
+              "meningioma_tumor": 55,
+              "pituitary_tumor": 1,
+              "no_tumor": 18
+            }
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "arm": "v09",
+        "best_epoch": 8,
+        "macro_f1": 0.9915384003347174,
+        "accuracy": 0.9937814628368374,
+        "dev_subset_macro_f1": 0.9849127130682572,
+        "v05_pool_subset_macro_f1": 0.9875633004133749,
+        "brats-gli_correct_rate": 0.99,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 725,
+            "predicted_counts": {
+              "glioma_tumor": 343,
+              "meningioma_tumor": 382,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 500,
+            "predicted_counts": {
+              "glioma_tumor": 495,
+              "meningioma_tumor": 5,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 885,
+            "predicted_counts": {
+              "glioma_tumor": 270,
+              "meningioma_tumor": 254,
+              "pituitary_tumor": 245,
+              "no_tumor": 116
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 575,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 575
+            }
+          },
+          "pmram": {
+            "n": 112,
+            "predicted_counts": {
+              "glioma_tumor": 33,
+              "meningioma_tumor": 54,
+              "pituitary_tumor": 0,
+              "no_tumor": 25
+            }
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "arm": "v09",
+        "best_epoch": 8,
+        "macro_f1": 0.9922787024264854,
+        "accuracy": 0.9952620669233047,
+        "dev_subset_macro_f1": 0.9859566053768773,
+        "v05_pool_subset_macro_f1": 0.9891021595782201,
+        "brats-gli_correct_rate": 0.9940476190476191,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 585,
+        "ixi_native_called_meningioma": 0,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 720,
+            "predicted_counts": {
+              "glioma_tumor": 351,
+              "meningioma_tumor": 369,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 504,
+            "predicted_counts": {
+              "glioma_tumor": 501,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 3,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 883,
+            "predicted_counts": {
+              "glioma_tumor": 264,
+              "meningioma_tumor": 271,
+              "pituitary_tumor": 244,
+              "no_tumor": 104
+            }
+          },
+          "ixi": {
+            "n": 585,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 585
+            }
+          },
+          "ixi-stripped": {
+            "n": 585,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 585
+            }
+          },
+          "pmram": {
+            "n": 100,
+            "predicted_counts": {
+              "glioma_tumor": 25,
+              "meningioma_tumor": 57,
+              "pituitary_tumor": 1,
+              "no_tumor": 17
+            }
+          }
+        }
+      },
+      {
+        "fold": 5,
+        "arm": "v09",
+        "best_epoch": 5,
+        "macro_f1": 0.9877033728796405,
+        "accuracy": 0.990228013029316,
+        "dev_subset_macro_f1": 0.9803436628583349,
+        "v05_pool_subset_macro_f1": 0.9857961062679091,
+        "brats-gli_correct_rate": 0.968,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 741,
+            "predicted_counts": {
+              "glioma_tumor": 357,
+              "meningioma_tumor": 384,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 500,
+            "predicted_counts": {
+              "glioma_tumor": 484,
+              "meningioma_tumor": 16,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 885,
+            "predicted_counts": {
+              "glioma_tumor": 256,
+              "meningioma_tumor": 267,
+              "pituitary_tumor": 249,
+              "no_tumor": 113
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "pmram": {
+            "n": 91,
+            "predicted_counts": {
+              "glioma_tumor": 28,
+              "meningioma_tumor": 48,
+              "pituitary_tumor": 0,
+              "no_tumor": 15
+            }
+          }
+        }
+      }
+    ]
+  },
+  "v07_recorded_mean_macro_f1": 0.99304,
+  "v08_recorded_mean_macro_f1": 0.99011,
+  "menrt_heldout": {
+    "stripped_patient_recall": 0.9801587301587301,
+    "stripped_patients": 252,
+    "native_patient_recall_descriptive": 0.738,
+    "native_patients": 500
+  },
+  "ixi_native_called_meningioma_rate": 0.0,
+  "criteria": {
+    "a_non_inferior_cv": true,
+    "b_menrt_stripped_patient_recall_ge_0_90": true,
+    "c_ixi_native_called_meningioma_le_0_05": true
+  },
+  "selected": "v09",
+  "selected_model": {
+    "name": "v0.9 candidate: EfficientNet-B0 full fine-tune on the v0.9 pool (MEN-RT stripped only)",
+    "experiment": "run-014-v09-finetune",
+    "files_sha256": {
+      "model.pth": "8f68643cde56a185123b9fa01aa34bc20c79c823e2a99dd4b0a902d2ad7a60f0"
+    },
+    "final_epochs": 7,
+    "torch_version": "2.15.0+cpu",
+    "licence_note": "includes BraTS 2024 MEN-RT (CC BY-NC 4.0): non-commercial use only"
+  },
+  "exploratory_test": {
+    "n": 1376,
+    "note": "run-004 exploratory test (development images inspected in earlier experiments; not in the v0.9 pool); reference only, not independent, not used for selection",
+    "v09": {
+      "accuracy": 0.9949,
+      "macro_f1": 0.9942
+    },
+    "v08": {
+      "accuracy": 0.9949,
+      "macro_f1": 0.9943
+    },
+    "v07": {
+      "accuracy": 0.9964,
+      "macro_f1": 0.9959
+    },
+    "v06": {
+      "accuracy": 0.9971,
+      "macro_f1": 0.9967
+    },
+    "v05": {
+      "accuracy": 0.9935,
+      "macro_f1": 0.9927
+    },
+    "v04": {
+      "accuracy": 0.976,
+      "macro_f1": 0.9732
+    }
+  },
+  "external_cohorts_used": false,
+  "holdout_used": false
+}
