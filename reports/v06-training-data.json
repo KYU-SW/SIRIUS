@@ -1,0 +1,44 @@
+{
+  "title": "v0.6 added training data: downloads, rendering counts and overlap check (training only)",
+  "created_utc": "2026-12-02T01:30:00Z",
+  "external_cohorts_used_for_training": false,
+  "downloads": {
+    "brats_gli": {
+      "synapse_id": "syn51514132",
+      "file": "ASNR-MICCAI-BraTS2023-GLI-Challenge-TrainingData.zip",
+      "bytes": 13172616844,
+      "md5_synapse_verified": "1abc1e06776230cc440977e4472dd5e1",
+      "sha256": "e1f6b0ff1320dcf2fc1d472cdf823190446783701f2dd705ac3b4c14a2a97d3f",
+      "also": {"synapse_id": "syn51615438", "file": "BraTS2023_2017_GLI_Mapping.xlsx", "bytes": 86360, "md5": "e898b8138d4dc87b13482b2306dbaa61", "used": false},
+      "terms": "BraTS 2023 data-use terms (CC BY-NC); cite the BraTS adult glioma papers (Baid et al. arXiv:2107.02314; Menze et al. IEEE TMI 2015; Bakas et al. Sci Data 2017); images are not redistributed"
+    },
+    "ixi": {
+      "page": "https://brain-development.org/ixi-dataset/",
+      "url": "https://biomedic.doc.ic.ac.uk/brain-development/downloads/IXI/IXI-T1.tar",
+      "bytes": 4840816640,
+      "server_etag": "120890000-504d8cd6ce25a",
+      "server_last_modified": "Tue, 07 Oct 2014 17:48:09 GMT",
+      "sha256": "56bbe911fbe967f7d1b830a552995263bdba281e0a6eb78e62f1c38d88a946a9",
+      "checksum_note": "IXI publishes no checksum; size matches the server Content-Length and the sha256 above is the local digest",
+      "demographics": "IXI.xls (210,432 bytes), not used",
+      "license": "CC BY-SA 3.0"
+    }
+  },
+  "rendered": {
+    "brats_gli": {"case_folders": 1251, "patients": 1133, "later_timepoints_dropped": 118, "patients_sampled": 500,
+                  "sampling": "random.Random(20261202).sample(sorted patient ids, 500)", "excluded": {}, "patients_rendered": 500,
+                  "images_rendered": 2499, "label": "glioma_tumor"},
+    "ixi": {"t1_volumes": 581, "excluded": {}, "subjects_rendered": 581, "subjects_by_site": {"Guys": 322, "HH": 185, "IOP": 74},
+            "images_rendered": 2905, "stripped_images_rendered": 2905, "mm_below_vertex": [30, 42, 54, 66, 78], "label": "no_tumor",
+            "brain_to_head_area_ratio_middle_slice": {"median": 0.725, "p05": 0.576, "p95": 0.830}},
+    "total_new_images": 8309
+  },
+  "brats_men_overlap": {
+    "brats_men_volumes_checked": 944,
+    "brats_gli_volumes_checked": 500,
+    "identical_t1c_arrays": 0,
+    "note": "BraTS-GLI and BraTS-MEN are separate BraTS 2023 challenge collections with separate case IDs (BraTS-GLI-*, BraTS-MEN-*); no selected BraTS-GLI t1c voxel array is byte-identical to any BraTS-MEN t1c array. Patient identity across the two collections cannot be checked beyond this."
+  },
+  "visual_check": "8 IXI subjects (both variants) and 8 BraTS-GLI slices viewed for orientation and stripping; no external-cohort image was viewed",
+  "storage": "images and manifest in datasets/v06/ (outside Git)"
+}

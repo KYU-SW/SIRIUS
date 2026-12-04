@@ -59,6 +59,14 @@ def internal_rows():
         rows.append((f'[확장 풀 {n:,}장] v0.4 방식 (R0)', r0['mean_macro_f1'], r0['std_macro_f1'], False))
         s2 = v05['stage2_finetune']
         rows.append((f'[확장 풀 {n:,}장] v0.5 후보\nEfficientNet-B0 미세조정', s2['mean_macro_f1'], s2['std_macro_f1'], False))
+    if (REPORTS / 'model-selection-v06.json').exists():
+        v06 = load('model-selection-v06.json')
+        n = v06['pool_total']
+        rows.append((f'[v0.6 풀 {n:,}장] v0.5 방식 재학습\n(같은 fold)', v06['cv']['v05']['mean_macro_f1'], v06['cv']['v05']['std_macro_f1'], False))
+        rows.append((f'[v0.6 풀 {n:,}장] v0.6 후보\nEfficientNet-B0 미세조정', v06['cv']['v06']['mean_macro_f1'], v06['cv']['v06']['std_macro_f1'], False))
+    if (REPORTS / 'model-selection-v07.json').exists():
+        v07 = load('model-selection-v07.json')
+        rows.append((f'[v0.6 풀 fold] v0.7 후보\n+ 두개골 제거본 {v07["stripped_copies"]:,}장', v07['cv']['v07']['mean_macro_f1'], v07['cv']['v07']['std_macro_f1'], False))
     return rows
 
 
@@ -82,22 +90,30 @@ def plot_internal():
         ax.spines[side].set_visible(False)
     note = '이미지 단위·환자 ID 없음. 임상 성능 아님.'
     if len(rows) > 5:
-        note += ' [확장 풀] 막대는 다른 자료·분할에서 계산해 위 5개와 직접 비교할 수 없음.'
+        note += ' [확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
     fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(OUT / 'internal-validation.png', dpi=200)
     plt.close(fig)
 
 
+LATER = ('v05', 'v06', 'v07')  # later models compared on the same manifests: …-v05-result.json, …-v06-, …-v07-
+VERSION_ALPHA = {'v04': 0.25, 'v05': 0.5, 'v06': 0.75, 'v07': 1.0}
+VERSION_KO = {'v04': 'v0.4 (현재 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보', 'v07': 'v0.7 후보'}
+
+
 def external_results():
-    """Pair each v0.4 result with its v0.5 counterpart (…-v05-result.json) when that file exists."""
+    """Pair each v0.4 result with its later-model counterparts (…-v05-result.json, …-v06-result.json) when they exist."""
     image_level, patient_level = [], []
     for path in sorted(glob.glob(str(REPORTS / 'external-validation-*-result.json'))):
-        if path.endswith('-v05-result.json'):
+        if any(path.endswith(f'-{v}-result.json') for v in LATER):
             continue
         r = json.loads(Path(path).read_text(encoding='utf-8'))
-        v05_path = Path(path[:-len('-result.json')] + '-v05-result.json')
-        r['_v05'] = json.loads(v05_path.read_text(encoding='utf-8')) if v05_path.exists() else None
+        r['_later'] = []
+        for v in LATER:
+            p = Path(path[:-len('-result.json')] + f'-{v}-result.json')
+            if p.exists():
+                r['_later'].append((v, json.loads(p.read_text(encoding='utf-8'))))
         if r.get('unit_of_analysis', '').startswith('IMAGE-LEVEL'):
             image_level.append(r)
         elif r.get('single_class'):
@@ -118,13 +134,15 @@ def one_bar(ax, x, value, ci, color, width, alpha=1.0, small=False):
         ax.text(x, hi + 0.025, f'{value:.3f}', ha='center', fontsize=size, color=INK)
 
 
-def bar(ax, x, value, ci, color, label_n, v05=None):
-    """v0.4 alone, or v0.4 (light) and v0.5 (solid) side by side."""
-    if v05 is None:
-        one_bar(ax, x, value, ci, color, 0.62)
+def bar(ax, x, series, color, label_n):
+    """series = [(version, value, ci), ...]: one bar per model version, older versions lighter."""
+    k = len(series)
+    if k == 1:
+        one_bar(ax, x, series[0][1], series[0][2], color, 0.62)
     else:
-        one_bar(ax, x - 0.2, value, ci, color, 0.38, alpha=0.4, small=True)
-        one_bar(ax, x + 0.2, v05[0], v05[1], color, 0.38, small=True)
+        width = 0.8 / k
+        for i, (v, value, ci) in enumerate(series):
+            one_bar(ax, x - 0.4 + width * (i + 0.5), value, ci, color, width * 0.92, alpha=VERSION_ALPHA[v], small=True)
     ax.text(x, -0.13, label_n, ha='center', va='top', fontsize=8, color=MUTED, transform=ax.get_xaxis_transform())
 
 
@@ -154,21 +172,20 @@ def plot_external():
     for ax, (kind, data) in zip(axes, panels):
         if kind == 'image':
             n = data['image_level']['n']
-            ci = data['image_level_ci']
-            v = data['_v05']
+            versions = [('v04', data)] + data['_later']
             for i, key in enumerate(('accuracy', 'macro_f1')):
-                bar(ax, i, data['image_level'][key], ci[key], SLOTS[i], f'n={n:,}장',
-                    (v['image_level'][key], v['image_level_ci'][key]) if v else None)
+                bar(ax, i, [(v, r['image_level'][key], r['image_level_ci'][key]) for v, r in versions], SLOTS[i], f'n={n:,}장')
             ax.set_xticks([0, 1])
             ax.set_xticklabels(['정확도', 'macro-F1'], fontsize=9.5)
             style(ax, f"{data['short_name']}\n이미지 단위 (4유형)")
         elif kind == 'recall':
+            versions = [('v04', data)] + data['_later']
             block = data['recall_wilson_95']['image_level']
-            vb = data['_v05']['recall_wilson_95']['image_level'] if data['_v05'] else None
             names = [c for c in CLASS_KO if c in block]
             for i, c in enumerate(names):
-                bar(ax, i, block[c]['recall'], block[c]['wilson_95'], SLOTS[i], f"n={block[c]['n']:,}장",
-                    (vb[c]['recall'], vb[c]['wilson_95']) if vb else None)
+                series = [(v, r['recall_wilson_95']['image_level'][c]['recall'], r['recall_wilson_95']['image_level'][c]['wilson_95'])
+                          for v, r in versions]
+                bar(ax, i, series, SLOTS[i], f"n={block[c]['n']:,}장")
             ax.set_xticks(range(len(names)))
             ax.set_xticklabels([CLASS_KO[c] for c in names], fontsize=9.5)
             style(ax, f"{data['short_name']} 유형별 재현율\n(이미지 단위, Wilson 95% CI)")
@@ -176,21 +193,24 @@ def plot_external():
             for i, r in enumerate(data):
                 c = r['single_class']
                 b = r['recall_wilson_95']['patient_level'][c]
-                vb = r['_v05']['recall_wilson_95']['patient_level'][c] if r['_v05'] else None
-                bar(ax, i, b['recall'], b['wilson_95'], SLOTS[i % len(SLOTS)], f"n={b['n']}명",
-                    (vb['recall'], vb['wilson_95']) if vb else None)
+                series = [(v, x['recall_wilson_95']['patient_level'][c]['recall'], x['recall_wilson_95']['patient_level'][c]['wilson_95'])
+                          for v, x in [('v04', r)] + r['_later']]
+                bar(ax, i, series, SLOTS[i % len(SLOTS)], f"n={b['n']}명")
             ax.set_xticks(range(len(data)))
             ax.set_xticklabels([r['short_name'] for r in data], fontsize=9)
             style(ax, '단일 유형 코호트\n환자 단위 재현율 (Wilson 95% CI)')
     axes[0].set_ylabel('값 (0–1)', fontsize=10)
     fig.suptitle('외부 검증 (모델 고정, 개발에 쓰지 않은 공개 자료)', fontsize=13, x=0.01, ha='left', color=INK)
-    if any(r['_v05'] for r in image_level + patient_level):
+    shown = sorted({v for r in image_level + patient_level for v, _ in r['_later']})
+    if shown:
         from matplotlib.patches import Patch
-        fig.legend(handles=[Patch(color=MUTED, alpha=0.4, label='v0.4 (현재 모델, 각 막대 왼쪽 연한 색)'),
-                            Patch(color=MUTED, label='v0.5 후보 (미세조정, 오른쪽 진한 색)')],
-                   loc='upper right', ncol=2, fontsize=9, frameon=False)
+        fig.legend(handles=[Patch(color=MUTED, alpha=VERSION_ALPHA[v], label=VERSION_KO[v]) for v in ['v04'] + shown],
+                   title='막대 순서: 왼쪽(연함) → 오른쪽(진함)', title_fontsize=8.5,
+                   loc='upper right', ncol=1 + len(shown), fontsize=9, frameon=False)
     note = ('이미지 단위 결과(환자 ID 없음)는 환자 단위가 아니며, 정확도·macro-F1 오차 막대는 부트스트랩 95% CI입니다. '
             '단일 유형 코호트는 재현율만 해석 가능하고 오탐·특이도는 알 수 없습니다. 임상 성능 아님.')
+    if len(shown) > 1:
+        note += ' 같은 외부 자료로 여러 모델을 비교했으므로 독립 검증이 아닌 예비 외부 테스트입니다.'
     fig.text(0.01, 0.01, note, fontsize=8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     fig.savefig(OUT / 'external-validation.png', dpi=200)

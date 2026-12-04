@@ -1,0 +1,31 @@
+{
+  "title": "SIRIUS imaging model v0.7 candidate: training data, recipe and selection rule (declared before stripping or training)",
+  "status": "declared-before-training",
+  "declared_at_utc": "2026-12-02T11:15:00Z",
+  "motivation": "v0.6 classified 547 of 943 BraTS-MEN meningioma patients as glioma. In the v0.6 pool every skull-stripped / BraTS-style image was glioma (BraTS-GLI) or normal (IXI-stripped), so 'stripped tumour -> glioma' was a usable shortcut. v0.7 makes the stripped style class-balanced. This motivation comes from an external result; the external images themselves are not used.",
+  "external_cohorts_used": false,
+  "holdout_used": false,
+  "never_read_for_training_or_selection": ["BDNeuro-MRI", "PitNET", "BraTS-MEN", "Mendeley 10.17632/82mtzd8x72.3 (final hold-out)"],
+  "data": {
+    "kept": "v0.6 pool, 16,886 images (reports/v06-training-config.json, reports/v06-training-data.json)",
+    "added": "one approximately skull-stripped copy of every 2D training image (the 8,582 v0.5-pool images: glioma, meningioma, pituitary and normal alike), ml/make_v07_stripped.py",
+    "stripping": "grayscale -> Otsu threshold -> largest component -> fill holes -> erode 4% of the short side (if >= 20% of the mask survives) -> zero outside -> clip nonzero pixels to their 1st-99th percentile and rescale to 0-255 (as in the 3D render rule)",
+    "unchanged": "BraTS-GLI 2,499 slices and IXI 2,905 + 2,905 stripped slices from v0.6",
+    "not_added": "no 3D-rendered meningioma or pituitary source: public candidates could not be shown to be distinct from BraTS-MEN 2023 / PitNET patients within this round, so none is used",
+    "storage": "datasets/v07-stripped/ (outside Git)"
+  },
+  "folds": "exactly the v0.6 folds: v0.6 pool, groups saved by run-011-v06-finetune (groups.npy), StratifiedGroupKFold(5, shuffle=True, random_state=42). Each stripped copy is added to the training side of its source image's fold and never to validation.",
+  "recipe": "identical to v0.5/v0.6 (ml/train_v05_finetune.py SETTINGS, augmentation and inverse-frequency class-weighted cross-entropy, 8 epochs, best epoch per fold by validation macro-F1); script ml/train_v07_finetune.py",
+  "selection_rule": {
+    "criterion": "mean grouped 5-fold CV macro-F1 on the v0.6 validation folds (original images only)",
+    "decision": "v0.7 is selected iff its mean is strictly greater than the recorded v0.6 mean 0.99274 on the same folds; otherwise v0.6 (model.pth 5811edcc...) remains the final model and no final v0.7 model is trained",
+    "descriptive_only": ["development-subset macro-F1", "macro-F1 and confusion matrix on the stripped copies of the validation images (v0.7 only)"],
+    "external_and_holdout_results_play_no_role": true
+  },
+  "after_selection": "The selected model (v0.7 or v0.6) is frozen and is the only model evaluated on the Mendeley hold-out, once, under a protocol committed before any hold-out prediction. The three earlier cohorts are evaluated again only for the selected model and are labelled as reused (third comparison).",
+  "limitations": [
+    "The v0.6 fold scores were produced in a separate run; augmentation sampling is not seeded per image, so run-to-run noise of about +/-0.002 applies to the comparison.",
+    "2D stripping is approximate and leaves skull-base remnants on some sagittal/coronal images.",
+    "The internal CV ceiling (~0.99) leaves little room; the rule may keep v0.6 even if v0.7 is more robust to stripped images."
+  ]
+}
