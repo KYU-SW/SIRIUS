@@ -1,0 +1,45 @@
+{
+  "title": "SIRIUS imaging model v1.0 candidate: HD-BET skull stripping of MEN-RT, training data, recipe and selection rule (declared before stripping the full set and before training)",
+  "status": "declared-before-training",
+  "declared_at_utc": "2026-12-04T09:40:00Z",
+  "approved_by_owner": "owner message 2026-12-04T09:01Z: download SynthStrip or HD-BET to C:/neuro and run v1.0 training and evaluation (sixth comparison on the reused cohorts)",
+  "motivation": "v0.8 (native + approximately stripped MEN-RT) reached BraTS-MEN 0.806 but PitNET axial 0.032; v0.9 (approximately stripped MEN-RT only, 252 of 500 patients passed the quality gate) recovered PitNET axial to 0.516 but BraTS-MEN fell to 0.687. v1.0 keeps native MEN-RT out (no 'non-stripped 3D tumour -> meningioma' shortcut) and replaces the approximate stripping with a validated deep-learning brain extraction tool so that nearly all 500 patients contribute skull-stripped meningioma slices. Motivated by external results; no external image is used.",
+  "external_cohorts_used": false,
+  "never_read_for_training_or_selection": ["BDNeuro-MRI", "PitNET", "BraTS-MEN 2023", "Mendeley 10.17632/82mtzd8x72.3"],
+  "tool": {
+    "name": "HD-BET 2.0.1 (MIC-DKFZ, PyPI, Apache-2.0), installed in a separate venv C:/neuro/.venv-hdbet (training venv unchanged)",
+    "weights": "Zenodo record 14445620, release_v1.5.0.zip (114,687,211 bytes, md5 f97a36f89f8eb3071ff05c6f9ac66b56 = Zenodo checksum, sha256 125c40e2a19acd8827a42a0e922c6140ed5518e20ff7ccfadc0ebdf32e17dfc8), CC BY 4.0, stored in C:/neuro/.tools/hd-bet (outside Git)",
+    "inference": "nnUNetPredictor on CPU, no test-time mirroring, script ml/hdbet_masks_v10.py; one T1c per patient (lowest timepoint; case 0402 from the fix zip)",
+    "trial": "3 patients before declaration: masks 1,234-1,366 mL, 15/15 slices passed, visually brain-only with the extra-axial tumour kept; about 52 s per patient"
+  },
+  "rendering": {
+    "script": "ml/render_v10_menrt.py",
+    "rule": "RAS+ canonical; brain = HD-BET mask OR GTV; patient kept if mask volume in [800, 2200] mL; for exactly the slices of the native v0.8 renders, slice kept if brain/head area in [0.35, 0.95]; stripped-volume 1st-99th percentile window; render_v06_training.render_slice (same 3D rule as all external cohorts and v0.6-v0.9)",
+    "overlap_audit": "MEN-RT patients and slices are those of v0.8, audited against BraTS-MEN 2023 (reports/v08-training-data.json); new stripped renders are additionally checked against the v0.7 pool by sha256 (duplicates dropped)"
+  },
+  "data": {
+    "kept": "v0.7 pool unchanged: v0.6 pool 16,886 images + 8,582 stripped 2D copies",
+    "added": "MEN-RT HD-BET-stripped renders ('menrt-hdbet'); the v0.8 approximate 'menrt-stripped' renders are NOT used",
+    "not_trained": "MEN-RT native renders (2,471): held-out descriptive check only",
+    "licence": "includes BraTS 2024 MEN-RT (CC BY-NC 4.0): non-commercial use only; the model inherits the restriction"
+  },
+  "folds": "v0.7 pool: exactly the v0.6-v0.9 folds; MEN-RT: the v0.8/v0.9 patient folds (all 500 sorted patient ids, random.Random(42).shuffle, fold = position mod 5)",
+  "recipe": "identical to v0.5-v0.9 (ml/train_v05_finetune.py SETTINGS and augmentation, 8 epochs, best epoch by validation macro-F1 on the original v0.6 validation images); script ml/train_v10_finetune.py",
+  "selection_rule": {
+    "decision": "v1.0 is selected iff all four hold; otherwise no final model is trained and the round is reported as failed",
+    "a_non_inferior_cv": "mean grouped 5-fold CV macro-F1 on the v0.6 validation folds (original images only) >= recorded v0.7 mean 0.99304 - 0.003",
+    "b_menrt_recall": "pooled held-out MEN-RT patient-level meningioma recall on the HD-BET renders >= 0.90 (fold model that did not train on the patient; majority vote; ties -> lowest class index)",
+    "c_shortcut_check": "pooled share of non-stripped IXI normal validation slices predicted as meningioma <= 0.05",
+    "d_pituitary_check": "pooled pituitary recall on the development-source pituitary validation images (non-stripped 2D, never PitNET) >= 0.95",
+    "descriptive_only": ["development-subset macro-F1", "held-out MEN-RT native-render recall", "per-source validation predictions"],
+    "external_results_play_no_role": true
+  },
+  "after_selection": "If selected, v1.0 is frozen (model.pth sha256), a comparison protocol is committed before any prediction, and it is evaluated once on BDNeuro, PitNET (axial, coronal) and BraTS-MEN 2023 with no TTA, thresholds or calibration, labelled as the SIXTH comparison on reused data, not independent validation. No model is put into the web service on the basis of these results.",
+  "not_done_this_round": "Additional non-PitNET pituitary training data (proposal item 2) needs a separate download approval and is not part of v1.0.",
+  "limitations": [
+    "Criteria (c) and (d) are indirect: no non-PitNET 3D pituitary data is available, so the PitNET failure mode cannot be checked before the external run.",
+    "Sixth comparison on the same external cohorts: adaptation through design choices is possible.",
+    "Possible MEN-RT / BraTS-MEN 2023 institution or patient overlap.",
+    "HD-BET was trained on non-contrast and contrast MRI from other cohorts; masks are checked by volume/area gates and a visual sample, not manually verified."
+  ]
+}
