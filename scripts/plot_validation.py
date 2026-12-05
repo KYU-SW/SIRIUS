@@ -99,6 +99,10 @@ def internal_rows():
     if (REPORTS / 'model-selection-v09.json').exists():
         v09 = load('model-selection-v09.json')
         rows.append((f'[v0.6 풀 fold] v0.9 후보 [선택됨]\n+ MEN-RT 두개골 제거본만 {v09["pool"]["menrt_stripped_images"]:,}장', v09['cv']['mean_macro_f1'], v09['cv']['std_macro_f1'], VERSION_COLOR['v09']))
+    if (REPORTS / 'model-selection-v10.json').exists():
+        v10 = load('model-selection-v10.json')
+        tag = '[선택됨]' if v10['selected'] == 'v10' else '[미선택: 기준 (a) 탈락]'
+        rows.append((f'[v0.6 풀 fold] v1.0 후보 {tag}\n+ MEN-RT HD-BET 제거본 {v10["pool"]["menrt_hdbet_images"]:,}장', v10['cv']['mean_macro_f1'], v10['cv']['std_macro_f1'], LIGHT if v10['selected'] != 'v10' else VERSION_COLOR['v09']))
     return rows
 
 
