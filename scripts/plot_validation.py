@@ -392,6 +392,62 @@ def worst_rows(worst):
     return rows
 
 
+
+def gap_rows():
+    """v1.0 internal (development-side) value vs external value for the same class, from committed JSONs."""
+    sel = load('model-selection-v10.json')
+    rows = [('전체 4유형 · macro-F1', sel['cv']['mean_macro_f1'], external_value('bdneuro', 'v10', 'macro_f1'),
+             '내부 교차검증 (이미지)', 'BDNeuro (이미지)')]
+    rows.append(('수막종 · 재현율', sel['menrt_heldout']['hdbet_patient_recall'], external_value('brats-men', 'v10'),
+                 'MEN-RT 보류 환자 (3D)', 'BraTS-MEN (3D 환자)'))
+    rows.append(('뇌하수체 · 재현율', sel['dev_pituitary_recall'], external_value('pitnet', 'v10'),
+                 '개발 검증 이미지 (2D)', 'PitNET 축상 (3D 환자)'))
+    return [(label, inner, ext[0], src_in, src_ex) for label, inner, ext, src_in, src_ex in rows if ext]
+
+
+def plot_gap_v10():
+    """Dumbbell: internal value (sky) -> external value (navy) per metric, gap labelled. Missing results are skipped."""
+    rows = gap_rows()
+    if not rows:
+        return
+    fig, ax = plt.subplots(figsize=(10, 3.9))
+    decorate(fig)
+    ys = list(range(len(rows)))[::-1]
+    for y, (label, inner, ext, src_in, src_ex) in zip(ys, rows):
+        ax.plot([ext, inner], [y, y], color=GRID, lw=7, solid_capstyle='round', zorder=1)
+        ax.plot([ext, inner], [y, y], color=MID, lw=2, zorder=2)
+        ax.scatter([inner], [y], s=130, color=SKY, edgecolor='white', linewidth=2, zorder=3)
+        ax.scatter([ext], [y], s=130, color=NAVY, edgecolor='white', linewidth=2, zorder=3)
+        ax.text(inner + 0.012, y + 0.2, f'내부 {inner:.3f}', fontsize=9, color=INK, va='bottom', ha='right')
+        ax.text(ext - 0.012, y + 0.2, f'외부 {ext:.3f}', fontsize=9, color=INK, va='bottom', ha='left', fontweight='bold')
+        ax.text(1.035, y, f'{round(ext, 3) - round(inner, 3):+.3f}', fontsize=11, color=TARGET if inner - ext >= 0.2 else INK,
+                va='center', ha='left', fontweight='bold')
+        ax.text(0.405, y - 0.32, f'{src_in} → {src_ex}', fontsize=8, color=MUTED, va='center', ha='left')
+    ax.axvline(0.80, color=TARGET, lw=1.2, ls='--', zorder=0)
+    ax.text(0.795, len(rows) - 0.45, '목표 0.80', color=TARGET, fontsize=8.5, ha='right', va='bottom')
+    ax.set_yticks(ys)
+    ax.set_yticklabels([r[0] for r in rows], fontsize=10.5)
+    ax.set_xlim(0.40, 1.03)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    ax.grid(axis='x', color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for side in ('top', 'right', 'left'):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(axis='y', length=0)
+    ax.text(1.035, len(rows) - 0.45, '차이', fontsize=9, color=MUTED, ha='left', va='bottom')
+    ax.set_title('v1.0 (예외 채택) 내부 수치 vs 외부 수치: 얼마나 떨어졌나', fontsize=13, loc='left', color=TITLE, pad=14)
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], marker='o', ls='', markersize=9, markerfacecolor=c, markeredgecolor='white', label=t)
+               for c, t in ((SKY, '내부 (개발 쪽 검증)'), (NAVY, '외부 (개발에 쓰지 않은 자료)'))]
+    fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(0.99, 0.985), ncol=2, frameon=False, fontsize=9)
+    fig.text(0.01, 0.015, '내부·외부는 자료와 단위가 달라 차이는 참고용입니다. 뇌하수체 내부 값은 2D 이미지, 외부 값은 3D MRI 환자 단위입니다.',
+             fontsize=8, color=MUTED)
+    fig.subplots_adjust(left=0.2, right=0.9, top=0.84, bottom=0.14)
+    OUT.mkdir(parents=True, exist_ok=True)
+    fig.savefig(OUT / 'v10-internal-vs-external.png', dpi=200)
+    plt.close(fig)
+
+
 def plot_worst_vs_v10():
     if not (REPORTS / 'model-selection-v10.json').exists():
         return None
@@ -454,6 +510,7 @@ def main():
     drew = plot_external()
     pair = plot_compare()
     plot_worst_vs_v10()
+    plot_gap_v10()
     print('wrote', OUT / 'internal-validation.png', OUT / 'external-validation.png' if drew else '(no external results)',
           OUT / 'v04-vs-v10.png' if pair else '(no v1.0 results)')
 
