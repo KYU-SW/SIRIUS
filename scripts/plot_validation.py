@@ -137,9 +137,9 @@ def plot_internal():
         ax.spines[side].set_visible(False)
     note = '이미지 단위·환자 ID 없음. 임상 성능 아님. 버전마다 다른 파란색, 회청색 막대는 비교용 방식.'
     if len(rows) > 5:
-        note += ' [확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
+        note += '\n[확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
     fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     decorate(fig)
     fig.savefig(OUT / 'internal-validation.png', dpi=200)
     plt.close(fig)
