@@ -24,7 +24,7 @@ Git에 남은 기여는 PR·커밋 링크로 확인할 수 있고, Git 밖에서
 | 익명 기본값·비공개 경로 차단 등 개인정보 보호 | `js/auth-*.js`, `api/_lib.js`, `PRIVACY.md` | [`da9007c`](https://github.com/KYU-SW/SIRIUS/commit/da9007c), [`096d719`](https://github.com/KYU-SW/SIRIUS/commit/096d719) |
 | 외부 MRI 코호트 검증(BDNeuro·PitNET·BraTS-MEN) 사전 등록·실행·차트 | `ml/`, `reports/`, `docs/VALIDATION_PLAN.md` | PR [#9](https://github.com/KYU-SW/SIRIUS/pull/9), [#10](https://github.com/KYU-SW/SIRIUS/pull/10) |
 | 로컬 서버·메일 인증 API 보안 강화(프록시 신뢰, 인증 시도 제한, 이메일 지문) | `server.js`, `api/`, `test/` | PR [#11](https://github.com/KYU-SW/SIRIUS/pull/11) |
-| v0.6~v1.0 모델 학습, 사전 등록 선택 규칙, 예비 외부 테스트 | `ml/`, `reports/`, `scripts/plot_validation.py` | PR [#12](https://github.com/KYU-SW/SIRIUS/pull/12) 및 `eval/v10-hdbet` 브랜치 |
+| v0.6–v1.0 모델 학습, 사전 등록 선택 규칙, 예비 외부 테스트 | `ml/`, `reports/`, `scripts/plot_validation.py` | PR [#12](https://github.com/KYU-SW/SIRIUS/pull/12) 및 `eval/v10-hdbet` 브랜치 |
 
 ### 작성한 문서
 
