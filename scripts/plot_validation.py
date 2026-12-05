@@ -2,7 +2,7 @@
 
   python scripts/plot_validation.py
 
-Writes docs/readme/internal-validation.png, docs/readme/external-validation.png, docs/readme/v04-vs-v10.png and docs/readme/worst-vs-v10.png.
+Writes docs/readme/internal-validation-blue.png, external-validation-blue.png, v04-vs-v10-blue.png, worst-vs-v10-blue.png and v10-internal-vs-external-blue.png (new names so GitHub does not show cached old images).
 Style: the SIRIUS logo palette, sky blue #9ACFF8 -> navy #11254F. Soft sky gradient background with a sky-to-navy accent strip;
 one colour per model version on that ramp, oldest lightest (v0.4) to newest darkest (v1.0 = logo navy).
 No metric value is written in this file: every number comes from reports/*.json,
@@ -141,7 +141,7 @@ def plot_internal():
     fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     decorate(fig)
-    fig.savefig(OUT / 'internal-validation.png', dpi=200)
+    fig.savefig(OUT / 'internal-validation-blue.png', dpi=200)
     plt.close(fig)
 
 
@@ -267,7 +267,7 @@ def plot_external():
     fig.text(0.01, 0.01, note, fontsize=8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     decorate(fig)
-    fig.savefig(OUT / 'external-validation.png', dpi=200)
+    fig.savefig(OUT / 'external-validation-blue.png', dpi=200)
     plt.close(fig)
     return True
 
@@ -339,7 +339,7 @@ def plot_compare():
     fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     decorate(fig)
-    fig.savefig(OUT / 'v04-vs-v10.png', dpi=200)
+    fig.savefig(OUT / 'v04-vs-v10-blue.png', dpi=200)
     plt.close(fig)
     return True
 
@@ -449,7 +449,7 @@ def plot_gap_v10():
              fontsize=8, color=MUTED)
     fig.subplots_adjust(left=0.2, right=0.9, top=0.84, bottom=0.14)
     OUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT / 'v10-internal-vs-external.png', dpi=200)
+    fig.savefig(OUT / 'v10-internal-vs-external-blue.png', dpi=200)
     plt.close(fig)
 
 
@@ -497,7 +497,7 @@ def plot_worst_vs_v10():
     fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     decorate(fig)
-    fig.savefig(OUT / 'worst-vs-v10.png', dpi=200)
+    fig.savefig(OUT / 'worst-vs-v10-blue.png', dpi=200)
     plt.close(fig)
     print(f'worst version: {worst} (mean of main external metrics: ' + ', '.join(f'{k} {v:.3f}' for k, v in sorted(scores.items())) + ')')
     for label, w, t in rows:
@@ -516,8 +516,8 @@ def main():
     pair = plot_compare()
     plot_worst_vs_v10()
     plot_gap_v10()
-    print('wrote', OUT / 'internal-validation.png', OUT / 'external-validation.png' if drew else '(no external results)',
-          OUT / 'v04-vs-v10.png' if pair else '(no v1.0 results)')
+    print('wrote', OUT / 'internal-validation-blue.png', OUT / 'external-validation-blue.png' if drew else '(no external results)',
+          OUT / 'v04-vs-v10-blue.png' if pair else '(no v1.0 results)')
 
 
 if __name__ == '__main__':
