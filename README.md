@@ -1,26 +1,51 @@
 <div align="center">
 
-<!-- 팀 로고: docs/images/logo.png 파일을 바꾸면 로고가 바뀝니다 -->
-<img src="docs/images/logo.png" alt="SIRIUS 팀 로고" width="320" />
+<!-- 머리 배너: docs/readme/banner.svg (로고 색 하늘색 #9ACFF8 → 네이비 #11254F). 로고 원본은 docs/images/logo.png -->
+<img src="docs/readme/banner.svg" alt="SIRIUS 수막종 위치 맞춤 경과관찰 도우미" width="100%" />
 
-# SIRIUS
+<br />
 
-### 수막종 위치 맞춤 경과관찰 도우미
+![Web](https://img.shields.io/badge/웹_서비스-로컬_실행-9ACFF8?style=for-the-badge&labelColor=11254F)
+![Node.js](https://img.shields.io/badge/Node.js-20+-7AB2E6?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=11254F)
+![Python](https://img.shields.io/badge/Python-3.11+-5B8FCF?style=for-the-badge&logo=python&logoColor=white&labelColor=11254F)
+![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-3F6FAE?style=for-the-badge&logo=pytorch&logoColor=white&labelColor=11254F)
+![Tests](https://img.shields.io/badge/JS%20tests-230%20passed-2A4F8A?style=for-the-badge&labelColor=11254F)
+![Status](https://img.shields.io/badge/status-학습·시연용-1C3A6E?style=for-the-badge&labelColor=11254F)
 
-MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으로 채우는 로컬 웹 프로젝트
-
-![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
-![Tests](https://img.shields.io/badge/JS%20tests-230%20passed-brightgreen)
-![Status](https://img.shields.io/badge/status-학습·시연용-lightgrey)
+[**웹 화면**](#️-웹-화면) · [**연구 배경**](#1-연구-배경) · [**연구 목적**](#2-연구-목적) · [**근거**](#3-근거) · [**수치**](#4-근거-자료-수치화) · [**모델 검증**](#4-3-영상-보기참고용-유형-분류-모델-수치) · [**실행 방법**](#-실행-및-개발-안내) · [**팀원**](#-팀원-및-역할)
 
 </div>
 
 > [!WARNING]
 > 학습·시연용 프로젝트입니다. 임상 검증된 검사나 진단 도구가 아니며, 분석 결과는 의료 진단이 아닙니다. 갑작스러운 마비·말 어눌함·극심한 두통·급격한 시력 변화가 있으면 웹 서비스 확인을 기다리지 말고 119 또는 응급진료를 이용하세요.
 
-<br />
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**🎯 위치 맞춤 자가 체크**
+
+판독지의 종양 위치(6개 + 모름)에 맞춰 시야·빠르게 두드리기·박자 두드리기를 안내합니다.
+
+</td>
+<td width="33%" valign="top">
+
+**📈 나의 기준점과 비교**
+
+정상/이상 판정 대신 *처음 측정한 나*와 비교해 나빠진 변화만 보여 주고, MRI 크기 추이와 함께 봅니다.
+
+</td>
+<td width="33%" valign="top">
+
+**🔒 서버에 모으지 않는 설계**
+
+이메일 없는 기기 전용 계정, 브라우저 안 AES-GCM 암호화 보관, 영상은 같은 컴퓨터에서만 처리합니다.
+
+</td>
+</tr>
+</table>
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 🖥️ 웹 화면
 
@@ -35,7 +60,7 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 
 > 화면의 계정·종양 위치·MRI 크기는 캡처용 가상 데이터입니다. 로컬 서버(`npm start`)에서 실제로 실행해 2026-12-01에 캡처했습니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 1. 연구 배경
 
@@ -47,6 +72,7 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 - 작고 증상 없는 수막종은 보통 **경과관찰(active surveillance)**을 합니다. 유럽신경종양학회(EANO)는 1등급·추정 수막종에 대해 **5년간 매년 MRI, 이후 간격을 두 배로** 늘리는 방식을 권고합니다(근거 등급 4, 전문가 의견 수준).
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'pie1': '#11254F', 'pie2': '#9ACFF8', 'pieStrokeColor': '#ffffff', 'pieOuterStrokeColor': '#5B8FCF', 'pieTitleTextColor': '#11254F', 'pieSectionTextColor': '#ffffff', 'pieLegendTextColor': '#11254F'}}}%%
 pie showData
     title 원발성 뇌·중추신경계 종양 중 수막종 비율 (CBTRUS 2018–2022)
     "수막종" : 42.6
@@ -84,7 +110,7 @@ pie showData
 - **하는 일**: 위치 맞춤 자가 체크, 개인 기준점 대비 변화 표시, MRI 크기 추이와 함께 보기, 진료 요약 작성.
 - **하지 않는 일**: 진단, 정상/이상 판정, 치료 결정, 응급 판단, 영상에서 종양 위치·크기 자동 판독.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 2. 연구 목적
 
@@ -128,7 +154,7 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 각 항목의 회귀 테스트는 `test/security-hardening.test.js`에 있고, 위협별 대응표는 [개인정보 보호 설계](docs/PRIVACY_BY_DESIGN.md#4-위협--대응--코드--테스트)에 이어서 적었습니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 3. 근거
 
@@ -153,7 +179,7 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 - 같은 시야 지도(mapId)·같은 기기로 측정한 기록끼리만 기준선과 비교해, 측정 조건이 달라서 생기는 오차를 줄입니다.
 - **유사 분야 근거:** 수막종 환자에서 가정용 자가 체크를 검증한 연구는 아직 찾지 못했습니다. 다만 녹내장 환자의 태블릿 가정 시야검사 연구에서, 환자 20명이 6개월간 매달 집에서 측정한 기록을 병원 검사 2회에 더하자 평가한 눈 38개 중 37개(97%)에서 측정 오차가 줄었고, 검사 완료율은 98.3%였습니다(Jones 외, 2021). 또 태블릿 시야검사 앱(Melbourne Rapid Fields)은 녹내장 환자 60명에서 6개월 동안 병원 시야검사 장비(HFA)와 강한 상관과 좋은 반복 신뢰도를 보였습니다(Prea 외, 2018). 신경질환의 원격 손 기능 평가 연구를 모은 체계적 문헌고찰에서는 **손가락 두드리기 속도**가 가장 많이 평가된 손 기능 영역이었고, 연구의 27%(74개 중 20개)가 스마트폰·태블릿 앱을 사용했습니다(Gopal 외, 2022). SIRIUS는 이 방식을 수막종 경과관찰에 적용하며, 수막종 환자에서의 유효성은 별도 검증이 필요합니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ### 3-4. (향후 연구) 수막종군과 대조군의 구분 기준
 
@@ -174,6 +200,8 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 - Goldbrunner R, et al. *EANO guideline on the diagnosis and management of meningiomas*. Neuro-Oncology. 2021;23(11):1821–1834. [doi:10.1093/neuonc/noab150](https://doi.org/10.1093/neuonc/noab150)
 - Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017;134(1):125–132. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ## 4. 근거 자료 수치화
 
@@ -211,6 +239,34 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 ### 4-3. 영상 보기(참고용 유형 분류) 모델 수치
 
 > 이 모델은 진단용이 아닙니다. 아래 숫자는 **어떤 자료에서 · 어떤 지표로** 잰 값인지 함께 읽어야 합니다. 정확도(맞힌 비율)와 macro-F1(유형별 F1의 평균)은 서로 다른 지표입니다.
+
+#### ⭐ 최악 모델 v0.4 vs v1.0 수치 비교
+
+**최악 모델은 v0.4입니다.** 주요 외부 지표 3개(BDNeuro macro-F1, PitNET 축상 뇌하수체 재현율, BraTS-MEN 수막종 재현율)의 평균이 v0.4~v0.9 여섯 버전 중 가장 낮습니다(낮은 순서: v0.4 0.416, v0.5 0.565, v0.8 0.566, v0.6 0.668, v0.9 0.687, v0.7 0.715). v0.4는 지금 웹에서 쓰는 모델이기도 합니다.
+
+**v1.0은 예외 채택 모델입니다(기준 (a) 미달).** 사전 기준 4개 중 내부 교차검증 macro-F1만 0.9884로 기준 0.990에 못 미쳤고, 나머지 3개는 통과했습니다. 결과를 본 뒤 프로젝트 책임자가 예외로 채택했으며, 이 사실을 [선택 기록](reports/model-selection-v10.json)에 그대로 남겼습니다. 웹은 계속 v0.4입니다.
+
+| 지표 | 자료 · 단위 | 최악 모델 v0.4 | v1.0 (예외 채택) | 차이 (v1.0 − v0.4) |
+|---|---|---:|---:|---:|
+| 내부 교차검증 macro-F1* | 이미지 | 0.931 | 0.988 | **+0.058** (직접 비교 불가) |
+| BDNeuro 정확도 | 1,418장 · 이미지 | 0.675 | 결과 대기 | – |
+| BDNeuro macro-F1 | 1,418장 · 이미지 | 0.670 | 결과 대기 | – |
+| PitNET 축상 뇌하수체 재현율 | 126명 · 환자 | 0.405 | 결과 대기 | – |
+| PitNET 관상(보조) 뇌하수체 재현율 | 126명 · 환자 | 0.198 | 결과 대기 | – |
+| BraTS-MEN 수막종 재현율 | 943명 · 환자 | 0.172 | 결과 대기 | – |
+
+| v1.0 사전 기준 | 기준 | v1.0 결과 | 판정 |
+|---|---|---:|:---:|
+| (a) 같은 검증 영상 내부 교차검증 macro-F1 | ≥ 0.990 | 0.9884 ± 0.0045 | ❌ 미달 |
+| (b) 학습에서 뺀 MEN-RT 환자(HD-BET 제거본) 수막종 재현율 | ≥ 0.90 | 98.3% (480명) | ✅ |
+| (c) 두개골 있는 IXI 정상을 수막종으로 판정한 비율 | ≤ 5% | 0% | ✅ |
+| (d) 개발 자료 뇌하수체 검증 영상 재현율 | ≥ 0.95 | 99.3% | ✅ |
+
+![최악 모델 v0.4 vs v1.0](docs/readme/worst-vs-v10.png)
+
+- \* 내부 교차검증은 v0.4(개발 자료 4,425장)와 v1.0(v0.6 풀 fold + MEN-RT HD-BET 제거본)의 자료·분할이 달라 차이를 그대로 성능 향상으로 읽을 수 없습니다.
+- v1.0 외부 결과(6번째 비교)는 최종 모델을 고정한 뒤 한 번만 평가하며, 나오는 대로 위 표와 그래프의 "결과 대기" 칸을 채웁니다. 그래프는 `python scripts/plot_validation.py`가 보고서 JSON에서 자동으로 다시 그립니다.
+- 외부 수치는 같은 자료를 여러 번 재사용한 예비 외부 테스트이며 독립 검증이 아닙니다. 임상 성능을 뜻하지 않습니다.
 
 **v0.4 vs v0.8 vs v0.9 한눈에 비교** (v0.4 = 현재 웹 모델, v0.8 = 이전 후보, v0.9 = 사전 규칙으로 선택된 최신 후보, **웹 미적용**)
 
@@ -470,7 +526,7 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 15. Gopal A et al. *Remote Assessments of Hand Function in Neurological Disorders: Systematic Review.* JMIR Rehabilitation and Assistive Technologies 9(1):e33157, 2022. [PMC8943610](https://pmc.ncbi.nlm.nih.gov/articles/PMC8943610)
 16. *Symptoms of Meningiomas by Site* (표). MSD Manual Professional Version, Meningiomas 항목(2026년 5월 개정). [MSD Manuals](https://www.msdmanuals.com/professional/multimedia/table/symptoms-of-meningiomas-by-site)
 
----
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 # 🛠 실행 및 개발 안내
 
@@ -663,9 +719,49 @@ Windows 실행 스크립트는 프로젝트 `.venv`를 우선 사용합니다. `
 
 여러 탭에서 같은 계정을 수정하면 최신 기록을 덮어쓰지 않도록 이전 탭을 잠급니다. 저장에는 Web Locks를 지원하는 브라우저가 필요합니다. 지원하지 않으면 저장을 거절하고 안내합니다. 시야 체크 도중 화면 폭이나 배율이 바뀌면 해당 측정을 기록하지 않고 다시 시작하도록 안내합니다.
 
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
 ## 👥 팀원 및 역할
 
-| 팀원 | 역할 | 담당 |
-|:---:|:---:|---|
-| **권나윤** | `ENG` · `QA` | 개발 · 품질 검증 |
-| **김우진** | `CM` · `PM` | 형상관리 · 프로젝트 관리 |
+<table>
+<tr>
+<td align="center" width="50%" valign="top">
+<a href="https://github.com/knu3146"><img src="https://github.com/knu3146.png?size=120" width="96" alt="권나윤" /></a><br />
+<b>권나윤</b><br />
+<code>ENG</code> · <code>QA</code><br />
+<sub>개발 · 품질 검증</sub>
+</td>
+<td align="center" width="50%" valign="top">
+<a href="https://github.com/codepilot386"><img src="https://github.com/codepilot386.png?size=120" width="96" alt="김우진" /></a><br />
+<b>김우진</b><br />
+<code>CM</code> · <code>PM</code><br />
+<sub>형상관리 · 프로젝트 관리</sub>
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+- 웹 서비스 개발 전반(화면·로컬 서버·계정 API)
+- 영상 보기 모델 학습·데이터 감사, v0.4~v1.0 예비 외부 테스트
+- 기기 안 암호화 보관함, 위치 맞춤 시야 검사, 경과관찰 기록·백업
+- 개인정보 보호 설계와 로컬 서버·메일 인증 보안 강화
+- README 개편, 근거·평가 문서 일부 작성
+
+</td>
+<td valign="top">
+
+- MS Project로 일정·작업 계획과 진행 관리
+- Teams 기반 산출물·변경 형상관리
+- 여러 문서 자료 작성·관리
+- 2·3차 수정(두드리기·박자·시야 기기 정보), 시연 전 수정
+- README 수치 정정, 원문·코드 대조
+
+</td>
+</tr>
+</table>
+
+팀원별 담당 기능과 근거 PR·커밋은 [팀원별 개별 기여](TEAM_CONTRIBUTIONS.md)에 나눠 적었습니다.
+
+<br />
+
+<img src="docs/readme/footer.svg" alt="SIRIUS" width="100%" />

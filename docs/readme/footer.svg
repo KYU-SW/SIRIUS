@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="120" viewBox="0 0 1200 120" role="img" aria-label="SIRIUS">
+  <defs><linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#9ACFF8"/><stop offset="0.5" stop-color="#5B8FCF"/><stop offset="1" stop-color="#11254F"/></linearGradient></defs>
+  <path d="M0,40 C240,0 480,70 720,36 C900,12 1060,30 1200,18 L1200,120 L0,120 Z" fill="url(#f)"/>
+  <path d="M1080,60 C1081.056,69.36 1082.64,70.944 1092,72 C1082.64,73.056 1081.056,74.64 1080,84 C1078.944,74.64 1077.36,73.056 1068,72 C1077.36,70.944 1078.944,69.36 1080,60 Z" fill="#ffffff" opacity="0.6"/><path d="M140,76 C140.704,82.24 141.76,83.296 148,84 C141.76,84.704 140.704,85.76 140,92 C139.296,85.76 138.24,84.704 132,84 C138.24,83.296 139.296,82.24 140,76 Z" fill="#ffffff" opacity="0.5"/>
+  <text x="600" y="92" text-anchor="middle" font-family="'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic',sans-serif" font-size="20" font-weight="700" letter-spacing="2" fill="#ffffff">SIRIUS · 기록으로 이어지는 경과관찰</text>
+</svg>

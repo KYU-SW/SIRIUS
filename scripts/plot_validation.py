@@ -2,8 +2,9 @@
 
   python scripts/plot_validation.py
 
-Writes docs/readme/internal-validation.png, docs/readme/external-validation.png and docs/readme/v04-vs-v09.png.
-Style: soft blue gradient background with a navy accent strip. Colours: one blue per model version, oldest lightest (v0.4 #c6dbef) to newest darkest (v0.9 #08306b).
+Writes docs/readme/internal-validation.png, docs/readme/external-validation.png, docs/readme/v04-vs-v09.png and docs/readme/worst-vs-v10.png.
+Style: the SIRIUS logo palette, sky blue #9ACFF8 -> navy #11254F. Soft sky gradient background with a sky-to-navy accent strip;
+one colour per model version on that ramp, oldest lightest (v0.4) to newest darkest (v1.0 = logo navy).
 No metric value is written in this file: every number comes from reports/*.json,
 and an external cohort is drawn only when its result JSON exists.
 """
@@ -20,13 +21,15 @@ from matplotlib import font_manager
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / 'reports'
 OUT = ROOT / 'docs' / 'readme'
-VERSION_COLOR = {'v04': '#c6dbef', 'v05': '#9ecae1', 'v06': '#6baed6', 'v07': '#3182bd', 'v08': '#08519c', 'v09': '#08306b'}
-DARK_BARS = {'#3182bd', '#08519c', '#08306b'}  # white value labels on these
-SINGLE = '#3182bd'
-LIGHT = '#eef1f4'  # internal rows that are neither the web model nor the selected model
-INK, MUTED, TITLE, GRID, ERR = '#1b2a3a', '#5b6b7b', '#0b3d91', '#e3edf7', '#4a4a4a'
-BG = ('#ffffff', '#f3f8fd', '#e1edf9')  # chart background gradient
-STRIP = ('#0b3d91', '#3182bd', '#9ecae1')
+SKY, MID, NAVY = '#9ACFF8', '#5B8FCF', '#11254F'  # logo colours
+VERSION_COLOR = {'v04': '#A9D4F7', 'v05': '#86BDEE', 'v06': '#6AA3E0', 'v07': '#4F87CB', 'v08': '#3A6AAF', 'v09': '#264C8A', 'v10': NAVY}
+DARK_BARS = {'#4F87CB', '#3A6AAF', '#264C8A', NAVY}  # white value labels on these
+SINGLE = '#4F87CB'
+LIGHT = '#EEF3F9'  # internal rows that are neither the web model nor the selected model
+INK, MUTED, TITLE, GRID, ERR = '#13233F', '#5A6B80', NAVY, '#E2EDF9', '#3E4C5E'
+TARGET = '#D9693B'  # the 0.80 goal line: one warm accent so it reads against the blue bars
+BG = ('#ffffff', '#F3F9FE', '#DFEDFB')  # chart background gradient (white -> pale sky)
+STRIP = (SKY, MID, NAVY)
 CLASS_KO = {'glioma_tumor': '신경교종', 'meningioma_tumor': '수막종', 'pituitary_tumor': '뇌하수체', 'no_tumor': '정상'}
 
 
@@ -46,7 +49,7 @@ def setup_font():
 
 
 def decorate(fig):
-    """Soft blue gradient background (white top-left -> pale blue bottom-right) and a thin navy-to-blue accent strip on top."""
+    """Soft sky gradient background (white top-left -> pale sky bottom-right) and a thin sky-to-navy accent strip on top, as in the logo."""
     import numpy as np
     from matplotlib.colors import LinearSegmentedColormap
     xx, yy = np.meshgrid(np.linspace(0, 1, 256), np.linspace(0, 1, 256))
@@ -101,8 +104,9 @@ def internal_rows():
         rows.append((f'[v0.6 풀 fold] v0.9 후보 [선택됨]\n+ MEN-RT 두개골 제거본만 {v09["pool"]["menrt_stripped_images"]:,}장', v09['cv']['mean_macro_f1'], v09['cv']['std_macro_f1'], VERSION_COLOR['v09']))
     if (REPORTS / 'model-selection-v10.json').exists():
         v10 = load('model-selection-v10.json')
-        tag = '[선택됨]' if v10['selected'] == 'v10' else '[미선택: 기준 (a) 탈락]'
-        rows.append((f'[v0.6 풀 fold] v1.0 후보 {tag}\n+ MEN-RT HD-BET 제거본 {v10["pool"]["menrt_hdbet_images"]:,}장', v10['cv']['mean_macro_f1'], v10['cv']['std_macro_f1'], LIGHT if v10['selected'] != 'v10' else VERSION_COLOR['v09']))
+        adopted = v10['selected'] == 'v10' or str(v10.get('selected_final', '')).startswith('v10')
+        tag = '[선택됨]' if v10['selected'] == 'v10' else '[예외 채택: 기준 (a) 미달]' if adopted else '[미선택: 기준 (a) 탈락]'
+        rows.append((f'[v0.6 풀 fold] v1.0 {tag}\n+ MEN-RT HD-BET 제거본 {v10["pool"]["menrt_hdbet_images"]:,}장', v10['cv']['mean_macro_f1'], v10['cv']['std_macro_f1'], VERSION_COLOR['v10'] if adopted else LIGHT))
     return rows
 
 
@@ -317,8 +321,8 @@ def plot_compare():
     ax.set_xticklabels([r[0] for r in rows], fontsize=9)
     style(ax, '')
     ax.set_ylim(0, 1.25)
-    ax.axhline(0.8, color='#c0392b', lw=0.9, ls=':')
-    ax.text(-0.48, 0.805, '목표 0.80', ha='left', va='bottom', fontsize=8.5, color='#c0392b')
+    ax.axhline(0.8, color=TARGET, lw=1.0, ls=':')
+    ax.text(-0.48, 0.805, '목표 0.80', ha='left', va='bottom', fontsize=8.5, color=TARGET)
     ax.set_ylabel('값 (0–1)', fontsize=10)
     ax.set_title('v0.4 (현재 웹 모델) vs v0.8 vs v0.9 (선택된 후보, 웹 미적용) · 한눈에 비교', fontsize=13, loc='left', color=TITLE)
     from matplotlib.patches import Patch
@@ -335,12 +339,121 @@ def plot_compare():
     return True
 
 
+# ---- v1.0 vs the worst-performing earlier version -------------------------------------------------
+SUFFIX = {'v04': '', 'v05': '-v05', 'v06': '-v06', 'v07': '-v07', 'v08': '-v08', 'v09': '-v09', 'v10': '-v10'}
+PRIMARY = (('bdneuro', 'macro_f1'), ('pitnet', None), ('brats-men', None))  # the three main external metrics
+
+
+def external_value(cohort, version, key=None):
+    """(value, (lo, hi)) from a committed result JSON, or None when that version was not evaluated (yet)."""
+    p = REPORTS / f'external-validation-{cohort}{SUFFIX[version]}-result.json'
+    if not p.exists():
+        return None
+    r = json.loads(p.read_text(encoding='utf-8'))
+    if key:
+        return r['image_level'][key], tuple(r['image_level_ci'][key])
+    b = r['recall_wilson_95']['patient_level'][r['single_class']]
+    return b['recall'], tuple(b['wilson_95'])
+
+
+def internal_value(version):
+    if version == 'v04':
+        sel = load('model-selection.json')
+        m = sel['models'][sel['selected_experiment']]
+        return m['mean_macro_f1'], m.get('std_macro_f1')
+    p = REPORTS / f'model-selection-{version}.json'
+    if not p.exists():
+        return None
+    d = load(p.name)
+    cv = d['cv'].get(version, d['cv']) if isinstance(d['cv'], dict) else None
+    if version == 'v05':
+        cv = d['stage2_finetune']
+    return cv['mean_macro_f1'], cv.get('std_macro_f1')
+
+
+def worst_version():
+    """Lowest mean of the three main external metrics among versions that have all three."""
+    scores = {}
+    for v in SUFFIX:
+        vals = [external_value(c, v, k) for c, k in PRIMARY]
+        if all(vals):
+            scores[v] = sum(x[0] for x in vals) / len(vals)
+    return min(scores, key=scores.get), scores
+
+
+def worst_rows(worst):
+    rows = []
+    a, b = internal_value(worst), internal_value('v10')
+    rows.append(('내부 교차검증\nmacro-F1*', (a[0], None) if a else None, (b[0], None) if b else None))
+    for cohort, key, label in (('bdneuro', 'accuracy', 'BDNeuro\n정확도'), ('bdneuro', 'macro_f1', 'BDNeuro\nmacro-F1'),
+                               ('pitnet', None, 'PitNET 축상\n뇌하수체 재현율'), ('pitnet-coronal', None, 'PitNET 관상(보조)\n뇌하수체 재현율'),
+                               ('brats-men', None, 'BraTS-MEN\n수막종 재현율')):
+        rows.append((label, external_value(cohort, worst, key), external_value(cohort, 'v10', key)))
+    return rows
+
+
+def plot_worst_vs_v10():
+    if not (REPORTS / 'model-selection-v10.json').exists():
+        return None
+    worst, scores = worst_version()
+    rows = worst_rows(worst)
+    fig, ax = plt.subplots(figsize=(12.5, 5.0))
+    width = 0.36
+    for i, (label, w, t) in enumerate(rows):
+        for j, (v, val) in enumerate(((worst, w), ('v10', t))):
+            x = i + (j - 0.5) * width
+            if val is None:  # not evaluated yet: dashed outline placeholder
+                ax.bar(x, 1.0, width * 0.92, color='none', edgecolor=VERSION_COLOR[v], ls='--', lw=1.1)
+                ax.text(x, 0.5, '결과 대기', ha='center', va='center', rotation=90, fontsize=9, color=MUTED)
+                continue
+            value, ci = val
+            kw = {}
+            if ci:
+                kw = {'yerr': [[value - ci[0]], [ci[1] - value]], 'error_kw': {'ecolor': ERR, 'capsize': 2.5, 'lw': 1}}
+            ax.bar(x, value, width * 0.92, color=VERSION_COLOR[v], **kw)
+            top = ci[1] if ci else value
+            ax.text(x, top + 0.02, f'{value:.3f}', ha='center', va='bottom', fontsize=8.5, color=INK, fontweight='bold')
+        if w and t:
+            d = t[0] - w[0]
+            ax.text(i, 1.13, f'{d:+.3f}', ha='center', va='center', fontsize=10, fontweight='bold', color=NAVY if d >= 0 else TARGET,
+                    bbox={'boxstyle': 'round,pad=0.25', 'fc': 'white', 'ec': SKY, 'lw': 0.8})
+    ax.set_xticks(range(len(rows)))
+    ax.set_xticklabels([r[0] for r in rows], fontsize=9)
+    style(ax, '')
+    ax.set_ylim(0, 1.22)
+    ax.axhline(0.8, color=TARGET, lw=1.0, ls=':')
+    ax.text(-0.48, 0.805, '목표 0.80', ha='left', va='bottom', fontsize=8.5, color=TARGET)
+    ax.set_ylabel('값 (0–1)', fontsize=10)
+    wk = worst.replace('v0', 'v0.')
+    ax.set_title(f'최악 모델 {wk} vs v1.0 (예외 채택: 기준 (a) 미달) · 위 숫자 = 차이 (v1.0 - {wk})', fontsize=12.5, loc='left', color=TITLE)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=VERSION_COLOR[worst], label=f'{wk} (최악 모델, 현재 웹 모델)' if worst == 'v04' else f'{wk} (최악 모델)'),
+                       Patch(color=VERSION_COLOR['v10'], label='v1.0 (예외 채택, 웹 미적용)')],
+              loc='upper right', bbox_to_anchor=(1.0, 1.16), ncol=2, fontsize=9, frameon=False)
+    note = (f'최악 모델 = 주요 외부 지표 3개(BDNeuro macro-F1, PitNET 축상, BraTS-MEN) 평균이 가장 낮은 버전 ({wk} {scores[worst]:.3f}). '
+            '* 내부 교차검증은 자료·분할이 달라 직접 비교 불가. 외부 수치는 같은 자료를 재사용한 예비 외부 테스트(독립 검증 아님), 오차 막대 95% CI. '
+            'v1.0은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. 점선 막대는 아직 평가 전. 임상 성능 아님.')
+    fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    decorate(fig)
+    fig.savefig(OUT / 'worst-vs-v10.png', dpi=200)
+    plt.close(fig)
+    print(f'worst version: {worst} (mean of main external metrics: ' + ', '.join(f'{k} {v:.3f}' for k, v in sorted(scores.items())) + ')')
+    for label, w, t in rows:
+        fw = f'{w[0]:.3f}' if w else '–'
+        ft = f'{t[0]:.3f}' if t else '대기'
+        fd = f'{t[0] - w[0]:+.3f}' if (w and t) else '–'
+        print(f"| {label.replace(chr(10), ' ')} | {fw} | {ft} | {fd} |")
+    return worst
+
+
 def main():
     setup_font()
     OUT.mkdir(parents=True, exist_ok=True)
     plot_internal()
     drew = plot_external()
     pair = plot_compare()
+    plot_worst_vs_v10()
     print('wrote', OUT / 'internal-validation.png', OUT / 'external-validation.png' if drew else '(no external results)',
           OUT / 'v04-vs-v09.png' if pair else '(no v0.9 results)')
 
