@@ -423,5 +423,48 @@
     "consequence": "v1.0 is NOT a pre-registered selection. Its final model is trained (median best epoch) only because of this exception, then frozen and evaluated once on the external cohorts as the SIXTH comparison. Results must be reported with this exception disclosed.",
     "web_model": "unchanged (v0.4); the owner asked not to change the web model"
   },
-  "selected_final": "v10 (owner exception, criterion (a) failed)"
+  "selected_final": "v10 (owner exception, criterion (a) failed)",
+  "selected_model": {
+    "name": "v1.0 candidate (owner exception): EfficientNet-B0 full fine-tune on the v1.0 pool (MEN-RT HD-BET stripped only)",
+    "experiment": "run-015-v10-finetune",
+    "files_sha256": {
+      "model.pth": "e58203ae1d38cdbf9a204d853c0acbc90412fdc7cbda55ee9bdb5a7bf273e8e9"
+    },
+    "final_epochs": 5,
+    "torch_version": "2.15.0+cpu",
+    "selection": "owner exception after CV results: pre-declared criterion (a) failed (mean CV macro-F1 below v0.7 - 0.003); (b)(c)(d) passed",
+    "licence_note": "includes BraTS 2024 MEN-RT (CC BY-NC 4.0): non-commercial use only"
+  },
+  "exploratory_test": {
+    "n": 1376,
+    "note": "run-004 exploratory test (development images inspected in earlier experiments; not in the v1.0 pool); reference only, not independent, not used for selection",
+    "v10": {
+      "accuracy": 0.9956,
+      "macro_f1": 0.9952
+    },
+    "v09": {
+      "accuracy": 0.9949,
+      "macro_f1": 0.9942
+    },
+    "v08": {
+      "accuracy": 0.9949,
+      "macro_f1": 0.9943
+    },
+    "v07": {
+      "accuracy": 0.9964,
+      "macro_f1": 0.9959
+    },
+    "v06": {
+      "accuracy": 0.9971,
+      "macro_f1": 0.9967
+    },
+    "v05": {
+      "accuracy": 0.9935,
+      "macro_f1": 0.9927
+    },
+    "v04": {
+      "accuracy": 0.976,
+      "macro_f1": 0.9732
+    }
+  }
 }
