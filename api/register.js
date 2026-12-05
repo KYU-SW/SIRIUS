@@ -28,7 +28,9 @@ export default async function handler(req, res){
   if(t.k !== 'reg')      return res.status(400).json({error:'이메일 인증이 필요합니다.'});
   if(Date.now() > t.x)   return res.status(400).json({error:'인증이 만료되었습니다. 인증번호를 다시 받아 주세요.'});
 
-  const r = reserve(id, t.e);
+  if(typeof t.e !== 'string')  return res.status(400).json({error:'이메일 인증이 필요합니다.'});
+  // 새 지문으로 저장하고, 예전 버전 지문(t.l)으로 저장된 가입자와도 중복을 확인합니다
+  const r = reserve(id, typeof t.l === 'string' ? [t.e, t.l] : [t.e]);
   if(!r.ok){
     return res.status(409).json({error:
       r.reason === 'ID_TAKEN' ? '이미 사용 중인 아이디입니다. 다른 아이디를 골라 주세요.'

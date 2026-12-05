@@ -1,6 +1,6 @@
 // POST /api/send-code  { purpose, email }  →  { ok:true, token }
 // 인증번호를 만들어 메일로 보내고, 암호화된 티켓만 브라우저에 돌려줍니다.
-import { PURPOSES, EMAIL_RE, makeCode, sealTicket, emailHash, ticketTtl,
+import { PURPOSES, EMAIL_RE, makeCode, sealTicket, emailHash, emailHashes, ticketTtl,
          sendMail, tooMany, clientIp, readBody } from './_lib.js';
 import { emailTaken, registryAvailable } from './_store.js';
 import { authEnabled } from './_lib.js';
@@ -17,12 +17,12 @@ export default async function handler(req, res){
   const mail = String(email || '').trim().toLowerCase();
   if(!PURPOSES[purpose])   return res.status(400).json({error:'잘못된 요청입니다.'});
   if(!EMAIL_RE.test(mail)) return res.status(400).json({error:'이메일 형식이 올바르지 않습니다.'});
-  if(purpose === 'signup' && registryAvailable() && emailTaken(emailHash(mail)))
+  if(purpose === 'signup' && registryAvailable() && emailTaken(emailHashes(mail)))
     return res.status(409).json({error:'이미 가입된 이메일입니다. 로그인하거나 비밀번호 찾기를 이용해 주세요.'});
 
   try{
     const code = makeCode(6);
-    const token = sealTicket({ p: purpose, e: emailHash(mail), c: code, x: Date.now() + ticketTtl() });
+    const token = sealTicket({ k: 'code', p: purpose, e: emailHash(mail), c: code, x: Date.now() + ticketTtl() });
     await sendMail(mail, code, purpose);
     return res.status(200).json({ ok:true, token });
   }catch(e){
