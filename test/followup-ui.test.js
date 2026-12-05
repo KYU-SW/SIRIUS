@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const CORE = read('js/followup-core.js'), UI = read('js/followup-ui.js');
+const CORE = read('js/followup-core.js'), UI = read('js/followup-ui.js'), RPSRC = read('js/report-parse.js');
 const TODAY_REAL = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
 const TOMORROW = (d => { d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(new Date());
 const SYN_ACC = () => ({ id:'synthetic_user' });
@@ -28,7 +28,7 @@ function build({ save = async () => ({ ok:true }), file = null } = {}){
     FUFile:file || undefined,
   });
   vm.runInContext('const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c]));', ctx);
-  vm.runInContext(CORE + '\n' + UI, ctx);
+  vm.runInContext(RPSRC + '\n' + CORE + '\n' + UI, ctx);
   const ev = code => vm.runInContext(code, ctx);
   const root = node('fuRoot');
   const t = {
@@ -323,7 +323,7 @@ test('경과 관찰 화면 코드: 네트워크·저장소·인라인 핸들러�
   assert.doesNotMatch(UI, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|eval\(|new Function|document\.write|insertAdjacentHTML|\son[a-z]+=["']/);
   assert.doesNotMatch(UI, /\bhttps?:\/\//);
   const inner = UI.match(/\.innerHTML\s*=/g) || [];
-  assert.ok(inner.length <= 6, 'innerHTML 대입이 늘어나면 esc 검토 필요(현재 6: 지우기 2·저장상태·본문·백업안내·미리보기): ' + inner.length);
+  assert.ok(inner.length <= 7, 'innerHTML 대입이 늘어나면 esc 검토 필요(현재 7: 지우기 2·저장상태·본문·백업안내·미리보기·판독문 확인): ' + inner.length);
 });
 
 test('앱 연결: 로그인 필수 가드, 로그인 뒤 홈은 경과 관찰, 영상 보기 보존, 로그아웃 초기화', () => {
@@ -838,4 +838,91 @@ test('잘 쓰는 손이 "모름"이면 결과에 오른손 기준으로 계산�
   assert.match(t.html(), /오른손<\/b>을 잘 쓰는 손으로 보고 계산/);
   t.ev("S.followup = FU.setHand(S.followup, 'left').state; fuRender()");
   assert.doesNotMatch(t.html(), /잘 쓰는 손으로 보고 계산/);
+});
+
+/* ── 판독문으로 채우기 ── */
+const REPORT = `Exam date: 2025-03-14
+Patient DOB: 1968.05.02
+Findings: 2.3 x 1.8 x 2.0 cm extra-axial enhancing mass along the Rt. sphenoid wing, previously 2.1 cm.
+Impression: Rt. medial sphenoid wing meningioma, slightly increased in size.`;
+const openReport = (t, text) => { t.press('go', { v:'report' }); t.node('fuRpText').value = text; t.press('rpRead'); };
+const pick = (t, vals) => { for(const [id, v] of Object.entries(vals)) if(typeof v === 'boolean') t.node(id).checked = v; else t.node(id).value = v; };
+
+test('판독문 읽기: 찾은 값을 확인 화면에 채우고, 저장 전에는 기록을 바꾸지 않는다', () => {
+  const t = build(); t.enter();
+  openReport(t, REPORT);
+  const out = t.node('fuRpOut').innerHTML;
+  assert.match(out, /id="fuRpLoc"[\s\S]*value="sellar" selected/);
+  assert.match(out, /id="fuRpSide"[\s\S]*value="right" selected/);
+  assert.match(out, /id="fuRpSize"[^>]*value="23"/);
+  assert.match(out, /id="fuRpDate"[^>]*value="2025-03-14"/);
+  assert.match(out, /커졌다는 표현[\s\S]*이전 21 mm/);
+  assert.match(t.node('fuRpMsg').textContent, /4개 항목/);
+  assert.equal(t.saves, 0); assert.equal(t.state().loc, 'unknown'); assert.equal(t.state().mri.length, 0);
+});
+
+test('판독문 저장: 체크한 항목만 FU 규칙으로 검증해 한 번에 저장하고, 원문은 기록에 남지 않는다', async () => {
+  const t = build(); t.enter();
+  openReport(t, REPORT);
+  pick(t, { fuRpUseLoc:true, fuRpLoc:'sellar', fuRpUseSide:false, fuRpSide:'right', fuRpUseMri:true, fuRpSize:'23', fuRpDate:'2025-03-14' });
+  t.press('rpApply'); await t.flush();
+  const s = t.state();
+  assert.equal(s.loc, 'sellar'); assert.equal(s.side, 'unknown', '체크를 끈 항목은 바꾸지 않음');
+  same(s.mri, [{ date:'2025-03-14', size:23 }]);
+  assert.equal(t.saves, 1);
+  assert.doesNotMatch(JSON.stringify(t.S.followup), /sphenoid|Impression|1968/, '원문 조각이 기록에 들어가지 않음');
+  assert.equal(t.ev('FUS.rp'), null); assert.equal(t.node('fuRpText').value, '', '저장 뒤 붙여 넣은 글을 지움');
+  assert.match(t.html(), /판독문에서 확인한 값을 저장했습니다: 종양 위치 · MRI 크기 기록/);
+});
+
+test('판독문 저장: 하나라도 틀리면(미래 촬영일·범위 밖 크기) 아무것도 바꾸지 않는다', () => {
+  const t = build(); t.enter();
+  openReport(t, REPORT);
+  pick(t, { fuRpUseLoc:true, fuRpLoc:'cpa', fuRpUseSide:true, fuRpSide:'left', fuRpUseMri:true, fuRpSize:'23', fuRpDate:TOMORROW });
+  t.press('rpApply');
+  assert.equal(t.state().loc, 'unknown'); assert.equal(t.state().side, 'unknown'); assert.equal(t.saves, 0);
+  assert.match(t.node('fuRpMsg').textContent, /오늘 이후[\s\S]*아무것도 저장하지 않았습니다/);
+  pick(t, { fuRpDate:'2025-03-14', fuRpSize:'999' });
+  t.press('rpApply');
+  assert.equal(t.state().loc, 'unknown'); assert.equal(t.saves, 0);
+  pick(t, { fuRpLoc:'<script>' , fuRpSize:'23' });
+  t.press('rpApply');
+  assert.equal(t.state().loc, 'unknown', '목록에 없는 위치 값은 거절'); assert.equal(t.saves, 0);
+  pick(t, { fuRpUseLoc:false, fuRpUseSide:false, fuRpUseMri:false });
+  t.press('rpApply');
+  assert.match(t.node('fuRpMsg').textContent, /하나 이상 체크/);
+});
+
+test('판독문 화면: 못 읽은 글은 오류만 보이고, 화면을 떠나거나 로그아웃하면 글과 제안 값을 지운다', () => {
+  const t = build(); t.enter();
+  openReport(t, '그냥 메모입니다. 다음 주에 병원 가기.');
+  assert.match(t.node('fuRpMsg').textContent, /찾지 못했습니다/); assert.equal(t.ev('FUS.rp'), null);
+  openReport(t, REPORT);
+  assert.ok(t.ev('FUS.rp'));
+  t.press('go', { v:'home' });
+  assert.equal(t.ev('FUS.rp'), null); assert.equal(t.node('fuRpText').value, '');
+  openReport(t, REPORT);
+  assert.equal(t.ev('followupLeave()'), true);
+  assert.equal(t.ev('FUS.rp'), null); assert.equal(t.ev('FUS.view'), 'home');
+  openReport(t, REPORT);
+  t.ev('followupReset()');
+  assert.equal(t.ev('FUS.rp'), null); assert.equal(t.node('fuRpText').value, '');
+});
+
+test('MRI 화면에서 넘긴 판독문 값으로 확인 화면을 연다(원문 없이 값만)', () => {
+  const t = build(); t.enter();
+  const parsed = t.ev(`RP.parse(${JSON.stringify(REPORT)}, '2026-01-01')`);
+  assert.equal(t.ctx.followupOpenReport(parsed), true);
+  t.ev('fuRender()');
+  assert.match(t.html(), /읽어 낸 값 확인/); assert.match(t.html(), /value="sellar" selected/);
+  assert.equal(t.node('fuRpText').value, '');
+  t.S.masterKey = null;
+  assert.equal(t.ctx.followupOpenReport(parsed), false, '로그인 없이는 열지 않음');
+});
+
+test('판독문 근거 조각은 화면에 넣기 전에 esc 를 거친다', () => {
+  const t = build(); t.enter();
+  openReport(t, 'Impression: <img src=x onerror=alert(1)> Rt. CPA meningioma 1.8 cm "quoted"');
+  const out = t.node('fuRpOut').innerHTML;
+  assert.doesNotMatch(out, /<img/); assert.match(out, /alert\(1\)&gt;/); assert.match(out, /&quot;quoted&quot;|“/);
 });

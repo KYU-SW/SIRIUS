@@ -418,10 +418,25 @@
             <div class="drop" id="film2">
               <span class="upico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V7m0 0L8.5 10.5M12 7l3.5 3.5"/><path d="M4 16.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg></span>
               <strong>MRI 이미지 파일을 올려주세요</strong>
-              <span>이 영역에 끌어다 놓거나 버튼을 누르세요 · PNG, JPG (최대 25MB)</span>
-              <input type="file" id="fileIn" accept="image/*" hidden>
+              <span>이 영역에 끌어다 놓거나 버튼을 누르세요 · PNG, JPG (한 장당 최대 25MB, 한 번에 12장까지)</span>
+              <span>판독문 PDF·글(.txt)을 함께 끌어다 놓아도 됩니다</span>
+              <input type="file" id="fileIn" accept="image/*,.pdf,.txt,application/pdf,text/plain" multiple hidden>
               <button class="btn primary" id="pickBtn">파일 선택하기</button>
             </div>
+            <div class="sectitle">판독문 함께 올리기 <span class="tiny">(선택)</span></div>
+            <p class="tiny" style="margin:-4px 0 10px">판독문을 함께 올리면 결과 화면에서 <b>판독문 값과 영상 참고 표시를 나란히</b> 보여 주고, 경과 관찰 기록에 옮길 수 있습니다. 판독문은 이 브라우저 안에서만 읽고 원문은 저장·전송하지 않습니다.</p>
+            <div class="rp-row">
+              <input type="file" id="rpFileIn" accept=".pdf,.txt,application/pdf,text/plain" hidden>
+              <button class="btn" id="rpPickBtn">판독문 파일 선택 (PDF · .txt)</button>
+              <button class="btn ghost" id="rpPasteBtn">판독문 글 붙여 넣기</button>
+            </div>
+            <div class="rp-paste" id="rpPasteBox" hidden>
+              <label class="tiny" for="rpText">판독문 글 (이름·등록번호는 지워도 됩니다)</label>
+              <textarea id="rpText" rows="6" maxlength="60000" spellcheck="false" autocomplete="off" placeholder="예) Impression: Rt. CPA meningioma, 1.8 cm, stable."></textarea>
+              <button class="btn sm primary" id="rpReadBtn">판독문 읽기</button>
+            </div>
+            <div id="rpState" hidden></div>
+            <div class="rp-summary" id="rpSummary" hidden></div>
             <div class="sectitle">예시 이미지</div>
             <div class="samples" id="samples"></div>
             <p class="tiny" style="margin-top:10px">예시는 설명용으로 만든 합성 영상입니다. 실제 환자 영상이 아닙니다.</p>
@@ -461,6 +476,7 @@
               <span class="chip"><i class="dot neutral"></i>신규·유지</span>
               <span class="chip cvdhint">색맹 모드 켜짐 · 테두리 모양으로도 구분됩니다</span>
             </div>
+            <div class="series" id="seriesStrip" hidden></div>
           </div>
 
           <div class="card">
@@ -477,6 +493,7 @@
                 <div class="ttl"><span class="mk">✦</span> 한눈에 보는 요약</div>
                 <div class="report" id="report"></div>
               </div>
+              <div class="summary-card rp-card" id="rpCard" hidden></div>
               <div class="confbox" id="confWrap" hidden>
                 <div class="row">표시 점수 <span class="pct" id="confPct">—</span></div>
                 <div class="track"><i class="fill" id="confBar"></i></div>
@@ -777,6 +794,7 @@
 <script src="js/glossary.js"></script>
 <script src="js/report.js"></script>
 <script src="js/render.js"></script>
+<script src="js/report-parse.js"></script>
 <script src="js/vf-map.js"></script>
 <script src="js/vf-core.js"></script>
 <script src="js/vf-file.js"></script>
@@ -784,6 +802,7 @@
 <script src="js/followup-core.js"></script>
 <script src="js/followup-file.js"></script>
 <script src="js/followup-ui.js"></script>
+<script src="js/mri-report.js"></script>
 <script src="js/auth-ui.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/app.js"></script>

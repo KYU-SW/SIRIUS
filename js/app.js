@@ -32,6 +32,9 @@ function logout(){
   if(S.img && typeof S.img.removeAttribute === 'function') S.img.removeAttribute('src');
   S.acc = null; S.masterRaw = null; S.masterKey = null; S.email = ''; S.name = '';
   S.scans = []; S.img = null; S.src = null; S.analysis = null; S.regions = []; S.guest = false; S.followup = null; S.vf = null;
+  S.series = []; S.seriesIdx = 0; S.report = null;   // 올린 영상 묶음과 판독문에서 읽은 값도 메모리에서 지움
+  if(typeof mriReportReset === 'function') mriReportReset();
+  if(typeof renderSeriesStrip === 'function') renderSeriesStrip();
   flow.purpose = null; flow.id = ''; flow.email = ''; flow.pw = ''; flow.acc = null; flow.recoveryReturn = false;
   if(typeof followupReset === 'function') followupReset();   // 경과 관찰 기록·검사 중 화면·타이머·저장 결과 콜백을 모두 정리
   if(typeof vfReset === 'function') vfReset();   // 시야 기록·검사 중인 화면·파일 비밀번호 입력값을 모두 지움
@@ -39,7 +42,7 @@ function logout(){
   if(typeof clearAuthSecrets === 'function') clearAuthSecrets();
   if(typeof DemoMail !== 'undefined') DemoMail.boxes = Object.create(null);
   if(typeof AuthBackend !== 'undefined'){ AuthBackend.tokens = {}; delete AuthBackend.regToken; }
-  for(const id of ['loginId','loginPw','suName','suId','suEmail','suPw','suPw2','lgCode','suCode','fiCode','fpCode','recKey','fileIn']){
+  for(const id of ['loginId','loginPw','suName','suId','suEmail','suPw','suPw2','lgCode','suCode','fiCode','fpCode','recKey','fileIn','rpText','rpFileIn']){
     const element = $(id);
     if(element){ element.value = ''; element.textContent = ''; }
   }
@@ -114,14 +117,14 @@ window.addEventListener('storage', e => {
    M. 앱 이벤트
    ═══════════════════════════════════════════════════════════ */
 $('pickBtn').onclick = () => $('fileIn').click();
-$('fileIn').onchange = e => { loadFile(e.target.files[0]); e.target.value=''; };
-$('sampleBtn').onclick = () => loadCanvas(makeSample(Date.now()%9973), 'SERIES SAMPLE-AX-T2');
+$('fileIn').onchange = e => { if(typeof loadFiles === 'function') loadFiles(e.target.files); else loadFile(e.target.files[0]); e.target.value=''; };
+$('sampleBtn').onclick = () => { if(typeof clearSeries === 'function') clearSeries(); loadCanvas(makeSample(Date.now()%9973), 'SERIES SAMPLE-AX-T2'); };
 
 [$('film'), $('film2')].forEach(zone => {
   if(!zone) return;
   ['dragenter','dragover'].forEach(t => zone.addEventListener(t, e=>{ e.preventDefault(); zone.classList.add('drag'); }));
   ['dragleave','drop'].forEach(t => zone.addEventListener(t, e=>{ e.preventDefault(); zone.classList.remove('drag'); }));
-  zone.addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+  zone.addEventListener('drop', e => { if(typeof loadFiles === 'function') loadFiles(e.dataTransfer.files); else loadFile(e.dataTransfer.files[0]); });
 });
 
 $('alpha').oninput = e => { S.alpha = e.target.value/100; draw(); };

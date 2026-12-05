@@ -12,7 +12,7 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 ![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
-![Tests](https://img.shields.io/badge/JS%20tests-230%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/JS%20tests-254%20passed-brightgreen)
 ![Status](https://img.shields.io/badge/status-학습·시연용-lightgrey)
 
 </div>
@@ -98,7 +98,7 @@ SIRIUS는 **경과관찰 중인 수막종 환자가 MRI 사이의 기간을 기�
 | 4 | **진료 준비** | 기록을 A4 1페이지 진료 요약과 의사에게 물어볼 질문으로 정리 |
 | 5 | **개인정보 보호** | 이메일 없이 기기 전용 계정, 기록은 브라우저에 AES-GCM 암호화 보관, 영상은 로컬에서만 처리 |
 
-> SIRIUS는 진단하거나 치료를 결정하지 않습니다. 위치·크기는 AI가 추정하지 않고 판독지를 보고 사용자가 입력합니다.
+> SIRIUS는 진단하거나 치료를 결정하지 않습니다. 위치·크기는 AI가 영상에서 추정하지 않습니다. 판독지를 보고 사용자가 입력하거나, 판독문(PDF·.txt·붙여 넣은 글)을 올리면 브라우저 안에서 글에 적힌 위치·쪽·크기·검사일을 찾아 미리 채우고 사용자가 확인한 값만 저장합니다. 판독문 원문은 저장하거나 서버로 보내지 않습니다.
 
 ### 2-1. 개인정보 보호: 서버에 모으지 않는 설계
 
@@ -204,7 +204,7 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 | 간단 시야 체크 | **한 눈씩 4방향** |
 | 정밀 시야 지도 (기본 / 안장결절) | **28점 / 34점** (눈마다) |
 | 진료 요약 출력 | **A4 1페이지** |
-| JavaScript 회귀 테스트 | **230개 통과** (`npm test`, 2026-12-02 재실행 확인) |
+| JavaScript 회귀 테스트 | **254개 통과** (`npm test`, 2026-12-06 재실행 확인) |
 | Python 단위 테스트 | **37개** (모델 검증·개인정보 처리, GitHub Actions에서 실행) |
 | 실제 브라우저 검증 화면 | **데스크톱 + 390px 모바일** |
 
