@@ -22,9 +22,13 @@ ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / 'reports'
 OUT = ROOT / 'docs' / 'readme'
 SKY, MID, NAVY = '#9ACFF8', '#5B8FCF', '#11254F'  # logo colours
-VERSION_COLOR = {'v04': '#A9D4F7', 'v05': '#86BDEE', 'v06': '#6AA3E0', 'v07': '#4F87CB', 'v08': '#3A6AAF', 'v09': '#264C8A', 'v10': NAVY}
-DARK_BARS = {'#4F87CB', '#3A6AAF', '#264C8A', NAVY}  # white value labels on these
-SINGLE = '#4F87CB'
+# Every version gets its own clearly different blue (sky, azure, cobalt, periwinkle, indigo, teal-blue, navy); no white or near-white bars.
+# Checked with the dataviz palette validator: adjacent pairs differ by >= 15 (normal vision) and >= 15 (colour-blind simulation).
+VERSION_COLOR = {'v04': '#70C8F0', 'v05': '#2E8AD8', 'v06': '#16469E', 'v07': '#7F8FEA', 'v08': '#3540B0', 'v09': '#1C86A8', 'v10': NAVY}
+DARK_BARS = {'#2E8AD8', '#16469E', '#3540B0', '#1C86A8', NAVY, '#61799C', '#4D6587', '#3D5270', '#2F415C'}  # white value labels on these
+BASELINE_COLORS = ('#A7BCD3', '#8FA6C2', '#7890B0', '#61799C', '#4D6587', '#3D5270', '#2F415C')  # comparison rows: slate blues, each one different
+BAR_EDGE = '#11254F'
+SINGLE = '#2E8AD8'
 LIGHT = '#EEF3F9'  # internal rows that are neither the web model nor the selected model
 INK, MUTED, TITLE, GRID, ERR = '#13233F', '#5A6B80', NAVY, '#E2EDF9', '#3E4C5E'
 TARGET = '#D9693B'  # the 0.80 goal line: one warm accent so it reads against the blue bars
@@ -107,7 +111,8 @@ def internal_rows():
         adopted = v10['selected'] == 'v10' or str(v10.get('selected_final', '')).startswith('v10')
         tag = '[선택됨]' if v10['selected'] == 'v10' else '[예외 채택: 기준 (a) 미달]' if adopted else '[미선택: 기준 (a) 탈락]'
         rows.append((f'[v0.6 풀 fold] v1.0 {tag}\n+ MEN-RT HD-BET 제거본 {v10["pool"]["menrt_hdbet_images"]:,}장', v10['cv']['mean_macro_f1'], v10['cv']['std_macro_f1'], VERSION_COLOR['v10'] if adopted else LIGHT))
-    return rows
+    base = iter(BASELINE_COLORS * 2)  # 7 different slate blues; rows past 7 would repeat
+    return [(label, mean, std, next(base) if color == LIGHT else color) for label, mean, std, color in rows]
 
 
 def plot_internal():
@@ -117,7 +122,7 @@ def plot_internal():
     ax.set_axisbelow(True)
     ax.grid(axis='x', color=GRID, lw=0.8)
     for yi, (label, mean, std, color) in zip(y, rows):
-        ax.barh(yi, mean, color=color, height=0.6, edgecolor=TITLE if color != LIGHT else 'none', linewidth=1.2 if color != LIGHT else 0,
+        ax.barh(yi, mean, color=color, height=0.6, edgecolor=BAR_EDGE, linewidth=0.8,
                 xerr=std, error_kw={'ecolor': ERR, 'capsize': 3, 'lw': 1})
         ax.text(mean - (std or 0) - 0.015, yi, f'{mean:.3f}', va='center', ha='right', fontsize=10,
                 color='white' if color in DARK_BARS else INK, fontweight='bold')
@@ -130,11 +135,11 @@ def plot_internal():
     ax.set_title('내부 검증 (그룹 5분할 교차검증) · Macro-F1', fontsize=13, loc='left', color=TITLE)
     for side in ('top', 'right'):
         ax.spines[side].set_visible(False)
-    note = '이미지 단위·환자 ID 없음. 임상 성능 아님. 색이 진할수록 최신 버전.'
+    note = '이미지 단위·환자 ID 없음. 임상 성능 아님. 버전마다 다른 파란색, 회청색 막대는 비교용 방식.'
     if len(rows) > 5:
-        note += ' [확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
+        note += '\n[확장 풀]·[v0.6 풀] 막대는 서로 다른 자료·분할에서 계산해, 같은 풀 안에서만 비교할 수 있음.'
     fig.text(0.01, 0.01, note, fontsize=8.5, color=MUTED)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     decorate(fig)
     fig.savefig(OUT / 'internal-validation.png', dpi=200)
     plt.close(fig)
@@ -167,7 +172,7 @@ def external_results():
 
 def one_bar(ax, x, value, ci, color, width, small=False, rotate=False):
     lo, hi = ci
-    ax.bar(x, value, color=color, width=width, yerr=[[value - lo], [hi - value]],
+    ax.bar(x, value, color=color, width=width, edgecolor=BAR_EDGE, linewidth=0.6, yerr=[[value - lo], [hi - value]],
            error_kw={'ecolor': ERR, 'capsize': 2 if small else 3, 'lw': 1})
     size = 7 if rotate else 8 if small else 9.5
     inside = lo > (0.3 if rotate else 0.12)
@@ -251,7 +256,7 @@ def plot_external():
     if shown:
         from matplotlib.patches import Patch
         fig.legend(handles=[Patch(color=VERSION_COLOR[v], label=VERSION_KO[v]) for v in ['v04'] + shown],
-                   title='막대 순서: 왼쪽(연함, 오래된 버전) → 오른쪽(진함, 최신)', title_fontsize=8.5,
+                   title='막대 순서: 왼쪽(오래된 버전) → 오른쪽(최신), 버전마다 다른 파란색', title_fontsize=8.5,
                    loc='upper right', ncol=1 + len(shown), fontsize=9, frameon=False)
     note = ('이미지 단위 결과(환자 ID 없음)는 환자 단위가 아니며, 정확도·macro-F1 오차 막대는 부트스트랩 95% CI입니다. '
             '단일 유형 코호트는 재현율만 해석 가능하고 오탐·특이도는 알 수 없습니다. 임상 성능 아님.')
@@ -314,7 +319,7 @@ def plot_compare():
             kw = {}
             if err:
                 kw = {'yerr': [[value - err[0]], [err[1] - value]], 'error_kw': {'ecolor': ERR, 'capsize': 2.5, 'lw': 1}}
-            ax.bar(x, value, width * 0.94, color=VERSION_COLOR[v], **kw)
+            ax.bar(x, value, width * 0.94, color=VERSION_COLOR[v], edgecolor=BAR_EDGE, linewidth=0.6, **kw)
             top = err[1] if err else value
             ax.text(x, top + 0.02, f'{value:.3f}', ha='center', va='bottom', fontsize=7.8, color=INK, fontweight='bold', rotation=90)
     ax.set_xticks(range(len(rows)))
@@ -416,7 +421,7 @@ def plot_gap_v10():
     for y, (label, inner, ext, src_in, src_ex) in zip(ys, rows):
         ax.plot([ext, inner], [y, y], color=GRID, lw=7, solid_capstyle='round', zorder=1)
         ax.plot([ext, inner], [y, y], color=MID, lw=2, zorder=2)
-        ax.scatter([inner], [y], s=130, color=SKY, edgecolor='white', linewidth=2, zorder=3)
+        ax.scatter([inner], [y], s=130, color=VERSION_COLOR['v05'], edgecolor='white', linewidth=2, zorder=3)
         ax.scatter([ext], [y], s=130, color=NAVY, edgecolor='white', linewidth=2, zorder=3)
         ax.text(inner + 0.012, y + 0.2, f'내부 {inner:.3f}', fontsize=9, color=INK, va='bottom', ha='right')
         ax.text(ext - 0.012, y + 0.2, f'외부 {ext:.3f}', fontsize=9, color=INK, va='bottom', ha='left', fontweight='bold')
@@ -438,7 +443,7 @@ def plot_gap_v10():
     ax.set_title('v1.0 (예외 채택) 내부 vs 외부 수치', fontsize=13, loc='left', color=TITLE, pad=14)
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], marker='o', ls='', markersize=9, markerfacecolor=c, markeredgecolor='white', label=t)
-               for c, t in ((SKY, '내부 (개발 쪽 검증)'), (NAVY, '외부 (개발에 쓰지 않은 자료)'))]
+               for c, t in ((VERSION_COLOR['v05'], '내부 (개발 쪽 검증)'), (NAVY, '외부 (개발에 쓰지 않은 자료)'))]
     fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(0.99, 0.985), ncol=2, frameon=False, fontsize=9)
     fig.text(0.01, 0.015, '내부·외부는 자료와 단위가 달라 차이는 참고용입니다. 뇌하수체 내부 값은 2D 이미지, 외부 값은 3D MRI 환자 단위입니다.',
              fontsize=8, color=MUTED)
@@ -459,14 +464,14 @@ def plot_worst_vs_v10():
         for j, (v, val) in enumerate(((worst, w), ('v10', t))):
             x = i + (j - 0.5) * width
             if val is None:  # not evaluated yet: dashed outline placeholder
-                ax.bar(x, 1.0, width * 0.92, color='none', edgecolor=VERSION_COLOR[v], ls='--', lw=1.1)
+                ax.bar(x, 1.0, width * 0.92, color=VERSION_COLOR[v], alpha=0.35, edgecolor=BAR_EDGE, ls='--', lw=1.1)
                 ax.text(x, 0.5, '결과 대기', ha='center', va='center', rotation=90, fontsize=9, color=MUTED)
                 continue
             value, ci = val
             kw = {}
             if ci:
                 kw = {'yerr': [[value - ci[0]], [ci[1] - value]], 'error_kw': {'ecolor': ERR, 'capsize': 2.5, 'lw': 1}}
-            ax.bar(x, value, width * 0.92, color=VERSION_COLOR[v], **kw)
+            ax.bar(x, value, width * 0.92, color=VERSION_COLOR[v], edgecolor=BAR_EDGE, linewidth=0.6, **kw)
             top = ci[1] if ci else value
             ax.text(x, top + 0.02, f'{value:.3f}', ha='center', va='bottom', fontsize=8.5, color=INK, fontweight='bold')
         if w and t:
