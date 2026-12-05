@@ -47,6 +47,8 @@
 
 <img src="docs/readme/divider.svg" alt="" width="100%" />
 
+<img src="docs/readme/sec-screens.svg" alt="" width="100%" />
+
 ## 🖥️ 웹 화면
 
 <!-- 웹 화면 캡처는 docs/images/ 폴더에 있습니다. 같은 파일명으로 바꿔 넣으면 갱신됩니다. -->
@@ -62,7 +64,15 @@
 
 <img src="docs/readme/divider.svg" alt="" width="100%" />
 
+<img src="docs/readme/sec-background.svg" alt="" width="100%" />
+
 ## 1. 연구 배경
+
+> [!TIP]
+> **한눈에 보기**
+> - 수막종은 가장 흔한 원발성 뇌종양입니다 (미국 42.6%, 한국 37.3%).
+> - 작고 증상 없는 수막종은 대부분 **치료 대신 MRI로 지켜봅니다.**
+> - MRI와 MRI 사이 **1년 동안은 기록이 비어 있습니다.** SIRIUS는 이 빈칸을 채웁니다.
 
 **수막종은 가장 흔한 원발성 뇌종양이지만, 상당수는 "바로 치료"가 아니라 "지켜보기"로 관리됩니다.**
 
@@ -75,11 +85,31 @@
 
 **문제는 MRI와 MRI 사이의 1년입니다.**
 
-지켜보는 수막종에서 새 증상이 생기는 경우는 **드뭅니다.** 우연 발견 수막종 연구를 모은 메타분석에서, 적극적 모니터링 중 증상이 생길 위험은 합산 **8.4%**였습니다(Islim 외, 2019, 정정본 기준). 하지만 드물다는 것이 없다는 뜻은 아닙니다. 관찰은 **수년** 동안 이어지고, 그 사이 변화가 생겨도 정해진 다음 MRI는 **최대 1년 뒤**입니다.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-또 증상이 생긴다면 **종양 위치에 따라 먼저 영향을 받는 기능이 다를 수 있습니다.** 신경해부학적으로 시신경 근처는 시야, 운동 영역 근처는 반대쪽 손 움직임, 후각구 근처는 후각과 관련됩니다. 일반적인 증상 체크리스트로는 "내 종양 위치에서 무엇을 봐야 하는지" 알기 어렵습니다.
+**⏳ 드물지만, 없지는 않아요**
 
-마지막으로, 기록이 남지 않으면 진료실에서 변화를 설명할 때 환자의 기억에 의존하게 된다는 것이 저희 팀의 문제 가설입니다. 이 가설은 아직 환자 조사로 확인하지 않았습니다.
+지켜보는 동안 증상이 생길 위험은 합산 **8.4%**입니다(Islim 외, 2019, 정정본). 관찰은 **수년** 이어지고, 변화가 생겨도 다음 MRI는 **최대 1년 뒤**입니다.
+
+</td>
+<td width="33%" valign="top">
+
+**📍 위치마다 달라요**
+
+시신경 근처는 **시야**, 운동 영역 근처는 **반대쪽 손**, 후각구 근처는 **후각**과 관련됩니다. 일반 체크리스트로는 "내 위치에서 무엇을 봐야 하는지" 알기 어렵습니다.
+
+</td>
+<td width="33%" valign="top">
+
+**📝 기록이 남지 않아요**
+
+기록이 없으면 진료실에서 환자의 기억에 기대게 된다는 것이 팀의 문제 가설입니다. 이 가설은 아직 환자 조사로 확인하지 않았습니다.
+
+</td>
+</tr>
+</table>
 
 > **정리:** SIRIUS는 자주 생기는 증상을 잡는 도구가 아니라, 수년간의 관찰 기간 중 **드물지만 생길 수 있는 변화**를 **위치에 맞춰** 기록해 진료로 가져가는 도구입니다.
 
@@ -106,7 +136,12 @@
 
 <img src="docs/readme/divider.svg" alt="" width="100%" />
 
+<img src="docs/readme/sec-purpose.svg" alt="" width="100%" />
+
 ## 2. 연구 목적
+
+> [!TIP]
+> **한 줄로:** SIRIUS는 **진단하지 않고**, 내 위치에 맞춰 **기록하고**, 그 기록을 **서버로 보내지 않습니다.**
 
 SIRIUS는 **경과관찰 중인 수막종 환자가 MRI 사이의 기간을 기록으로 채울 수 있도록** 돕는 것을 목표로 합니다.
 
@@ -150,14 +185,26 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 <img src="docs/readme/divider.svg" alt="" width="100%" />
 
+<img src="docs/readme/sec-evidence.svg" alt="" width="100%" />
+
 ## 3. 근거
+
+> [!TIP]
+> **세 가지 근거**
+> 1. 지켜보는 수막종이 대부분이고 관찰이 길다 → **오래 쓰는 기록 도구**가 필요
+> 2. 증상은 종양 위치에 따라 다르다 → **위치 맞춤** 체크가 필요
+> 3. 집에서 한 측정은 병원 정상 범위와 비교할 수 없다 → **나의 기준점**과 비교
 
 ### 3-1. 지켜보는 수막종이 대부분이다 → 장기 자가 관찰 도구가 필요
 
 - 우연히 발견된 수막종을 추적한 전향적 연구(Delgado-López 외, 2021; 환자 85명·종양 109개, 추적 중앙값 49.3개월)에서 **종양의 86%(109개 중 94개)가 처음 4년간 치료 없이 관찰**되었고, 대부분은 성장 폭이 20% 이내였으며 증상이 생긴 경우는 매우 적었습니다.
 - 다른 전향적 장기 추적 연구(Strømsnes 외; 환자 62명·종양 68개, 최장 12년)는 적극적 모니터링을 안전한 1차 관리로 보았고, **코호트의 40% 이상은 성장이 느린 종양이어서 치료 없이 지냈다**고 보고했습니다. 이 연구에서 치료를 받은 환자 중 치료 전에 증상이 생긴 사람은 없었습니다.
 - 다만 개인별 성장 속도는 예측하기 어려워 **연속적인 영상 추적이 필요**합니다. → 관찰 기간이 길기 때문에 그 사이를 꾸준히 기록할 도구가 의미를 가집니다.
-- **증상 발생은 드뭅니다.** 위 86% 코호트에서 우연 발견 환자 85명 중 신경학적 증상이 생긴 사람은 1명(1.2%)이었습니다. 27개 연구를 모은 메타분석에서는 평균 53개월 동안 989명 중 46명(4.7%)에게 증상이 생겼고(Nakasu 외, 2020; 일찍 치료받은 환자가 많아 실제보다 낮을 수 있음), 다른 메타분석에서 적극적 모니터링 중 증상 발생 위험은 합산 **8.4%**(95% CI 2.8–16.7, 575명 중 69명)였습니다. 원 논문 초록의 8.1%는 저자들의 정정본(2019)에서 8.4%로 수정되었고, 논문 스스로 이 근거의 확실성을 GRADE '매우 낮음'으로 평가했습니다. → SIRIUS는 증상이 자주 생긴다고 가정하지 않습니다. 드물게 생기는 변화를 다음 MRI까지 기다리지 않고 기록해 의료진과 상의할 근거를 남기는 데 목적을 둡니다.
+- **증상 발생은 드뭅니다.**
+  - 위 86% 코호트에서 우연 발견 환자 85명 중 신경학적 증상이 생긴 사람은 1명(1.2%)이었습니다.
+  - 27개 연구 메타분석: 평균 53개월 동안 989명 중 46명(4.7%)에게 증상이 생겼습니다(Nakasu 외, 2020; 일찍 치료받은 환자가 많아 실제보다 낮을 수 있음).
+  - 다른 메타분석: 적극적 모니터링 중 증상 발생 위험은 합산 **8.4%**(95% CI 2.8–16.7, 575명 중 69명)였습니다. 원 논문 초록의 8.1%는 저자들의 정정본(2019)에서 8.4%로 수정되었고, 논문 스스로 이 근거의 확실성을 GRADE '매우 낮음'으로 평가했습니다.
+  - → SIRIUS는 증상이 자주 생긴다고 가정하지 않습니다. 드물게 생기는 변화를 다음 MRI까지 기다리지 않고 기록해 의료진과 상의할 근거를 남기는 데 목적을 둡니다.
 
 ### 3-2. 증상은 위치에 따라 다르다 → "위치 맞춤" 체크가 필요
 
@@ -177,6 +224,9 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 ### 3-4. (향후 연구) 수막종군과 대조군의 구분 기준
 
+<details>
+<summary><b>연구 집단 분류 기준 펼쳐 보기</b> (향후 환자 대상 연구용)</summary>
+
 > 이번 프로젝트의 건강인 측정은 MRI 확인 없이 측정 흔들림만 보는 예비 측정이며, 아래 기준은 환자 대상 연구로 확장할 때 적용할 분류안입니다.
 
 연구에서 두 집단을 나눌 때는 **전문의의 뇌 MRI 판독 및 진료기록**을 기준으로 삼습니다. SIRIUS의 자가 체크 점수는 같은 사람의 경과를 비교하는 데 사용합니다.
@@ -195,9 +245,19 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 - Goldbrunner R, et al. *EANO guideline on the diagnosis and management of meningiomas*. Neuro-Oncology. 2021;23(11):1821–1834. [doi:10.1093/neuonc/noab150](https://doi.org/10.1093/neuonc/noab150)
 - Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017;134(1):125–132. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
 
+</details>
+
 <img src="docs/readme/divider.svg" alt="" width="100%" />
 
+<img src="docs/readme/sec-numbers.svg" alt="" width="100%" />
+
 ## 4. 근거 자료 수치화
+
+> [!TIP]
+> **어디부터 보면 좋을까요?**
+> - 질환 숫자 → [4-1 역학·임상 수치](#4-1-역학임상-수치-요약)
+> - 웹 기능·테스트 숫자 → [4-2 구현·검증 수치](#4-2-sirius-구현검증-수치)
+> - 영상 모델 → [⭐ 최악 모델 v0.4 vs v1.0](#-최악-모델-v04-vs-v10-수치-비교)부터 보세요. 자세한 버전별 기록은 펼쳐 볼 수 있습니다.
 
 ### 4-1. 역학·임상 수치 요약
 
@@ -342,6 +402,9 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 - Figshare 원본 **3,064장 · 233개 환자 그룹**을 감사해 공식 5분할 간 환자 중복 0건을 확인했습니다(정상 클래스가 없어 4유형 독립 평가는 아님).
 - 차이가 작은 CNN 후보 사이의 통계적 우위는 단정하지 않습니다. 자세한 내용은 [모델 선택 기록](reports/model-selection.json)과 [학습 작업 기록](TRAINING_PROGRESS.md)을 참고하세요.
 
+<details>
+<summary><b>버전별 학습 기록 펼쳐 보기</b> (v0.5 ~ v1.0: 목적, 자료, 선택 규칙, 결과)</summary>
+
 **v0.5 후보 (외부 자료 미사용, 내부 교차검증으로만 선택)**: [선택 기록](reports/model-selection-v05.json)
 
 - 학습 자료: 개발 자료 4,425장 + PMRAM 516장 + Brain Cancer MRI 3,641장 = 8,582장. 기존 개발 자료와 외부 BDNeuro 이미지에 대한 중복 감사를 거쳤습니다.
@@ -414,6 +477,8 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
   - 참고: 학습에서 뺀 MEN-RT 원본 영상의 환자 재현율 82.6% (v0.9 73.8%)
 - 사전 규칙대로 v1.0은 선택하지 않았고, 최종 모델 학습과 외부 평가(6번째 비교)도 하지 않았습니다. 결과를 보고 기준을 바꾸지 않았습니다. 따라서 최신 선택 후보는 계속 v0.9입니다.
 - 학습 중 PC가 재부팅되어 fold 2부터 같은 설정으로 다시 실행했습니다(fold 1은 저장된 결과 사용).
+
+</details>
 
 ![내부 검증 그래프](docs/readme/internal-validation.png)
 
@@ -503,6 +568,9 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 ### 참고 문헌
 
+<details>
+<summary><b>참고 문헌 16편 펼쳐 보기</b></summary>
+
 1. *CBTRUS Statistical Report: Primary Brain and Other Central Nervous System Tumors Diagnosed in the United States in 2018–2022.* Neuro-Oncology 27(Suppl 4):iv1–iv66, 2025. [doi:10.1093/neuonc/noaf194](https://doi.org/10.1093/neuonc/noaf194)
 2. Dho YS et al. *An Updated Nationwide Epidemiology of Primary Brain Tumors in Republic of Korea, 2013.* Brain Tumor Research and Treatment 5(1):16–23, 2017. [KoreaMed](https://synapse.koreamed.org/articles/1059712)
 3. Nakasu S, Nakasu Y. *Natural History of Meningiomas: Review with Meta-analyses.* Neurologia medico-chirurgica 60(3):109–120, 2020. [PMC7073704](https://pmc.ncbi.nlm.nih.gov/articles/PMC7073704)
@@ -520,7 +588,11 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 15. Gopal A et al. *Remote Assessments of Hand Function in Neurological Disorders: Systematic Review.* JMIR Rehabilitation and Assistive Technologies 9(1):e33157, 2022. [PMC8943610](https://pmc.ncbi.nlm.nih.gov/articles/PMC8943610)
 16. *Symptoms of Meningiomas by Site* (표). MSD Manual Professional Version, Meningiomas 항목(2026년 5월 개정). [MSD Manuals](https://www.msdmanuals.com/professional/multimedia/table/symptoms-of-meningiomas-by-site)
 
+</details>
+
 <img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-guide.svg" alt="" width="100%" />
 
 # 🛠 실행 및 개발 안내
 
@@ -542,6 +614,9 @@ npm start
 `index.html`을 더블클릭(file://)하거나 VS Code Live Server로 열지 마세요. 화면은 뜨지만 `/api`가 없어 학습 모델 분석이 꺼지고 데모 분석만 동작합니다. 반드시 `npm start`, `start.bat`, F5 중 하나로 실행하세요.
 
 시작 화면은 `index.html`입니다. `mri-reader.html`은 이전 단일 파일 데모로 보존한 파일입니다. 현재 기능 수정은 `index.html`, `js/`, `css/`를 기준으로 진행하세요.
+
+<details>
+<summary><b>개발자용 자세한 안내 펼쳐 보기</b> (구성, 메일 인증, Python 분석 서버, 검사, 추가 학습, 배포 범위)</summary>
 
 ## 구성
 
@@ -697,6 +772,8 @@ Windows 실행 스크립트는 프로젝트 `.venv`를 우선 사용합니다. `
 
 추가 Sirius 5분할 비교가 완료됐으며 평균 macro-F1은 0.93255입니다. [최종 집계](reports/sirius-grouped-cross-validation.json)를 공개합니다. 이는 내부 에폭 선택용 비교이며, 활성 EfficientNet 모델을 자동 교체하지 않았습니다.
 
+</details>
+
 ## 위치 맞춤 자가 체크 사용 흐름
 
 1. 이 브라우저에서 쓸 별칭 아이디와 비밀번호로 가입하고 복구 키를 안전하게 보관합니다. 이메일 인증이나 익명 진입은 없습니다.
@@ -714,6 +791,8 @@ Windows 실행 스크립트는 프로젝트 `.venv`를 우선 사용합니다. `
 여러 탭에서 같은 계정을 수정하면 최신 기록을 덮어쓰지 않도록 이전 탭을 잠급니다. 저장에는 Web Locks를 지원하는 브라우저가 필요합니다. 지원하지 않으면 저장을 거절하고 안내합니다. 시야 체크 도중 화면 폭이나 배율이 바뀌면 해당 측정을 기록하지 않고 다시 시작하도록 안내합니다.
 
 <img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-team.svg" alt="" width="100%" />
 
 ## 👥 팀원 및 역할
 
