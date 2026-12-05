@@ -48,10 +48,16 @@ function refuseHardcodedKey(){
   }
 }
 
+/* .env.local 에는 메일 비밀번호·AUTH_SECRET 이 들어갑니다 — 이 계정만 읽고 쓰도록 (Windows에서는 무시됨) */
+function writeEnv(text){
+  fs.writeFileSync(ENV_FILE, text, {encoding: 'utf8', mode: 0o600});
+  try{ fs.chmodSync(ENV_FILE, 0o600); }catch(e){}
+}
+
 function ensureEnvFile(){
   const secret = crypto.randomBytes(32).toString('base64url');
   if(!fs.existsSync(ENV_FILE)){
-    fs.writeFileSync(ENV_FILE,
+    writeEnv(
 `# ╔══════════════════════════════════════════════════════╗
 # ║  Gmail로 보내기 (누구에게나 발송 가능 · 권장)        ║
 # ╚══════════════════════════════════════════════════════╝
@@ -68,7 +74,7 @@ MAIL_FROM=onboarding@resend.dev
 
 # 자동 생성된 암호화 비밀키 — 바꾸지 마세요
 AUTH_SECRET=${secret}
-`, 'utf8');
+`);
     console.log('  .env.local 을 새로 만들었습니다. GMAIL_USER / GMAIL_APP_PASSWORD 를 채워 주세요.');
     loadEnv();
     return;
@@ -77,7 +83,7 @@ AUTH_SECRET=${secret}
   // 예전 버전에서 만들어진 .env.local 에는 Gmail 항목이 없습니다 — 맨 위에 추가해 줍니다
   const before = fs.readFileSync(ENV_FILE, 'utf8');
   if(!/^\s*GMAIL_USER\s*=/m.test(before)){
-    fs.writeFileSync(ENV_FILE,
+    writeEnv(
 `# ╔══════════════════════════════════════════════════════╗
 # ║   ↓↓↓  여기 아래 두 줄만 채우면 됩니다  ↓↓↓          ║
 # ╚══════════════════════════════════════════════════════╝
@@ -90,7 +96,7 @@ GMAIL_APP_PASSWORD=
 
 # ─────────── 아래는 그대로 두세요 ───────────
 
-` + before, 'utf8');
+` + before);
     console.log('  .env.local 맨 위에 GMAIL_USER / GMAIL_APP_PASSWORD 줄을 추가했습니다.');
   }
 
@@ -99,7 +105,7 @@ GMAIL_APP_PASSWORD=
     const filled = /^\s*AUTH_SECRET\s*=\s*$/m.test(cur)
       ? cur.replace(/^\s*AUTH_SECRET\s*=\s*$/m, `AUTH_SECRET=${secret}`)
       : cur.replace(/\s*$/, `\n\n# 자동 생성된 암호화 비밀키 — 그대로 두세요\nAUTH_SECRET=${secret}\n`);
-    fs.writeFileSync(ENV_FILE, filled, 'utf8');
+    writeEnv(filled);
     process.env.AUTH_SECRET = secret;
     console.log('  AUTH_SECRET 을 자동으로 만들어 .env.local 에 넣었습니다.');
   }
@@ -169,6 +175,16 @@ async function serveApi(req, res, modPath){
     req.resume();
     return send(res, 403, 'application/json; charset=utf-8', '{"error":"개인정보 보호 모드에서는 서버 계정·이메일 기능을 사용하지 않습니다."}');
   }
+  if(req.method !== 'POST'){
+    req.resume();
+    return send(res, 405, 'application/json; charset=utf-8', '{"error":"POST 요청만 받습니다."}');
+  }
+  // JSON 본문만 받습니다. 다른 사이트의 <form> 이나 단순 요청(text/plain)으로는 API를 부를 수 없습니다.
+  const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  if(type !== 'application/json'){
+    req.resume();
+    return send(res, 415, 'application/json; charset=utf-8', '{"error":"JSON 요청만 받습니다."}');
+  }
   const chunks = [];
   let size = 0;
   for await (const c of req){
@@ -199,6 +215,7 @@ async function serveApi(req, res, modPath){
    분석 서버가 꺼져 있으면 503 을 돌려주고, 화면은 브라우저 안의 기본 분석으로 돌아갑니다. */
 const ML_PORT = Number(process.env.ML_PORT) || 5001;
 const ANALYZE_MAX = 8 * 1024 * 1024;
+const ANALYZE_REPLY_MAX = 1024 * 1024;
 const JSON_HDR = 'application/json; charset=utf-8';
 async function serveAnalyze(req, res){
   if(req.method !== 'POST') return send(res, 405, JSON_HDR, '{"error":"POST만 받습니다."}');
@@ -226,10 +243,17 @@ async function serveAnalyze(req, res){
       headers: { 'Content-Type': type, 'Content-Length': body.length } },
     upRes => {
       const out = []; let n = 0;
-      upRes.on('data', c => { n += c.length; if(n <= 1024 * 1024) out.push(c); });
+      upRes.on('data', c => { n += c.length; if(n <= ANALYZE_REPLY_MAX) out.push(c); });
       upRes.on('end', () => {
         if(res.headersSent) return;
-        if(upRes.statusCode === 200) return send(res, 200, JSON_HDR, Buffer.concat(out));
+        if(upRes.statusCode === 200){
+          // 잘리거나 JSON이 아닌 응답은 화면으로 넘기지 않습니다
+          const reply = Buffer.concat(out);
+          let valid = n <= ANALYZE_REPLY_MAX;
+          if(valid){ try{ const v = JSON.parse(reply.toString('utf8')); valid = Boolean(v) && typeof v === 'object' && !Array.isArray(v); }catch(e){ valid = false; } }
+          if(!valid) return send(res, 502, JSON_HDR, '{"error":"분석에 실패했습니다."}');
+          return send(res, 200, JSON_HDR, reply);
+        }
         send(res, upRes.statusCode === 422 ? 422 : 502, JSON_HDR, '{"error":"분석에 실패했습니다."}');
       });
     });
@@ -239,6 +263,23 @@ async function serveAnalyze(req, res){
 }
 
 /* ── 서버 ─────────────────────────────────────────────────── */
+/* 모든 응답에 붙는 보안 헤더
+   · CSP: 이 컴퓨터(self)의 스크립트·스타일만 실행, 외부 전송·프레임 삽입 금지
+   · COOP/CORP: 다른 사이트 창·페이지가 이 화면이나 응답을 끌어다 쓰지 못하게
+   · Permissions-Policy: 카메라·마이크·위치·결제 등 쓰지 않는 기능은 꺼 둡니다
+     (시야 검사의 전체 화면과 '복사' 버튼에 필요한 기능만 이 사이트에 허용) */
+const SECURITY_HEADERS = [
+  ['X-Content-Type-Options', 'nosniff'],
+  ['X-Frame-Options', 'DENY'],
+  ['Referrer-Policy', 'no-referrer'],
+  ['Cross-Origin-Opener-Policy', 'same-origin'],
+  ['Cross-Origin-Resource-Policy', 'same-origin'],
+  ['Origin-Agent-Cluster', '?1'],
+  ['X-Permitted-Cross-Domain-Policies', 'none'],
+  ['Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), display-capture=(), browsing-topics=(), fullscreen=(self), clipboard-write=(self)'],
+  ['Content-Security-Policy', "default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"]
+];
+
 refuseHardcodedKey();
 loadEnv();
 if(process.env.ENABLE_EMAIL_AUTH === 'true') ensureEnvFile();
@@ -250,8 +291,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; object-src 'none'");
+  for(const [name, value] of SECURITY_HEADERS) res.setHeader(name, value);
   const hosts = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
   if(!hosts.has(req.headers.host)) return send(res, 403, 'text/plain', 'Forbidden');
   if(req.headers['sec-fetch-site'] === 'cross-site') return send(res, 403, 'text/plain', 'Forbidden');
@@ -260,7 +300,9 @@ const server = http.createServer(async (req, res) => {
     try { const origin = new URL(req.headers.origin); allowed = origin.protocol === 'http:' && origin.host === req.headers.host; } catch {}
     if(!allowed) return send(res, 403, 'text/plain', 'Forbidden');
   }
-  const { pathname } = new URL(req.url, 'http://localhost');
+  let pathname;
+  try { ({ pathname } = new URL(req.url, 'http://localhost')); }
+  catch { return send(res, 400, 'text/plain; charset=utf-8', '잘못된 URL입니다.'); }
 
   if(pathname === '/api/health'){
     return send(res, 200, 'application/json; charset=utf-8',
@@ -275,6 +317,15 @@ const server = http.createServer(async (req, res) => {
 
   serveStatic(req, res, pathname);
 });
+
+/* 느리게 조금씩 보내는 요청(slowloris)이 연결을 오래 붙잡지 못하게 시간 제한을 둡니다.
+   요청을 "받는" 시간만 재며, 분석 서버의 응답을 기다리는 시간과는 상관없습니다. */
+server.headersTimeout = 15000;
+server.requestTimeout = 60000;
+server.maxHeadersCount = 100;
+
+if(process.env.ENABLE_EMAIL_AUTH === 'true' && String(process.env.AUTH_SECRET || '').length < 32)
+  console.warn('  ⚠ AUTH_SECRET 이 32자보다 짧습니다. .env.local 에서 그 줄을 비우고 다시 실행하면 안전한 값이 자동으로 만들어집니다.');
 
 /* .env.local 을 고치면 서버를 다시 켜지 않아도 바로 반영됩니다 */
 try{

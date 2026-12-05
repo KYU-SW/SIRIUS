@@ -1,26 +1,53 @@
 <div align="center">
 
-<!-- 팀 로고: docs/images/logo.png 파일을 바꾸면 로고가 바뀝니다 -->
-<img src="docs/images/logo.png" alt="SIRIUS 팀 로고" width="320" />
+<!-- 머리 배너: docs/readme/banner.svg (로고 색 하늘색 #9ACFF8 → 네이비 #11254F). 로고 원본은 docs/images/logo.png -->
+<img src="docs/readme/banner.svg" alt="SIRIUS 수막종 위치 맞춤 경과관찰 도우미" width="100%" />
 
-# SIRIUS
+<br />
 
-### 수막종 위치 맞춤 경과관찰 도우미
+![Web](https://img.shields.io/badge/웹_서비스-로컬_실행-9ACFF8?style=for-the-badge&labelColor=11254F)
+![Node.js](https://img.shields.io/badge/Node.js-20+-7AB2E6?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=11254F)
+![Python](https://img.shields.io/badge/Python-3.11+-5B8FCF?style=for-the-badge&logo=python&logoColor=white&labelColor=11254F)
+![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-3F6FAE?style=for-the-badge&logo=pytorch&logoColor=white&labelColor=11254F)
+![Tests](https://img.shields.io/badge/JS%20tests-230%20passed-2A4F8A?style=for-the-badge&labelColor=11254F)
+![Status](https://img.shields.io/badge/status-학습·시연용-1C3A6E?style=for-the-badge&labelColor=11254F)
 
-MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으로 채우는 로컬 웹 프로젝트
-
-![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-EE4C2C?logo=pytorch&logoColor=white)
-![Tests](https://img.shields.io/badge/JS%20tests-221%20passed-brightgreen)
-![Status](https://img.shields.io/badge/status-학습·시연용-lightgrey)
+[**웹 화면**](#️-웹-화면) · [**연구 배경**](#1-연구-배경) · [**연구 목적**](#2-연구-목적) · [**근거**](#3-근거) · [**수치**](#4-근거-자료-수치화) · [**모델 검증**](#4-3-영상-보기참고용-유형-분류-모델-수치) · [**실행 방법**](#-실행-및-개발-안내) · [**팀원**](#-팀원-및-역할)
 
 </div>
 
 > [!WARNING]
 > 학습·시연용 프로젝트입니다. 임상 검증된 검사나 진단 도구가 아니며, 분석 결과는 의료 진단이 아닙니다. 갑작스러운 마비·말 어눌함·극심한 두통·급격한 시력 변화가 있으면 웹 서비스 확인을 기다리지 말고 119 또는 응급진료를 이용하세요.
 
-<br />
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**🎯 위치 맞춤 자가 체크**
+
+판독지의 종양 위치(6개 + 모름)에 맞춰 시야·빠르게 두드리기·박자 두드리기를 안내합니다.
+
+</td>
+<td width="33%" valign="top">
+
+**📈 나의 기준점과 비교**
+
+정상/이상 판정 대신 *처음 측정한 나*와 비교해 나빠진 변화만 보여 주고, MRI 크기 추이와 함께 봅니다.
+
+</td>
+<td width="33%" valign="top">
+
+**🔒 서버에 모으지 않는 설계**
+
+이메일 없는 기기 전용 계정, 브라우저 안 AES-GCM 암호화 보관, 영상은 같은 컴퓨터에서만 처리합니다.
+
+</td>
+</tr>
+</table>
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-screens.svg" alt="" width="100%" />
 
 ## 🖥️ 웹 화면
 
@@ -35,27 +62,56 @@ MRI와 MRI 사이의 공백을 **위치 맞춤 자가 체크**와 **기록**으�
 
 > 화면의 계정·종양 위치·MRI 크기는 캡처용 가상 데이터입니다. 로컬 서버(`npm start`)에서 실제로 실행해 2026-12-01에 캡처했습니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-background.svg" alt="" width="100%" />
 
 ## 1. 연구 배경
 
+> [!TIP]
+> **한눈에 보기**
+> - 수막종은 가장 흔한 원발성 뇌종양입니다 (미국 42.6%, 한국 37.3%).
+> - 작고 증상 없는 수막종은 대부분 **치료 대신 MRI로 지켜봅니다.**
+> - MRI와 MRI 사이 **1년 동안은 기록이 비어 있습니다.** SIRIUS는 이 빈칸을 채웁니다.
+
 **수막종은 가장 흔한 원발성 뇌종양이지만, 상당수는 "바로 치료"가 아니라 "지켜보기"로 관리됩니다.**
 
-- 미국 CBTRUS 보고서 기준 수막종은 **원발성 뇌·중추신경계 종양의 38.3%**로, 비악성 종양 중 가장 흔합니다.
-- 국내 전국 등록 자료(2013년, 11,827명)에서도 **수막종이 37.3%로 1위**였습니다.
-- MRI가 보편화되면서 증상 없이 **우연히 발견되는 수막종**이 늘고 있습니다. 중·노년 인구 대상 MRI 연구에서 우연 발견 빈도는 **약 2.5%**였습니다.
-- 작고 증상 없는 수막종은 보통 **경과관찰(active surveillance)**을 합니다. 유럽신경종양학회(EANO)는 1등급·추정 수막종에 대해 **5년간 매년 MRI, 이후 간격을 두 배로** 늘리는 방식을 권고합니다.
+- 미국 CBTRUS 최신 보고서(2018–2022년 진단)에서 수막종은 **원발성 뇌·중추신경계 종양의 42.6%**로, 비악성 종양 중 가장 흔합니다.
+- 국내 전국 등록 자료(2013년 기준, 11,827명)에서도 **수막종이 37.3%로 1위**였습니다.
+- MRI가 보편화되면서 증상 없이 **우연히 발견되는 수막종**이 늘고 있습니다. 중·노년 인구(평균 65세, 5,800명) 대상 MRI 연구에서 우연 발견 빈도는 **약 2.5%**였습니다. 새로 진단되는 수막종의 약 30%는 이렇게 우연히 발견됩니다(Islim 외, 2019).
+- 작고 증상 없는 수막종은 보통 **경과관찰(active surveillance)**을 합니다. 유럽신경종양학회(EANO)는 1등급·추정 수막종에 대해 **5년간 매년 MRI, 이후 간격을 두 배로** 늘리는 방식을 권고합니다(근거 등급 4, 전문가 의견 수준).
 
-```mermaid
-pie showData
-    title 원발성 뇌·중추신경계 종양 중 수막종 비율 (CBTRUS)
-    "수막종" : 38.3
-    "기타 원발성 종양" : 61.7
-```
+<p align="center"><img src="docs/readme/meningioma-share.svg" alt="원발성 뇌·중추신경계 종양 중 수막종 비율: 미국 42.6%(CBTRUS 2018–2022), 한국 37.3%(2013)" width="100%" /></p>
 
 **문제는 MRI와 MRI 사이의 1년입니다.**
 
-환자는 1년에 한 번 MRI를 찍고 나머지 기간은 스스로 몸의 변화를 살펴야 합니다. 그런데 수막종의 증상은 **종양 위치에 따라 다릅니다** — 시신경 근처라면 시야, 운동 영역 근처라면 손 움직임, 후각구 근처라면 후각이 먼저 영향을 받을 수 있습니다. 일반적인 증상 체크리스트로는 "내 종양 위치에서 무엇을 봐야 하는지" 알기 어렵고, 기록이 남지 않으니 진료실에서 변화를 설명하기도 어렵습니다.
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**⏳ 드물지만, 없지는 않아요**
+
+지켜보는 동안 증상이 생길 위험은 합산 **8.4%**입니다(Islim 외, 2019, 정정본). 관찰은 **수년** 이어지고, 변화가 생겨도 다음 MRI는 **최대 1년 뒤**입니다.
+
+</td>
+<td width="33%" valign="top">
+
+**📍 위치마다 달라요**
+
+시신경 근처는 **시야**, 운동 영역 근처는 **반대쪽 손**, 후각구 근처는 **후각**과 관련됩니다. 일반 체크리스트로는 "내 위치에서 무엇을 봐야 하는지" 알기 어렵습니다.
+
+</td>
+<td width="33%" valign="top">
+
+**📝 기록이 남지 않아요**
+
+기록이 없으면 진료실에서 환자의 기억에 기대게 된다는 것이 팀의 문제 가설입니다. 이 가설은 아직 환자 조사로 확인하지 않았습니다.
+
+</td>
+</tr>
+</table>
+
+> **정리:** SIRIUS는 자주 생기는 증상을 잡는 도구가 아니라, 수년간의 관찰 기간 중 **드물지만 생길 수 있는 변화**를 **위치에 맞춰** 기록해 진료로 가져가는 도구입니다.
 
 ### 1-1. 지금 이 문제가 커지는 이유
 
@@ -78,9 +134,14 @@ pie showData
 - **하는 일**: 위치 맞춤 자가 체크, 개인 기준점 대비 변화 표시, MRI 크기 추이와 함께 보기, 진료 요약 작성.
 - **하지 않는 일**: 진단, 정상/이상 판정, 치료 결정, 응급 판단, 영상에서 종양 위치·크기 자동 판독.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-purpose.svg" alt="" width="100%" />
 
 ## 2. 연구 목적
+
+> [!TIP]
+> **한 줄로:** SIRIUS는 **진단하지 않고**, 내 위치에 맞춰 **기록하고**, 그 기록을 **서버로 보내지 않습니다.**
 
 SIRIUS는 **경과관찰 중인 수막종 환자가 MRI 사이의 기간을 기록으로 채울 수 있도록** 돕는 것을 목표로 합니다.
 
@@ -108,31 +169,63 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 
 각 원칙을 위협 모델, 구현 파일, 회귀 테스트와 1:1로 연결한 표와 데이터 흐름도는 [개인정보 보호 설계](docs/PRIVACY_BY_DESIGN.md)에 있습니다. 이 항목들은 `npm test`와 Python 테스트로 push·PR마다 자동 확인합니다. 영상 픽셀에 찍힌 이름은 지우지 못하는 등 보호하지 못하는 범위도 같은 문서에 적었습니다.
 
-<br />
+### 2-2. 보안 강화: 로컬 서버와 계정 API
+
+보낼 데이터를 줄인 데 더해, 남은 통로인 로컬 서버와 (기본 꺼짐) 메일 인증 API도 막았습니다.
+
+| 위협 | 구현 |
+|---|---|
+| 다른 사이트가 화면·API를 이용 | CSP·COOP·CORP, Host·Origin 검사, API는 `POST` + JSON만 허용 |
+| 호출 제한 우회 | 위조 가능한 `X-Forwarded-For`는 프록시를 명시할 때만 신뢰, 제한 기록을 한꺼번에 지우지 않음 |
+| 인증번호 무차별 대입 | 티켓 하나당 5회 시도, 인증번호·가입 티켓 종류 구분 |
+| 등록부 유출 | 이메일 지문을 서버 비밀키 HMAC-SHA256으로 저장, 비밀 파일은 소유자 전용 권한 |
+| 비정상 응답·느린 요청 | 분석 서버 응답 크기·형식 검증, 요청 수신 시간 제한 |
+
+각 항목의 회귀 테스트는 `test/security-hardening.test.js`에 있고, 위협별 대응표는 [개인정보 보호 설계](docs/PRIVACY_BY_DESIGN.md#4-위협--대응--코드--테스트)에 이어서 적었습니다.
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-evidence.svg" alt="" width="100%" />
 
 ## 3. 근거
 
+> [!TIP]
+> **세 가지 근거**
+> 1. 지켜보는 수막종이 대부분이고 관찰이 길다 → **오래 쓰는 기록 도구**가 필요
+> 2. 증상은 종양 위치에 따라 다르다 → **위치 맞춤** 체크가 필요
+> 3. 집에서 한 측정은 병원 정상 범위와 비교할 수 없다 → **나의 기준점**과 비교
+
 ### 3-1. 지켜보는 수막종이 대부분이다 → 장기 자가 관찰 도구가 필요
 
-- 우연히 발견된 수막종을 추적한 전향적 연구에서 **86%가 처음 4년간 치료 없이 관찰**되었고, 대부분은 성장 폭이 20% 이내였으며 증상이 생긴 경우는 매우 적었습니다.
-- 다른 전향적 장기 추적 연구는 적극적 모니터링을 안전한 1차 관리로 보았고, 성장이 느린 종양에서는 **40% 이상이 치료를 피할 수 있었다**고 보고했습니다.
+- 우연히 발견된 수막종을 추적한 전향적 연구(Delgado-López 외, 2021; 환자 85명·종양 109개, 추적 중앙값 49.3개월)에서 **종양의 86%(109개 중 94개)가 처음 4년간 치료 없이 관찰**되었고, 대부분은 성장 폭이 20% 이내였으며 증상이 생긴 경우는 매우 적었습니다.
+- 다른 전향적 장기 추적 연구(Strømsnes 외; 환자 62명·종양 68개, 최장 12년)는 적극적 모니터링을 안전한 1차 관리로 보았고, **코호트의 40% 이상은 성장이 느린 종양이어서 치료 없이 지냈다**고 보고했습니다. 이 연구에서 치료를 받은 환자 중 치료 전에 증상이 생긴 사람은 없었습니다.
 - 다만 개인별 성장 속도는 예측하기 어려워 **연속적인 영상 추적이 필요**합니다. → 관찰 기간이 길기 때문에 그 사이를 꾸준히 기록할 도구가 의미를 가집니다.
+- **증상 발생은 드뭅니다.**
+  - 위 86% 코호트에서 우연 발견 환자 85명 중 신경학적 증상이 생긴 사람은 1명(1.2%)이었습니다.
+  - 27개 연구 메타분석: 평균 53개월 동안 989명 중 46명(4.7%)에게 증상이 생겼습니다(Nakasu 외, 2020; 일찍 치료받은 환자가 많아 실제보다 낮을 수 있음).
+  - 다른 메타분석: 적극적 모니터링 중 증상 발생 위험은 합산 **8.4%**(95% CI 2.8–16.7, 575명 중 69명)였습니다. 원 논문 초록의 8.1%는 저자들의 정정본(2019)에서 8.4%로 수정되었고, 논문 스스로 이 근거의 확실성을 GRADE '매우 낮음'으로 평가했습니다.
+  - → SIRIUS는 증상이 자주 생긴다고 가정하지 않습니다. 드물게 생기는 변화를 다음 MRI까지 기다리지 않고 기록해 의료진과 상의할 근거를 남기는 데 목적을 둡니다.
 
 ### 3-2. 증상은 위치에 따라 다르다 → "위치 맞춤" 체크가 필요
 
-- 미국 국립암연구소(NCI)는 수막종 증상이 **종양 위치에 따라 달라지며**, 시력 변화·청력/후각 저하·발작·두통 등이 나타날 수 있다고 설명합니다.
-- 예를 들어 **안장결절(tuberculum sellae) 수막종**은 전체 수막종의 5~10%이며, 62명 환자 분석에서 **첫 증상이 시력 저하인 경우가 87.1%**, 진찰상 **시야 장애가 64.5%**였습니다.
+- 미국 국립암연구소(NCI)는 수막종 증상이 **종양 위치에 따라 달라지며**, 시력 변화·청력/후각 저하·발작·두통 등이 나타날 수 있다고 설명합니다. NCI 자료는 위치별 증상을 짝지어 제시하지 않지만, MSD 매뉴얼 전문가판(2026)은 부위별 증상을 표로 정리합니다. 예를 들어 후각구는 후각 상실, 시상주위·대뇌낫은 주로 반대쪽 다리부터 시작되는 마비·감각 저하, 안장결절은 시력 저하, 사대(clivus)·추체첨부는 보행 장애·사지 실조·뇌신경(V·VII·VIII) 이상과 관련됩니다. SIRIUS의 위치-검사 대응은 이 표를 바탕으로 한 팀의 설계입니다.
+- 예를 들어 **안장결절(tuberculum sellae) 수막종**은 전체 수막종의 5~10%이며(Margalit 외, 2013), 62명 환자 분석에서 **첫 증상이 시력 저하인 경우가 87.1%**, 진찰상 **시야 장애가 64.5%**였습니다. 이 자료는 이미 증상이 생겨 수술받은 환자를 분석한 것이므로, 관찰 중인 무증상 환자의 증상 발생률로 해석하지 않습니다. "이 위치에서 증상이 생긴다면 시력·시야로 먼저 나타날 가능성이 높다"는 근거로만 사용합니다.
 - 그래서 SIRIUS의 시야 체크는 종양 위치·치우친 쪽에 따라 검사 지도를 바꿉니다(기본 28점, 안장결절 34점 — 집중 구역 3쌍 추가).
-- 운동 영역 근처 수막종은 **종양 반대쪽 손**의 빠르게 두드리기를, 소뇌 부근(소뇌교각) 수막종은 리듬 조절에 영향을 줄 수 있어 **종양 같은 쪽 손**의 박자 흔들림을 기록합니다.
+- 시상주위·대뇌낫과 대뇌 볼록면 수막종은 **종양 반대쪽 손**의 빠르게 두드리기를 기록합니다. 다만 MSD 표에서 시상주위·대뇌낫 수막종은 보통 **반대쪽 다리**부터 영향을 받으므로, 손 두드리기는 이 위치에서 간접 지표라는 한계가 있습니다(다리 힘·감각 변화는 증상 기록으로 함께 확인).
+- 소뇌 부근(소뇌교각) 수막종은 **종양 같은 쪽 손**의 박자 흔들림을 기록합니다. 이 항목은 소뇌의 리듬·협응 기능에 기반한 **팀의 설계 가정**이며(MSD 표의 사지 실조는 소뇌교각이 아닌 사대·추체첨부 항목에 있습니다), 박자 흔들림을 소뇌교각 수막종의 변화 지표로 쓴 직접 근거는 아직 확보하지 못했습니다. 이 위치에서 흔히 보고되는 청력 변화는 증상 기록으로 함께 확인합니다.
 
 ### 3-3. 개인 기준점 비교 → 정상 범위가 아닌 "나의 변화"
 
 - 집에서 하는 간단한 체크는 병원 검사의 정상 범위와 직접 비교할 수 없습니다. 대신 **같은 기기·같은 조건에서 자신의 기준점(처음 2회 평균)과 비교**하고, 나빠지는 방향만 변화로 표시하도록 설계했습니다.
 - 같은 시야 지도(mapId)·같은 기기로 측정한 기록끼리만 기준선과 비교해, 측정 조건이 달라서 생기는 오차를 줄입니다.
+- **유사 분야 근거:** 수막종 환자에서 가정용 자가 체크를 검증한 연구는 아직 찾지 못했습니다. 다만 녹내장 환자의 태블릿 가정 시야검사 연구에서, 환자 20명이 6개월간 매달 집에서 측정한 기록을 병원 검사 2회에 더하자 평가한 눈 38개 중 37개(97%)에서 측정 오차가 줄었고, 검사 완료율은 98.3%였습니다(Jones 외, 2021). 또 태블릿 시야검사 앱(Melbourne Rapid Fields)은 녹내장 환자 60명에서 6개월 동안 병원 시야검사 장비(HFA)와 강한 상관과 좋은 반복 신뢰도를 보였습니다(Prea 외, 2018). 신경질환의 원격 손 기능 평가 연구를 모은 체계적 문헌고찰에서는 **손가락 두드리기 속도**가 가장 많이 평가된 손 기능 영역이었고, 연구의 27%(74개 중 20개)가 스마트폰·태블릿 앱을 사용했습니다(Gopal 외, 2022). SIRIUS는 이 방식을 수막종 경과관찰에 적용하며, 수막종 환자에서의 유효성은 별도 검증이 필요합니다.
 
-<br />
+<img src="docs/readme/divider.svg" alt="" width="100%" />
 
 ### 3-4. (향후 연구) 수막종군과 대조군의 구분 기준
+
+<details>
+<summary><b>연구 집단 분류 기준 펼쳐 보기</b> (향후 환자 대상 연구용)</summary>
 
 > 이번 프로젝트의 건강인 측정은 MRI 확인 없이 측정 흔들림만 보는 예비 측정이며, 아래 기준은 환자 대상 연구로 확장할 때 적용할 분류안입니다.
 
@@ -145,28 +238,43 @@ SIRIUS는 건강 기록을 "잘 지키는 서버" 대신 **처음부터 서버�
 | 수막종 미확인 대조군 | 비교에 사용하는 뇌 MRI 판독에서 수막종 소견이 없고, 진료기록에 수막종 진단 이력이 없는 경우. ‘정상’의 범위는 수막종 여부로 한정합니다. |
 | 분류 보류 | MRI 판독이나 진료기록을 확인할 수 없거나, 병변의 성격이 불명확한 경우. 전문의 재검토 전에는 어느 군에도 넣지 않습니다. |
 
-EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조직을 확보하면 병리학적 확진과 WHO 등급 분류가 가능하다고 설명합니다. Butts 등의 연구는 MRI 판독 기록과 불명확한 영상의 전문의 재검토로 수막종군 48명을 선정하고, 같은 코호트에서 나이·성별·교육 수준을 맞춘 대조군 240명(수막종 1명당 5명)과 비교했습니다. 위 표는 두 자료를 바탕으로 정리한 **연구용 분류안**입니다. 내부 모델의 MRI 유형 분류와 웹 자가 체크에는 두 집단을 진단하는 임상 기준값이 설정되어 있지 않습니다.
+EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조직을 확보하면 병리학적 확진과 WHO 등급 분류가 가능하다고 설명합니다. Butts 등의 연구는 지역사회 노화 코호트(Mayo Clinic Study of Aging, 2,402명, 평균 77세)의 MRI 판독문을 검색하고 '가능성 있음' 판독은 방사선종양학 전문의가 확인해 수막종군 48명을 선정한 뒤, 같은 코호트에서 나이·성별·교육 수준·검사 경험 횟수를 맞춘 치매 없는 대조군 240명(수막종 1명당 5명)과 비교했습니다. 이 연구는 대조군의 수막종 부재를 MRI로 따로 확인했다고 밝히지 않았으므로, 위 표의 대조군 기준은 SIRIUS가 더 엄격하게 정한 것입니다. 위 표는 두 자료를 바탕으로 정리한 **연구용 분류안**입니다. 내부 모델의 MRI 유형 분류와 웹 자가 체크에는 두 집단을 진단하는 임상 기준값이 설정되어 있지 않습니다.
 
 **논문 출처**
 
 - Goldbrunner R, et al. *EANO guideline on the diagnosis and management of meningiomas*. Neuro-Oncology. 2021;23(11):1821–1834. [doi:10.1093/neuonc/noab150](https://doi.org/10.1093/neuonc/noab150)
-- Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
+- Butts AM, et al. *Neurocognition in individuals with incidentally-identified meningioma*. Journal of Neuro-Oncology. 2017;134(1):125–132. [PMID: 28547588](https://pubmed.ncbi.nlm.nih.gov/28547588/)
+
+</details>
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-numbers.svg" alt="" width="100%" />
 
 ## 4. 근거 자료 수치화
+
+> [!TIP]
+> **어디부터 보면 좋을까요?**
+> - 질환 숫자 → [4-1 역학·임상 수치](#4-1-역학임상-수치-요약)
+> - 웹 기능·테스트 숫자 → [4-2 구현·검증 수치](#4-2-sirius-구현검증-수치)
+> - 영상 모델 → [⭐ 최악 모델 v0.4 vs v1.0](#-최악-모델-v04-vs-v10-수치-비교)부터 보세요. 자세한 버전별 기록은 펼쳐 볼 수 있습니다.
 
 ### 4-1. 역학·임상 수치 요약
 
 | 구분 | 수치 | 출처 |
 |---|---:|---|
-| 원발성 뇌·CNS 종양 중 수막종 비율 (미국) | **38.3%** | CBTRUS 2013–2017 |
+| 원발성 뇌·CNS 종양 중 수막종 비율 (미국) | **42.6%** | CBTRUS 2018–2022 (2025 보고서) |
 | 원발성 뇌·CNS 종양 중 수막종 비율 (한국) | **37.3%** | 국내 전국 등록 자료 2013 (11,827명) |
-| 중·노년 MRI에서 우연 발견 수막종 빈도 | **2.5%** | 인구 기반 신경영상 연구 |
-| 우연 발견 수막종 중 4년간 치료 없이 관찰 | **86%** | Acta Neurochirurgica 2021 |
-| 적극적 모니터링으로 치료를 피한 비율 | **> 40%** | Neuro-Oncology Practice 2022 |
-| 권고 MRI 추적 간격 (1등급·추정) | **매년 × 5년 → 이후 2배** | EANO 가이드라인 2021 |
-| 안장결절 수막종의 전체 수막종 중 비율 | **5–10%** | 다수 수술 연구 |
-| 안장결절 수막종의 첫 증상이 시력 저하 | **87.1%** | Surgical Neurology 2006 (62명) |
-| 안장결절 수막종 진찰상 시야 장애 | **64.5%** | Surgical Neurology 2006 (62명) |
+| 중·노년 MRI에서 우연 발견 수막종 빈도 | **2.5%** | Bos 외, Radiology 2016 (로테르담 연구, 5,800명, 평균 65세) |
+| 새로 진단된 수막종 중 우연 발견 비율 | **30%** | Islim 외, J Neurooncol 2019 |
+| 우연 발견 수막종 중 4년간 치료 없이 관찰 | **86%** (종양 109개 중 94개) | Delgado-López 외, Acta Neurochirurgica 2021 |
+| 적극적 모니터링으로 치료 없이 지낸 비율 (성장이 느린 종양) | **> 40%** | Strømsnes 외, Neuro-Oncology Practice 2023 (62명, 최장 12년) |
+| 적극적 모니터링 중 증상 발생 위험 (합산) | **8.4%** | Islim 외, J Neurooncol 2019 (메타분석, 정정본) |
+| 무증상·미치료 수막종의 증상 발생 | **4.7%** (989명 중 46명, 평균 53개월) | Nakasu 외, Neurol Med Chir 2020 (메타분석) |
+| 권고 MRI 추적 간격 (1등급·추정) | **매년 × 5년 → 이후 2배** | EANO 가이드라인 2021 (근거 등급 4) |
+| 안장결절 수막종의 전체 수막종 중 비율 | **5–10%** | Margalit 외, J Neurol Surg B 2013 (51명 수술 연구) |
+| 안장결절 수막종의 첫 증상이 시력 저하 | **87.1%** | Bassiouni 외, Surgical Neurology 2006 (수술 환자 62명) |
+| 안장결절 수막종 진찰상 시야 장애 | **64.5%** | Bassiouni 외, Surgical Neurology 2006 (수술 환자 62명) |
 
 ### 4-2. SIRIUS 구현·검증 수치
 
@@ -178,13 +286,41 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 | 간단 시야 체크 | **한 눈씩 4방향** |
 | 정밀 시야 지도 (기본 / 안장결절) | **28점 / 34점** (눈마다) |
 | 진료 요약 출력 | **A4 1페이지** |
-| JavaScript 회귀 테스트 | **221개 통과** (`npm test`, Node 22에서 2026-12-01 재실행 확인) |
+| JavaScript 회귀 테스트 | **230개 통과** (`npm test`, 2026-12-02 재실행 확인) |
 | Python 단위 테스트 | **37개** (모델 검증·개인정보 처리, GitHub Actions에서 실행) |
 | 실제 브라우저 검증 화면 | **데스크톱 + 390px 모바일** |
 
 ### 4-3. 영상 보기(참고용 유형 분류) 모델 수치
 
 > 이 모델은 진단용이 아닙니다. 아래 숫자는 **어떤 자료에서 · 어떤 지표로** 잰 값인지 함께 읽어야 합니다. 정확도(맞힌 비율)와 macro-F1(유형별 F1의 평균)은 서로 다른 지표입니다.
+
+#### ⭐ 최악 모델 v0.4 vs v1.0 수치 비교
+
+**최악 모델은 v0.4입니다.** 주요 외부 지표 3개(BDNeuro macro-F1, PitNET 축상 뇌하수체 재현율, BraTS-MEN 수막종 재현율)의 평균이 v0.4~v0.9 여섯 버전 중 가장 낮습니다(낮은 순서: v0.4 0.416, v0.5 0.565, v0.8 0.566, v0.6 0.668, v0.9 0.687, v0.7 0.715). v0.4는 지금 웹에서 쓰는 모델이기도 합니다.
+
+**v1.0은 예외 채택 모델입니다(기준 (a) 미달).** 사전 기준 4개 중 내부 교차검증 macro-F1만 0.9884로 기준 0.990에 못 미쳤고, 나머지 3개는 통과했습니다. 결과를 본 뒤 프로젝트 책임자가 예외로 채택했으며, 이 사실을 [선택 기록](reports/model-selection-v10.json)에 그대로 남겼습니다. 웹은 계속 v0.4입니다.
+
+| 지표 | 자료 · 단위 | 최악 모델 v0.4 | v1.0 (예외 채택) | 차이 (v1.0 − v0.4) |
+|---|---|---:|---:|---:|
+| 내부 교차검증 macro-F1* | 이미지 | 0.931 | 0.988 | **+0.058** (직접 비교 불가) |
+| BDNeuro 정확도 | 1,418장 · 이미지 | 0.675 | 결과 대기 | – |
+| BDNeuro macro-F1 | 1,418장 · 이미지 | 0.670 | 결과 대기 | – |
+| PitNET 축상 뇌하수체 재현율 | 126명 · 환자 | 0.405 | 결과 대기 | – |
+| PitNET 관상(보조) 뇌하수체 재현율 | 126명 · 환자 | 0.198 | 결과 대기 | – |
+| BraTS-MEN 수막종 재현율 | 943명 · 환자 | 0.172 | 결과 대기 | – |
+
+| v1.0 사전 기준 | 기준 | v1.0 결과 | 판정 |
+|---|---|---:|:---:|
+| (a) 같은 검증 영상 내부 교차검증 macro-F1 | ≥ 0.990 | 0.9884 ± 0.0045 | ❌ 미달 |
+| (b) 학습에서 뺀 MEN-RT 환자(HD-BET 제거본) 수막종 재현율 | ≥ 0.90 | 98.3% (480명) | ✅ |
+| (c) 두개골 있는 IXI 정상을 수막종으로 판정한 비율 | ≤ 5% | 0% | ✅ |
+| (d) 개발 자료 뇌하수체 검증 영상 재현율 | ≥ 0.95 | 99.3% | ✅ |
+
+![최악 모델 v0.4 vs v1.0](docs/readme/worst-vs-v10.png)
+
+- \* 내부 교차검증은 v0.4(개발 자료 4,425장)와 v1.0(v0.6 풀 fold + MEN-RT HD-BET 제거본)의 자료·분할이 달라 차이를 그대로 성능 향상으로 읽을 수 없습니다.
+- v1.0 외부 결과(6번째 비교)는 최종 모델을 고정한 뒤 한 번만 평가하며, 나오는 대로 위 표와 그래프의 "결과 대기" 칸을 채웁니다. 그래프는 `python scripts/plot_validation.py`가 보고서 JSON에서 자동으로 다시 그립니다.
+- 외부 수치는 같은 자료를 여러 번 재사용한 예비 외부 테스트이며 독립 검증이 아닙니다. 임상 성능을 뜻하지 않습니다.
 
 **v0.4 vs v0.8 vs v0.9 한눈에 비교** (v0.4 = 현재 웹 모델, v0.8 = 이전 후보, v0.9 = 사전 규칙으로 선택된 최신 후보, **웹 미적용**)
 
@@ -266,6 +402,9 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 - Figshare 원본 **3,064장 · 233개 환자 그룹**을 감사해 공식 5분할 간 환자 중복 0건을 확인했습니다(정상 클래스가 없어 4유형 독립 평가는 아님).
 - 차이가 작은 CNN 후보 사이의 통계적 우위는 단정하지 않습니다. 자세한 내용은 [모델 선택 기록](reports/model-selection.json)과 [학습 작업 기록](TRAINING_PROGRESS.md)을 참고하세요.
 
+<details>
+<summary><b>버전별 학습 기록 펼쳐 보기</b> (v0.5 ~ v1.0: 목적, 자료, 선택 규칙, 결과)</summary>
+
 **v0.5 후보 (외부 자료 미사용, 내부 교차검증으로만 선택)**: [선택 기록](reports/model-selection-v05.json)
 
 - 학습 자료: 개발 자료 4,425장 + PMRAM 516장 + Brain Cancer MRI 3,641장 = 8,582장. 기존 개발 자료와 외부 BDNeuro 이미지에 대한 중복 감사를 거쳤습니다.
@@ -338,6 +477,8 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
   - 참고: 학습에서 뺀 MEN-RT 원본 영상의 환자 재현율 82.6% (v0.9 73.8%)
 - 사전 규칙대로 v1.0은 선택하지 않았고, 최종 모델 학습과 외부 평가(6번째 비교)도 하지 않았습니다. 결과를 보고 기준을 바꾸지 않았습니다. 따라서 최신 선택 후보는 계속 v0.9입니다.
 - 학습 중 PC가 재부팅되어 fold 2부터 같은 설정으로 다시 실행했습니다(fold 1은 저장된 결과 사용).
+
+</details>
 
 ![내부 검증 그래프](docs/readme/internal-validation.png)
 
@@ -427,17 +568,31 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 
 ### 참고 문헌
 
-1. Ostrom QT et al. *CBTRUS Statistical Report: Primary Brain and Other CNS Tumors Diagnosed in the United States in 2013–2017.* Neuro-Oncology, 2020. [PMC7596247](https://pmc.ncbi.nlm.nih.gov/articles/PMC7596247)
-2. *An Updated Nationwide Epidemiology of Primary Brain Tumors in Republic of Korea, 2013.* Brain Tumor Research and Treatment, 2017. [KoreaMed](https://synapse.koreamed.org/articles/1059712)
-3. *Incidental meningioma natural history, growth rate and growth curve (volumetry).* Neurologia medico-chirurgica, 2020. [PMC7073704](https://pmc.ncbi.nlm.nih.gov/articles/PMC7073704)
-4. *Incidental asymptomatic meningioma volumetric growth cohort.* Acta Neurochirurgica 163(6):1665–1675, 2021. [doi:10.1007/s00701-021-04815-1](https://doi.org/10.1007/s00701-021-04815-1)
-5. *Growth dynamics of incidental meningiomas: A prospective long-term follow-up study.* Neuro-Oncology Practice, 2022.
+<details>
+<summary><b>참고 문헌 16편 펼쳐 보기</b></summary>
+
+1. *CBTRUS Statistical Report: Primary Brain and Other Central Nervous System Tumors Diagnosed in the United States in 2018–2022.* Neuro-Oncology 27(Suppl 4):iv1–iv66, 2025. [doi:10.1093/neuonc/noaf194](https://doi.org/10.1093/neuonc/noaf194)
+2. Dho YS et al. *An Updated Nationwide Epidemiology of Primary Brain Tumors in Republic of Korea, 2013.* Brain Tumor Research and Treatment 5(1):16–23, 2017. [KoreaMed](https://synapse.koreamed.org/articles/1059712)
+3. Nakasu S, Nakasu Y. *Natural History of Meningiomas: Review with Meta-analyses.* Neurologia medico-chirurgica 60(3):109–120, 2020. [PMC7073704](https://pmc.ncbi.nlm.nih.gov/articles/PMC7073704)
+4. Delgado-López PD et al. *Volumetric growth rate of incidental asymptomatic meningiomas: a single-center prospective cohort study.* Acta Neurochirurgica 163(6):1665–1675, 2021. [doi:10.1007/s00701-021-04815-1](https://doi.org/10.1007/s00701-021-04815-1)
+5. Strømsnes TA et al. *Growth dynamics of incidental meningiomas: A prospective long-term follow-up study.* Neuro-Oncology Practice 10(3):238–248, 2023 (온라인 2022).
 6. Goldbrunner R et al. *EANO guideline on the diagnosis and management of meningiomas.* Neuro-Oncology 23(11):1821–1834, 2021. [PMC8563316](https://pmc.ncbi.nlm.nih.gov/articles/PMC8563316)
-7. *Tuberculum sellae meningioma: clinical presentation and long-term functional outcome (62 patients).* Surgical Neurology 66(1):37–45, 2006. [doi:10.1016/j.surneu.2005.11.059](https://doi.org/10.1016/j.surneu.2005.11.059)
+7. Bassiouni H, Asgari S, Stolke D. *Tuberculum sellae meningiomas: functional outcome in a consecutive series treated microsurgically.* Surgical Neurology 66(1):37–45, 2006. [doi:10.1016/j.surneu.2005.11.059](https://doi.org/10.1016/j.surneu.2005.11.059)
 8. National Cancer Institute. [Meningioma](https://www.cancer.gov/rare-brain-spine-tumor/tumors/meningioma).
 9. Cheng J. *Brain tumor dataset* (Figshare v8). [doi:10.6084/m9.figshare.1512427.v8](https://doi.org/10.6084/m9.figshare.1512427.v8)
+10. Bos D et al. *Prevalence, Clinical Management, and Natural Course of Incidental Findings on Brain MR Images: The Population-based Rotterdam Scan Study.* Radiology 281(2):507–515, 2016. [doi:10.1148/radiol.2016160218](https://doi.org/10.1148/radiol.2016160218)
+11. Islim AI et al. *Incidental intracranial meningiomas: a systematic review and meta-analysis of prognostic factors and outcomes.* Journal of Neuro-Oncology 142:211–221, 2019. [doi:10.1007/s11060-019-03104-3](https://doi.org/10.1007/s11060-019-03104-3) · 정정본: [doi:10.1007/s11060-019-03237-5](https://doi.org/10.1007/s11060-019-03237-5)
+12. Margalit N et al. *Tuberculum Sellae Meningiomas: Surgical Technique, Visual Outcome, and Prognostic Factors in 51 Cases.* Journal of Neurological Surgery Part B: Skull Base, 2013. [PMC3715609](https://pmc.ncbi.nlm.nih.gov/articles/PMC3715609)
+13. Jones PR et al. *Glaucoma Home Monitoring Using a Tablet-Based Visual Field Test (Eyecatcher): An Assessment of Accuracy and Adherence Over 6 Months.* American Journal of Ophthalmology 223:42–52, 2021. [PMC7462567](https://pmc.ncbi.nlm.nih.gov/articles/PMC7462567)
+14. Prea SM et al. *Six-month Longitudinal Comparison of a Portable Tablet Perimeter With the Humphrey Field Analyzer.* American Journal of Ophthalmology 190:9–16, 2018. [PMID: 29550190](https://pubmed.ncbi.nlm.nih.gov/29550190/)
+15. Gopal A et al. *Remote Assessments of Hand Function in Neurological Disorders: Systematic Review.* JMIR Rehabilitation and Assistive Technologies 9(1):e33157, 2022. [PMC8943610](https://pmc.ncbi.nlm.nih.gov/articles/PMC8943610)
+16. *Symptoms of Meningiomas by Site* (표). MSD Manual Professional Version, Meningiomas 항목(2026년 5월 개정). [MSD Manuals](https://www.msdmanuals.com/professional/multimedia/table/symptoms-of-meningiomas-by-site)
 
----
+</details>
+
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-guide.svg" alt="" width="100%" />
 
 # 🛠 실행 및 개발 안내
 
@@ -459,6 +614,9 @@ npm start
 `index.html`을 더블클릭(file://)하거나 VS Code Live Server로 열지 마세요. 화면은 뜨지만 `/api`가 없어 학습 모델 분석이 꺼지고 데모 분석만 동작합니다. 반드시 `npm start`, `start.bat`, F5 중 하나로 실행하세요.
 
 시작 화면은 `index.html`입니다. `mri-reader.html`은 이전 단일 파일 데모로 보존한 파일입니다. 현재 기능 수정은 `index.html`, `js/`, `css/`를 기준으로 진행하세요.
+
+<details>
+<summary><b>개발자용 자세한 안내 펼쳐 보기</b> (구성, 메일 인증, Python 분석 서버, 검사, 추가 학습, 배포 범위)</summary>
 
 ## 구성
 
@@ -487,7 +645,7 @@ GMAIL_USER=your-address@gmail.com
 GMAIL_APP_PASSWORD=your-app-password
 ```
 
-다른 SMTP 서버를 쓰려면 `SMTP_HOST`, `SMTP_PORT`를 추가합니다. Resend를 사용하려면 Gmail 항목을 비우고 `RESEND_API_KEY`, `MAIL_FROM`을 설정합니다. 제공업체의 발송·도메인 정책을 확인하세요. `AUTH_SECRET`은 서버가 생성한 값을 유지합니다. `.env.local`은 Git에 올리지 않습니다.
+다른 SMTP 서버를 쓰려면 `SMTP_HOST`, `SMTP_PORT`를 추가합니다. Resend를 사용하려면 Gmail 항목을 비우고 `RESEND_API_KEY`, `MAIL_FROM`을 설정합니다. 제공업체의 발송·도메인 정책을 확인하세요. `AUTH_SECRET`은 서버가 생성한 값을 유지합니다(32자 미만이면 시작 시 경고). `.env.local`은 Git에 올리지 않습니다. 역방향 프록시 뒤에 둘 때만 `TRUST_PROXY=true`를 설정하세요. 그 밖에는 `X-Forwarded-For`를 무시하고 실제 연결 주소로 호출을 제한합니다.
 
 ## 선택: Python 분석 서버
 
@@ -614,6 +772,8 @@ Windows 실행 스크립트는 프로젝트 `.venv`를 우선 사용합니다. `
 
 추가 Sirius 5분할 비교가 완료됐으며 평균 macro-F1은 0.93255입니다. [최종 집계](reports/sirius-grouped-cross-validation.json)를 공개합니다. 이는 내부 에폭 선택용 비교이며, 활성 EfficientNet 모델을 자동 교체하지 않았습니다.
 
+</details>
+
 ## 위치 맞춤 자가 체크 사용 흐름
 
 1. 이 브라우저에서 쓸 별칭 아이디와 비밀번호로 가입하고 복구 키를 안전하게 보관합니다. 이메일 인증이나 익명 진입은 없습니다.
@@ -630,9 +790,51 @@ Windows 실행 스크립트는 프로젝트 `.venv`를 우선 사용합니다. `
 
 여러 탭에서 같은 계정을 수정하면 최신 기록을 덮어쓰지 않도록 이전 탭을 잠급니다. 저장에는 Web Locks를 지원하는 브라우저가 필요합니다. 지원하지 않으면 저장을 거절하고 안내합니다. 시야 체크 도중 화면 폭이나 배율이 바뀌면 해당 측정을 기록하지 않고 다시 시작하도록 안내합니다.
 
+<img src="docs/readme/divider.svg" alt="" width="100%" />
+
+<img src="docs/readme/sec-team.svg" alt="" width="100%" />
+
 ## 👥 팀원 및 역할
 
-| 팀원 | 역할 | 담당 |
-|:---:|:---:|---|
-| **권나윤** | `ENG` · `QA` | 개발 · 품질 검증 |
-| **김우진** | `CM` · `PM` | 형상관리 · 프로젝트 관리 |
+<table>
+<tr>
+<td align="center" width="50%" valign="top">
+<a href="https://github.com/knu3146"><img src="https://github.com/knu3146.png?size=120" width="96" alt="권나윤" /></a><br />
+<b>권나윤</b><br />
+<code>ENG</code> · <code>QA</code><br />
+<sub>개발 · 품질 검증</sub>
+</td>
+<td align="center" width="50%" valign="top">
+<a href="https://github.com/codepilot386"><img src="https://github.com/codepilot386.png?size=120" width="96" alt="김우진" /></a><br />
+<b>김우진</b><br />
+<code>CM</code> · <code>PM</code><br />
+<sub>형상관리 · 프로젝트 관리</sub>
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+- 웹 서비스 개발 전반(화면·로컬 서버·계정 API)
+- 영상 보기 모델 학습·데이터 감사, v0.4~v1.0 예비 외부 테스트
+- 기기 안 암호화 보관함, 위치 맞춤 시야 검사, 경과관찰 기록·백업
+- 개인정보 보호 설계와 로컬 서버·메일 인증 보안 강화
+- README 개편, 근거·평가 문서 일부 작성
+
+</td>
+<td valign="top">
+
+- MS Project로 일정·작업 계획과 진행 관리
+- Teams 기반 산출물·변경 형상관리
+- 여러 문서 자료 작성·관리
+- 2·3차 수정(두드리기·박자·시야 기기 정보), 시연 전 수정
+- README 수치 정정, 원문·코드 대조
+
+</td>
+</tr>
+</table>
+
+팀원별 담당 기능과 근거 PR·커밋은 [팀원별 개별 기여](TEAM_CONTRIBUTIONS.md)에 나눠 적었습니다.
+
+<br />
+
+<img src="docs/readme/footer.svg" alt="SIRIUS" width="100%" />

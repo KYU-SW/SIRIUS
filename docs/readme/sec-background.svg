@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="64" viewBox="0 0 1200 64" role="img" aria-label="01 BACKGROUND 왜 필요한가요?">
+  <defs><linearGradient id="p" x1="0" x2="1"><stop offset="0" stop-color="#9ACFF8"/><stop offset="0.55" stop-color="#5B8FCF"/><stop offset="1" stop-color="#11254F"/></linearGradient>
+  <linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#5B8FCF" stop-opacity="0.45"/><stop offset="1" stop-color="#9ACFF8" stop-opacity="0"/></linearGradient></defs>
+  <rect x="2" y="8" width="430" height="48" rx="24" fill="url(#p)"/>
+  <circle cx="34" cy="32" r="17" fill="#ffffff"/>
+  <path d="M34,21 C34.968,29.58 36.42,31.032 45,32 C36.42,32.968 34.968,34.42 34,43 C33.032,34.42 31.58,32.968 23,32 C31.58,31.032 33.032,29.58 34,21 Z" fill="#5B8FCF"/>
+  <text x="62" y="39" font-family="'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic',sans-serif" font-size="20" font-weight="800" fill="#ffffff" letter-spacing="1">01</text>
+  <text x="96" y="39" font-family="'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic',sans-serif" font-size="15" font-weight="700" fill="#E6F2FD" letter-spacing="3">BACKGROUND</text>
+  <text x="420" y="39" text-anchor="end" font-family="'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','NanumGothic',sans-serif" font-size="18" font-weight="700" fill="#ffffff">왜 필요한가요?</text>
+  <rect x="448" y="31" width="740" height="2" rx="1" fill="url(#l)"/>
+</svg>
