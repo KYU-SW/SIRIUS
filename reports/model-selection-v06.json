@@ -1,0 +1,251 @@
+{
+  "rule": "v0.6 selected iff mean grouped 5-fold CV macro-F1 on the full v0.6 pool (v06 arm) > the v0.5 recipe retrained on the same folds (v05 arm) (declared in reports/v06-training-config.json before training)",
+  "pool_total": 16886,
+  "groups": 8842,
+  "pool_counts": {
+    "bangladesh": {
+      "glioma_tumor": 1755,
+      "meningioma_tumor": 1886,
+      "pituitary_tumor": 0,
+      "no_tumor": 0
+    },
+    "brats-gli": {
+      "glioma_tumor": 2499,
+      "meningioma_tumor": 0,
+      "pituitary_tumor": 0,
+      "no_tumor": 0
+    },
+    "development": {
+      "glioma_tumor": 1312,
+      "meningioma_tumor": 1303,
+      "pituitary_tumor": 1224,
+      "no_tumor": 586
+    },
+    "ixi": {
+      "glioma_tumor": 0,
+      "meningioma_tumor": 0,
+      "pituitary_tumor": 0,
+      "no_tumor": 2905
+    },
+    "ixi-stripped": {
+      "glioma_tumor": 0,
+      "meningioma_tumor": 0,
+      "pituitary_tumor": 0,
+      "no_tumor": 2900
+    },
+    "pmram": {
+      "glioma_tumor": 150,
+      "meningioma_tumor": 279,
+      "pituitary_tumor": 0,
+      "no_tumor": 87
+    }
+  },
+  "fold_sizes": [
+    {
+      "fit": 13509,
+      "fit_v05_sources": 6860,
+      "val": 3377
+    },
+    {
+      "fit": 13508,
+      "fit_v05_sources": 6864,
+      "val": 3378
+    },
+    {
+      "fit": 13509,
+      "fit_v05_sources": 6860,
+      "val": 3377
+    },
+    {
+      "fit": 13509,
+      "fit_v05_sources": 6879,
+      "val": 3377
+    },
+    {
+      "fit": 13509,
+      "fit_v05_sources": 6865,
+      "val": 3377
+    }
+  ],
+  "folds": 5,
+  "fold_seed": 42,
+  "cv": {
+    "v06": {
+      "mean_macro_f1": 0.9927410971967227,
+      "mean_accuracy": 0.994847830893098,
+      "mean_dev_subset_macro_f1": 0.9850721017583964,
+      "mean_v05_pool_subset_macro_f1": 0.988222041590652,
+      "mean_brats-gli_correct_rate": 0.9943959595959596,
+      "mean_ixi_correct_rate": 1.0,
+      "mean_ixi-stripped_correct_rate": 0.9993073463268367,
+      "std_macro_f1": 0.0025842409154683966,
+      "folds": [
+        {
+          "fold": 1,
+          "arm": "v06",
+          "best_epoch": 8,
+          "macro_f1": 0.9943566041147345,
+          "accuracy": 0.9955581877405981,
+          "dev_subset_macro_f1": 0.9882621509923706,
+          "v05_pool_subset_macro_f1": 0.9890000356114353,
+          "brats-gli_correct_rate": 0.997979797979798,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        },
+        {
+          "fold": 2,
+          "arm": "v06",
+          "best_epoch": 7,
+          "macro_f1": 0.9924273095162559,
+          "accuracy": 0.9943753700414446,
+          "dev_subset_macro_f1": 0.9875274418929374,
+          "v05_pool_subset_macro_f1": 0.989562387768943,
+          "brats-gli_correct_rate": 0.988,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 0.9982758620689656
+        },
+        {
+          "fold": 3,
+          "arm": "v06",
+          "best_epoch": 7,
+          "macro_f1": 0.9923112315966571,
+          "accuracy": 0.9940775836541309,
+          "dev_subset_macro_f1": 0.9843340652037037,
+          "v05_pool_subset_macro_f1": 0.9882149472504028,
+          "brats-gli_correct_rate": 0.992,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 0.9982608695652174
+        },
+        {
+          "fold": 4,
+          "arm": "v06",
+          "best_epoch": 6,
+          "macro_f1": 0.9961857844671856,
+          "accuracy": 0.9970387918270655,
+          "dev_subset_macro_f1": 0.988887549467844,
+          "v05_pool_subset_macro_f1": 0.9912177575621699,
+          "brats-gli_correct_rate": 1.0,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        },
+        {
+          "fold": 5,
+          "arm": "v06",
+          "best_epoch": 8,
+          "macro_f1": 0.9884245562887805,
+          "accuracy": 0.9931892212022505,
+          "dev_subset_macro_f1": 0.9763493012351265,
+          "v05_pool_subset_macro_f1": 0.9831150797603094,
+          "brats-gli_correct_rate": 0.994,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        }
+      ]
+    },
+    "v05": {
+      "mean_macro_f1": 0.9458593589620008,
+      "mean_accuracy": 0.940542937255523,
+      "mean_dev_subset_macro_f1": 0.9844893381994841,
+      "mean_v05_pool_subset_macro_f1": 0.9874861808242137,
+      "mean_brats-gli_correct_rate": 0.6297922077922078,
+      "mean_ixi_correct_rate": 1.0,
+      "mean_ixi-stripped_correct_rate": 1.0,
+      "std_macro_f1": 0.007701371790697665,
+      "folds": [
+        {
+          "fold": 1,
+          "arm": "v05",
+          "best_epoch": 6,
+          "macro_f1": 0.9411036383432204,
+          "accuracy": 0.9366301450992005,
+          "dev_subset_macro_f1": 0.9858986628644977,
+          "v05_pool_subset_macro_f1": 0.9846837141482873,
+          "brats-gli_correct_rate": 0.604040404040404,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        },
+        {
+          "fold": 2,
+          "arm": "v05",
+          "best_epoch": 8,
+          "macro_f1": 0.9414612394634561,
+          "accuracy": 0.9325044404973357,
+          "dev_subset_macro_f1": 0.9871182643128059,
+          "v05_pool_subset_macro_f1": 0.9896240270071494,
+          "brats-gli_correct_rate": 0.57,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        },
+        {
+          "fold": 3,
+          "arm": "v05",
+          "best_epoch": 6,
+          "macro_f1": 0.9398947457199422,
+          "accuracy": 0.9289310038495706,
+          "dev_subset_macro_f1": 0.984329626754362,
+          "v05_pool_subset_macro_f1": 0.9875758136107785,
+          "brats-gli_correct_rate": 0.552,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        },
+        {
+          "fold": 4,
+          "arm": "v05",
+          "best_epoch": 5,
+          "macro_f1": 0.9461820506819163,
+          "accuracy": 0.9404797157240155,
+          "dev_subset_macro_f1": 0.9814312149838466,
+          "v05_pool_subset_macro_f1": 0.9859425134143595,
+          "brats-gli_correct_rate": 0.6349206349206349,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        },
+        {
+          "fold": 5,
+          "arm": "v05",
+          "best_epoch": 5,
+          "macro_f1": 0.9606551206014688,
+          "accuracy": 0.9641693811074918,
+          "dev_subset_macro_f1": 0.983668922081909,
+          "v05_pool_subset_macro_f1": 0.9896048359404945,
+          "brats-gli_correct_rate": 0.788,
+          "ixi_correct_rate": 1.0,
+          "ixi-stripped_correct_rate": 1.0
+        }
+      ]
+    }
+  },
+  "selected": "v06",
+  "selected_model": {
+    "name": "v0.6 candidate: EfficientNet-B0 full fine-tune on the v0.6 pool",
+    "experiment": "run-011-v06-finetune",
+    "files_sha256": {
+      "model.pth": "5811edcc969af189689abfc45d144818a8562c5eeac780cd2d5d5b7dd0d3c861"
+    },
+    "final_epochs": 7,
+    "torch_version": "2.15.0+cpu"
+  },
+  "comparability": "v0.5 published CV (0.991) used the 8,582-image pool and different folds; the like-for-like reference is the v05 arm here (v0.5 recipe retrained per fold on the v0.5 sources and scored on the same v0.6 validation folds).",
+  "external_cohorts_used": false,
+  "limitations": [
+    "Grouped CV uses subject groups for rendered 3D slices and pHash groups for 2D images without patient IDs; internal selection only, not independent validation.",
+    "The v05 arm never saw rendered BraTS-GLI or IXI images, so the gap mostly measures performance on the new sources (BraTS-GLI correct rate 0.63 vs 0.99); on the v0.5-source subset both arms score the same (0.988).",
+    "Best epoch per fold is chosen on the validation fold for both arms (optimistic for both)."
+  ],
+  "exploratory_test": {
+    "n": 1376,
+    "note": "run-004 exploratory test (development images inspected in earlier experiments; not in the v0.6 pool); reference only, not independent, not used for selection",
+    "v06": {
+      "accuracy": 0.9971,
+      "macro_f1": 0.9967
+    },
+    "v05": {
+      "accuracy": 0.9935,
+      "macro_f1": 0.9927
+    },
+    "v04": {
+      "accuracy": 0.976,
+      "macro_f1": 0.9732
+    }
+  }
+}

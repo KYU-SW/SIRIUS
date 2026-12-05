@@ -1,0 +1,36 @@
+{
+  "title": "SIRIUS imaging model v0.7 candidate: THIRD comparison on the reused external cohorts (single pre-registered evaluation)",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-02T21:55:00Z",
+  "frozen_model": {
+    "name": "v0.7 candidate: EfficientNet-B0 fully fine-tuned on the v0.7 pool (ml/train_v07_finetune.py), experiment run-012-v07-finetune",
+    "architecture": "efficientnet_b0_finetuned (loader: ml/cnn_backend.EfficientNetFinetuned)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "model.pth": "05a75188a831fa9f6ef9ba9537067c4b2e359b3bda78f151d5ad4ab33926dfe1"
+    },
+    "preprocessing": "ml/infer_server.py analyze() (EfficientNet-B0 ImageNet transform: resize 256, center crop 224); argmax, no threshold, no test-time augmentation"
+  },
+  "reference_models": {
+    "v0.6": "model.pth 5811edcc...; results reports/external-validation-*-v06-result.json (recorded, unchanged)",
+    "v0.5": "model.pth 3fcfb81f...; results reports/external-validation-*-v05-result.json (recorded, unchanged)",
+    "v0.4": "classifier.joblib bbb7e7d7..., backbone.pth 29483d25...; results reports/external-validation-*-result.json (recorded, unchanged)"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "how_v07_was_chosen": "pre-declared rule in reports/v07-training-config.json (commit 90e5826): mean grouped 5-fold CV macro-F1 on the v0.6 folds 0.99304 vs v0.6 recorded 0.99274 -> v0.7 selected (reports/model-selection-v07.json). The margin is within run-to-run noise.",
+  "final_holdout": "The planned clean final test (Mendeley 10.17632/82mtzd8x72.3, reports/final-holdout-protocol.json) failed its pre-registered overlap audit (847/1,137 near-duplicates of development data; 289 eligible, pituitary 2 < 20), so it is not evaluated (reports/final-holdout-audit.json). No clean final test exists for v0.7.",
+  "reused_data_warning": "These cohorts are being used for the THIRD model comparison (v0.5, v0.6, v0.7). The v0.7 design (class-balanced skull-stripped copies) was motivated by the v0.6 BraTS-MEN result. The results are a preliminary external test on reused data, not independent validation.",
+  "cohorts_and_manifests": {
+    "bdneuro (image level)": {"protocol": "reports/external-validation-bdneuro-protocol.json", "manifest_sha256": "26cba27aa99ff6a25a9481987636f975171a92b91b193fecfdb2e003b1e9aaa4"},
+    "pitnet axial (patient level, primary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "220f1e7ab5b6dcb643f9e4410efb38003ca0a289394c9f39febe423d36513160"},
+    "pitnet coronal (patient level, secondary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "a317016b8de7e18de44a75b7348bc917137b16f4f6dfa78dd0b9c7ace4d905e7"},
+    "brats-men axial (patient level)": {"protocol": "reports/external-validation-brats-men-protocol.json", "manifest_sha256": "90b07b18ba3508cc5e467ce01038e5c95d21874cc98ce31d8805c925327002df"}
+  },
+  "procedure": "Exactly one v0.7 model, evaluated once on the identical manifests and rendered images used for v0.4-v0.6, with ml/evaluate_external_cohort.py (this protocol as --protocol), 2000 bootstrap resamples, seed 0, then per-class Wilson intervals. Outputs: reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-v07-result.json.",
+  "metrics": "as in the v0.5/v0.6 comparison protocols; differences descriptive only, no significance claim",
+  "decision_rules": "No model is put into the web service on the basis of these results. No thresholds, calibration, TTA or re-selection after seeing them. No further model round on these cohorts.",
+  "limitations": [
+    "Third comparison on the same cohorts: adaptation to them is possible even though their images were never used for training.",
+    "All limitations of the individual cohort protocols apply (image-level BDNeuro, single-class PitNET/BraTS-MEN)."
+  ]
+}

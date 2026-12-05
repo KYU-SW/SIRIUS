@@ -1,0 +1,34 @@
+{
+  "title": "SIRIUS imaging model: final hold-out test on Mendeley Multi-Class Brain Tumor MRI Dataset v3 (evaluated exactly once)",
+  "status": "registered-before-audit-and-predictions",
+  "registered_at_utc": "2026-12-02T15:10:00Z",
+  "source": {
+    "name": "Multi-Class Brain Tumor MRI Dataset: Glioma, Healthy Brain, Meningioma, and Pituitary Macroadenoma",
+    "doi": "10.17632/82mtzd8x72.3",
+    "publisher": "Mendeley Data (Daffodil International University; Jamil, Ahamed, Jahin), published 2026-07-14",
+    "license": "CC BY 4.0",
+    "file": "Brain Cancer MRI Dataset.zip, 17,695,985 bytes, sha256 3179d61169ed3e23717bfe78838a7feaeb6fb8e259546fbb45cf297feee98106 (matches the sha256 published by the Mendeley API)",
+    "contents_seen_before_registration": "file listing only: 1,137 JPEG images (Glioma 295, Healthy 291, Meningioma 277, Pituitary Macroadenoma 274) and one verification-certificate PDF; the description says 300 per class. No image has been opened or displayed."
+  },
+  "label_map": {"Glioma": "glioma_tumor", "Meningioma": "meningioma_tumor", "Pituitary Macroadenoma": "pituitary_tumor", "Healthy": "no_tumor"},
+  "never_used_for": "training, augmentation design, calibration, thresholds, model selection or any decision other than this single evaluation",
+  "overlap_audit": {
+    "script": "ml/audit_holdout.py (fingerprints only; no image is displayed)",
+    "reference": "every image under datasets/ used in development: brain-tumor, brain-tumor-7023, brain-tumor-12k, bangladesh-brain-cancer, pmram, brisc-external, sirius-grouped, v06 renders, v07 stripped copies",
+    "rules": "remove a hold-out image if its decoded-pixel sha256 equals, or its pHash is within Hamming distance 4 of, any reference image; also remove every hold-out image linked to a removed image through pHash<=4 within the hold-out; collapse exact duplicates inside the hold-out to one image, and drop all copies whose labels disagree",
+    "external_cohort_images": "compared for information only (BDNeuro, PitNET, BraTS-MEN renders); they are not training data",
+    "minimum_for_evaluation": "at least 20 eligible images in each of the four classes; otherwise the four-class evaluation is not run and the reason is reported"
+  },
+  "model": "Exactly one model: the model selected by the rule in reports/v07-training-config.json (v0.7 if its CV macro-F1 beats v0.6 on the same folds, else v0.6 model.pth 5811edcc...). Its sha256 is added to this protocol in a separate commit after selection and before any hold-out prediction.",
+  "procedure": "ml/evaluate_external_cohort.py --manifest <eligible manifest> --protocol reports/final-holdout-protocol.json --bootstrap 2000 (seed 0), then per-class Wilson intervals. Inference as in the web service (ml/infer_server.py analyze(): resize 256, center crop 224, argmax, no threshold, no test-time augmentation). Run once; no re-run after seeing results.",
+  "unit_of_analysis": "IMAGE-LEVEL. The dataset has no patient IDs, so several images may come from one patient; CIs treat images as independent and may be too narrow.",
+  "primary_metric": "image-level macro-F1 over the four classes with 95% bootstrap CI (2000 resamples, seed 0)",
+  "secondary_metrics": ["accuracy with bootstrap CI", "per-class recall with Wilson 95% CI", "per-class precision", "confusion matrix"],
+  "decision_rules": "None. Results are reported as obtained; no model is put into the web service on the basis of this test alone.",
+  "limitations": [
+    "Bangladeshi source like the PMRAM and Brain Cancer MRI training collections; patient overlap cannot be checked beyond image fingerprints.",
+    "Image-level only, no patient IDs; 'verified medical sources' cannot be confirmed independently.",
+    "Not a clinical validation; does not support diagnostic use."
+  ],
+  "reporting": "Aggregate JSON only (reports/final-holdout-audit.json, reports/final-holdout-result.json). No images, file names, digests or per-image predictions enter Git."
+}

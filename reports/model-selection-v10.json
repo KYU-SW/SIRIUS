@@ -1,0 +1,427 @@
+{
+  "rule": "reports/v10-training-config.json: selected iff (a) and (b) and (c) and (d)",
+  "rule_history": "declared in reports/v10-training-config.json (c5d560b) before stripping the full set and before training; no amendments.",
+  "pool": {
+    "v07_pool": 25468,
+    "menrt_hdbet_images": 2306,
+    "menrt_hdbet_patients": 480,
+    "menrt_native_images_not_trained": 2471,
+    "v10_pool": 27774
+  },
+  "hdbet_rendering": {
+    "tool": "HD-BET 2.0.1 (weights Zenodo 14445620 release_v1.5.0, md5 f97a36f89f8eb3071ff05c6f9ac66b56), CPU, no TTA",
+    "rule": "brain = HD-BET mask OR GTV; patient kept if mask volume in [800.0, 2200.0] mL; slice kept if brain/head area in [0.35, 0.95]; same slices as the native renders",
+    "patients_with_mask": 500,
+    "patient_status": {
+      "ok": 480,
+      "no_slice_passed": 20
+    },
+    "stripped_slices": 2306,
+    "patients_with_stripped": 480,
+    "native_slices_considered": 2471,
+    "mask_volume_ml": {
+      "median": 1363.090681873366,
+      "min": 999.8438135887384,
+      "max": 2159.052363473773
+    }
+  },
+  "folds": "v0.6-v0.9 folds for the v0.7 pool; MEN-RT patients keep their v0.8 folds; only HD-BET renders trained on",
+  "run_note": "the PC rebooted during fold 2 (2026-12-05 08:03 local); training was resumed with the same script and settings, fold 1 kept from cv-progress.json, fold 2 restarted from its beginning",
+  "cv": {
+    "mean_macro_f1": 0.9883946023982009,
+    "std_macro_f1": 0.004486965758884633,
+    "mean_dev_subset_macro_f1": 0.9837199115010957,
+    "folds": [
+      {
+        "fold": 1,
+        "arm": "v10",
+        "best_epoch": 5,
+        "macro_f1": 0.9958428090594542,
+        "accuracy": 0.9958543085578916,
+        "dev_subset_macro_f1": 0.9908976083182685,
+        "v05_pool_subset_macro_f1": 0.9914681092751225,
+        "brats-gli_correct_rate": 0.997979797979798,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 0.9982758620689656,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "dev_pituitary_val": 245,
+        "dev_pituitary_correct": 244,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 741,
+            "predicted_counts": {
+              "glioma_tumor": 356,
+              "meningioma_tumor": 385,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 495,
+            "predicted_counts": {
+              "glioma_tumor": 494,
+              "meningioma_tumor": 1,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 879,
+            "predicted_counts": {
+              "glioma_tumor": 265,
+              "meningioma_tumor": 252,
+              "pituitary_tumor": 244,
+              "no_tumor": 118
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 1,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 579
+            }
+          },
+          "pmram": {
+            "n": 102,
+            "predicted_counts": {
+              "glioma_tumor": 25,
+              "meningioma_tumor": 63,
+              "pituitary_tumor": 0,
+              "no_tumor": 14
+            }
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "arm": "v10",
+        "best_epoch": 8,
+        "macro_f1": 0.9857749780694325,
+        "accuracy": 0.9878626406157489,
+        "dev_subset_macro_f1": 0.9846805606266988,
+        "v05_pool_subset_macro_f1": 0.9884796343742281,
+        "brats-gli_correct_rate": 0.952,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 0.9982758620689656,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "dev_pituitary_val": 245,
+        "dev_pituitary_correct": 244,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 714,
+            "predicted_counts": {
+              "glioma_tumor": 348,
+              "meningioma_tumor": 366,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 500,
+            "predicted_counts": {
+              "glioma_tumor": 476,
+              "meningioma_tumor": 24,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 893,
+            "predicted_counts": {
+              "glioma_tumor": 259,
+              "meningioma_tumor": 266,
+              "pituitary_tumor": 248,
+              "no_tumor": 120
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 1,
+              "no_tumor": 579
+            }
+          },
+          "pmram": {
+            "n": 111,
+            "predicted_counts": {
+              "glioma_tumor": 36,
+              "meningioma_tumor": 57,
+              "pituitary_tumor": 1,
+              "no_tumor": 17
+            }
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "arm": "v10",
+        "best_epoch": 7,
+        "macro_f1": 0.9872197957298372,
+        "accuracy": 0.989635771394729,
+        "dev_subset_macro_f1": 0.9842664338462658,
+        "v05_pool_subset_macro_f1": 0.98548009623554,
+        "brats-gli_correct_rate": 0.964,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "dev_pituitary_val": 244,
+        "dev_pituitary_correct": 241,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 725,
+            "predicted_counts": {
+              "glioma_tumor": 343,
+              "meningioma_tumor": 382,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 500,
+            "predicted_counts": {
+              "glioma_tumor": 482,
+              "meningioma_tumor": 18,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 885,
+            "predicted_counts": {
+              "glioma_tumor": 269,
+              "meningioma_tumor": 255,
+              "pituitary_tumor": 246,
+              "no_tumor": 115
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 575,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 575
+            }
+          },
+          "pmram": {
+            "n": 112,
+            "predicted_counts": {
+              "glioma_tumor": 33,
+              "meningioma_tumor": 53,
+              "pituitary_tumor": 0,
+              "no_tumor": 26
+            }
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "arm": "v10",
+        "best_epoch": 4,
+        "macro_f1": 0.9904581442020874,
+        "accuracy": 0.9925969795676636,
+        "dev_subset_macro_f1": 0.9835631091995145,
+        "v05_pool_subset_macro_f1": 0.9871071017912294,
+        "brats-gli_correct_rate": 0.9781746031746031,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 585,
+        "ixi_native_called_meningioma": 0,
+        "dev_pituitary_val": 245,
+        "dev_pituitary_correct": 245,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 720,
+            "predicted_counts": {
+              "glioma_tumor": 350,
+              "meningioma_tumor": 370,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 504,
+            "predicted_counts": {
+              "glioma_tumor": 493,
+              "meningioma_tumor": 10,
+              "pituitary_tumor": 1,
+              "no_tumor": 0
+            }
+          },
+          "development": {
+            "n": 883,
+            "predicted_counts": {
+              "glioma_tumor": 265,
+              "meningioma_tumor": 263,
+              "pituitary_tumor": 251,
+              "no_tumor": 104
+            }
+          },
+          "ixi": {
+            "n": 585,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 585
+            }
+          },
+          "ixi-stripped": {
+            "n": 585,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 585
+            }
+          },
+          "pmram": {
+            "n": 100,
+            "predicted_counts": {
+              "glioma_tumor": 25,
+              "meningioma_tumor": 58,
+              "pituitary_tumor": 0,
+              "no_tumor": 17
+            }
+          }
+        }
+      },
+      {
+        "fold": 5,
+        "arm": "v10",
+        "best_epoch": 5,
+        "macro_f1": 0.9826772849301935,
+        "accuracy": 0.9848978383180338,
+        "dev_subset_macro_f1": 0.975191845514731,
+        "v05_pool_subset_macro_f1": 0.9823556968816041,
+        "brats-gli_correct_rate": 0.94,
+        "ixi_correct_rate": 1.0,
+        "ixi-stripped_correct_rate": 1.0,
+        "ixi_native_val": 580,
+        "ixi_native_called_meningioma": 0,
+        "dev_pituitary_val": 245,
+        "dev_pituitary_correct": 241,
+        "val_by_source": {
+          "bangladesh": {
+            "n": 741,
+            "predicted_counts": {
+              "glioma_tumor": 358,
+              "meningioma_tumor": 383,
+              "pituitary_tumor": 0,
+              "no_tumor": 0
+            }
+          },
+          "brats-gli": {
+            "n": 500,
+            "predicted_counts": {
+              "glioma_tumor": 470,
+              "meningioma_tumor": 25,
+              "pituitary_tumor": 0,
+              "no_tumor": 5
+            }
+          },
+          "development": {
+            "n": 885,
+            "predicted_counts": {
+              "glioma_tumor": 265,
+              "meningioma_tumor": 263,
+              "pituitary_tumor": 246,
+              "no_tumor": 111
+            }
+          },
+          "ixi": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "ixi-stripped": {
+            "n": 580,
+            "predicted_counts": {
+              "glioma_tumor": 0,
+              "meningioma_tumor": 0,
+              "pituitary_tumor": 0,
+              "no_tumor": 580
+            }
+          },
+          "pmram": {
+            "n": 91,
+            "predicted_counts": {
+              "glioma_tumor": 29,
+              "meningioma_tumor": 47,
+              "pituitary_tumor": 0,
+              "no_tumor": 15
+            }
+          }
+        }
+      }
+    ]
+  },
+  "v07_recorded_mean_macro_f1": 0.99304,
+  "v08_recorded_mean_macro_f1": 0.99011,
+  "v09_recorded_mean_macro_f1": 0.99123,
+  "menrt_heldout": {
+    "hdbet_patient_recall": 0.9833333333333333,
+    "hdbet_patients": 480,
+    "native_patient_recall_descriptive": 0.826,
+    "native_patients": 500
+  },
+  "ixi_native_called_meningioma_rate": 0.0,
+  "dev_pituitary_recall": 0.9926470588235294,
+  "criteria": {
+    "a_non_inferior_cv": false,
+    "b_menrt_hdbet_patient_recall_ge_0_90": true,
+    "c_ixi_native_called_meningioma_le_0_05": true,
+    "d_dev_pituitary_recall_ge_0_95": true
+  },
+  "selected": "none",
+  "external_cohorts_used": false,
+  "holdout_used": false,
+  "outcome_by_preregistered_rule": "v1.0 NOT selected: criterion (a) failed (mean 0.98839 < 0.99004). Per the pre-declared rule no final model was trained, no comparison protocol was registered and no external prediction was made; the external cohorts were not used for a sixth time.",
+  "owner_exception": {
+    "decided_at_utc": "2026-12-05T18:20Z",
+    "decision": "After seeing the CV results, the project owner chose to adopt v1.0 anyway (owner message in the project chat: since the other criteria passed comfortably, use v1.0; then confirmed). This is a POST-HOC EXCEPTION to the pre-declared rule in reports/v10-training-config.json (c5d560b), which is left unchanged.",
+    "failed_criterion": "(a) mean CV macro-F1 0.98839 < 0.99004 (v0.7 0.99304 - 0.003); v1.0 is 0.0042 below v0.7 and 0.0028 below v0.9 on the same validation images",
+    "passed_criteria": "(b) held-out MEN-RT HD-BET patient recall 0.983; (c) IXI native normals called meningioma 0%; (d) development pituitary recall 0.993",
+    "consequence": "v1.0 is NOT a pre-registered selection. Its final model is trained (median best epoch) only because of this exception, then frozen and evaluated once on the external cohorts as the SIXTH comparison. Results must be reported with this exception disclosed.",
+    "web_model": "unchanged (v0.4); the owner asked not to change the web model"
+  },
+  "selected_final": "v10 (owner exception, criterion (a) failed)"
+}

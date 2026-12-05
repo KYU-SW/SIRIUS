@@ -1,0 +1,39 @@
+{
+  "title": "SIRIUS imaging model v0.8 candidate: FOURTH comparison on the reused external cohorts (single pre-registered evaluation)",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-03T18:10:00Z",
+  "frozen_model": {
+    "name": "v0.8 candidate: EfficientNet-B0 fully fine-tuned on the v0.8 pool (ml/train_v08_finetune.py), experiment run-013-v08-finetune",
+    "architecture": "efficientnet_b0_finetuned (loader: ml/cnn_backend.EfficientNetFinetuned)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "model.pth": "dc3dfc1a65563121f1abff134ccfce449673669d291846e51f4db799714378a1"
+    },
+    "preprocessing": "ml/infer_server.py analyze() (EfficientNet-B0 ImageNet transform: resize 256, center crop 224); argmax, no threshold, no test-time augmentation",
+    "licence_note": "trained partly on BraTS 2024 MEN-RT (CC BY-NC 4.0): the model inherits the non-commercial restriction"
+  },
+  "reference_models": {
+    "v0.7": "model.pth 05a75188...; results reports/external-validation-*-v07-result.json (recorded, unchanged)",
+    "v0.6": "model.pth 5811edcc...; results reports/external-validation-*-v06-result.json (recorded, unchanged)",
+    "v0.5": "model.pth 3fcfb81f...; results reports/external-validation-*-v05-result.json (recorded, unchanged)",
+    "v0.4": "classifier.joblib bbb7e7d7..., backbone.pth 29483d25...; results reports/external-validation-*-result.json (recorded, unchanged)"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "how_v08_was_chosen": "pre-declared rule in reports/v08-training-config.json (amendment 2, a8557c7, before any score): (a) mean grouped CV macro-F1 on the v0.6 folds 0.99011 >= v0.7 0.99304 - 0.003 (passes by 0.0001) AND (b) pooled held-out MEN-RT patient-level meningioma recall 0.998 > frozen v0.7 0.466 -> v0.8 selected (reports/model-selection-v08.json). The original strictly-higher criterion would have kept v0.7.",
+  "reused_data_warning": "These cohorts are being used for the FOURTH model comparison (v0.5, v0.6, v0.7, v0.8). The v0.8 design (adding 3D-rendered meningioma) was motivated by the v0.6/v0.7 BraTS-MEN results. The results are a preliminary external test on reused data, not independent validation.",
+  "brats_men_specific_caveat": "v0.8 is trained on BraTS 2024 MEN-RT. The overlap audit found no identical or same-geometry scans (reports/v08-training-data.json), but MEN-RT and BraTS-MEN 2023 may share contributing institutions and patients scanned at another session; scanner/protocol similarity may also favour BraTS-MEN. The v0.8 BraTS-MEN number is therefore not comparable in independence with the earlier models' numbers and is labelled accordingly.",
+  "cohorts_and_manifests": {
+    "bdneuro (image level)": {"protocol": "reports/external-validation-bdneuro-protocol.json", "manifest_sha256": "26cba27aa99ff6a25a9481987636f975171a92b91b193fecfdb2e003b1e9aaa4"},
+    "pitnet axial (patient level, primary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "220f1e7ab5b6dcb643f9e4410efb38003ca0a289394c9f39febe423d36513160"},
+    "pitnet coronal (patient level, secondary)": {"protocol": "reports/external-validation-pitnet-protocol.json", "manifest_sha256": "a317016b8de7e18de44a75b7348bc917137b16f4f6dfa78dd0b9c7ace4d905e7"},
+    "brats-men axial (patient level)": {"protocol": "reports/external-validation-brats-men-protocol.json", "manifest_sha256": "90b07b18ba3508cc5e467ce01038e5c95d21874cc98ce31d8805c925327002df"}
+  },
+  "procedure": "Exactly one v0.8 model, evaluated once on the identical manifests and rendered images used for v0.4-v0.7, with ml/evaluate_external_cohort.py (this protocol as --protocol), 2000 bootstrap resamples, seed 0, then per-class Wilson intervals. Outputs: reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-v08-result.json.",
+  "metrics": "as in the v0.5-v0.7 comparison protocols; differences descriptive only, no significance claim",
+  "decision_rules": "No model is put into the web service on the basis of these results. No thresholds, calibration, TTA or re-selection after seeing them. If BraTS-MEN patient recall is below 0.80, any further round is proposed and confirmed before training and counted as a fifth reuse.",
+  "limitations": [
+    "Fourth comparison on the same cohorts: adaptation to them is possible even though their images were never used for training.",
+    "Possible institution/patient overlap between MEN-RT (training) and BraTS-MEN 2023 (evaluation).",
+    "All limitations of the individual cohort protocols apply (image-level BDNeuro, single-class PitNET/BraTS-MEN)."
+  ]
+}
