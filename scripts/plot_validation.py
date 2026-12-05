@@ -2,7 +2,7 @@
 
   python scripts/plot_validation.py
 
-Writes docs/readme/internal-validation.png, docs/readme/external-validation.png, docs/readme/v04-vs-v09.png and docs/readme/worst-vs-v10.png.
+Writes docs/readme/internal-validation.png, docs/readme/external-validation.png, docs/readme/v04-vs-v10.png and docs/readme/worst-vs-v10.png.
 Style: the SIRIUS logo palette, sky blue #9ACFF8 -> navy #11254F. Soft sky gradient background with a sky-to-navy accent strip;
 one colour per model version on that ramp, oldest lightest (v0.4) to newest darkest (v1.0 = logo navy).
 No metric value is written in this file: every number comes from reports/*.json,
@@ -101,7 +101,7 @@ def internal_rows():
         rows.append((f'[v0.6 풀 fold] v0.8 후보\n+ MEN-RT 수막종 {v08["pool"]["menrt_images"]:,}장', v08['cv']['v08']['mean_macro_f1'], v08['cv']['v08']['std_macro_f1'], VERSION_COLOR['v08']))
     if (REPORTS / 'model-selection-v09.json').exists():
         v09 = load('model-selection-v09.json')
-        rows.append((f'[v0.6 풀 fold] v0.9 후보 [선택됨]\n+ MEN-RT 두개골 제거본만 {v09["pool"]["menrt_stripped_images"]:,}장', v09['cv']['mean_macro_f1'], v09['cv']['std_macro_f1'], VERSION_COLOR['v09']))
+        rows.append((f'[v0.6 풀 fold] v0.9 후보\n+ MEN-RT 두개골 제거본만 {v09["pool"]["menrt_stripped_images"]:,}장', v09['cv']['mean_macro_f1'], v09['cv']['std_macro_f1'], VERSION_COLOR['v09']))
     if (REPORTS / 'model-selection-v10.json').exists():
         v10 = load('model-selection-v10.json')
         adopted = v10['selected'] == 'v10' or str(v10.get('selected_final', '')).startswith('v10')
@@ -140,8 +140,8 @@ def plot_internal():
     plt.close(fig)
 
 
-LATER = ('v05', 'v06', 'v07', 'v08', 'v09')  # later models compared on the same manifests: …-v05-result.json, …-v06-, …
-VERSION_KO = {'v04': 'v0.4 (현재 웹 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보', 'v07': 'v0.7 후보', 'v08': 'v0.8 후보', 'v09': 'v0.9 후보 (선택됨)'}
+LATER = ('v05', 'v06', 'v07', 'v08', 'v09', 'v10')  # later models compared on the same manifests: …-v05-result.json, …-v06-, …
+VERSION_KO = {'v04': 'v0.4 (현재 웹 모델)', 'v05': 'v0.5 후보', 'v06': 'v0.6 후보', 'v07': 'v0.7 후보', 'v08': 'v0.8 후보', 'v09': 'v0.9 후보', 'v10': 'v1.0 (예외 채택)'}
 
 
 def external_results():
@@ -258,7 +258,7 @@ def plot_external():
     if len(shown) > 1:
         note += f' 같은 외부 자료로 {len(shown)}개 후보를 비교했으므로 독립 검증이 아닌 예비 외부 테스트입니다.'
     if 'v08' in shown:
-        note += ' v0.8·v0.9는 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있습니다.'
+        note += ' v0.8–v1.0은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있습니다.'
     fig.text(0.01, 0.01, note, fontsize=8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.06, 1, 0.95))
     decorate(fig)
@@ -267,27 +267,27 @@ def plot_external():
     return True
 
 
-COMPARE = ('v04', 'v08', 'v09')  # at-a-glance chart: current web model, previous candidate, selected candidate
-COMPARE_KO = {'v04': 'v0.4 (현재 웹 모델)', 'v08': 'v0.8 후보 (이전)', 'v09': 'v0.9 후보 (선택됨, 미적용)'}
+COMPARE = ('v04', 'v09', 'v10')  # at-a-glance chart: current web model, previous candidate, owner-exception candidate
+COMPARE_KO = {'v04': 'v0.4 (현재 웹 모델)', 'v09': 'v0.9 후보 (이전)', 'v10': 'v1.0 (예외 채택, 웹 미적용)'}
 
 
 def compare_rows():
     """(label, {version: (value, err)}) with err = (lo, hi) or None. Only from report JSONs."""
-    if not (REPORTS / 'model-selection-v09.json').exists() or not (REPORTS / 'external-validation-brats-men-v09-result.json').exists():
+    if not (REPORTS / 'model-selection-v10.json').exists() or not (REPORTS / 'external-validation-brats-men-v10-result.json').exists():
         return None
     sel = load('model-selection.json')
     m4 = sel['models'][sel['selected_experiment']]
-    c8 = load('model-selection-v08.json')['cv']['v08']
-    v09 = load('model-selection-v09.json')
-    c9, ex = v09['cv'], v09['exploratory_test']
+    c9 = load('model-selection-v09.json')['cv']
+    v10 = load('model-selection-v10.json')
+    c10, ex = v10['cv'], v10['exploratory_test']
 
     def sd(mean, std):
         return (mean, (mean - std, mean + std)) if std else (mean, None)
 
-    rows = [('내부 교차검증\nmacro-F1 (±SD)*', {'v04': sd(m4['mean_macro_f1'], m4.get('std_macro_f1')), 'v08': sd(c8['mean_macro_f1'], c8['std_macro_f1']),
-                                          'v09': sd(c9['mean_macro_f1'], c9['std_macro_f1'])}),
+    rows = [('내부 교차검증\nmacro-F1 (±SD)*', {'v04': sd(m4['mean_macro_f1'], m4.get('std_macro_f1')), 'v09': sd(c9['mean_macro_f1'], c9['std_macro_f1']),
+                                          'v10': sd(c10['mean_macro_f1'], c10['std_macro_f1'])}),
             ('탐색용 테스트\n정확도 (참고)', {v: (ex[v]['accuracy'], None) for v in COMPARE})]
-    suffix = {'v04': '', 'v08': '-v08', 'v09': '-v09'}
+    suffix = {'v04': '', 'v09': '-v09', 'v10': '-v10'}
     bd = {v: load(f'external-validation-bdneuro{suffix[v]}-result.json') for v in COMPARE}
     for key, name in (('accuracy', '정확도'), ('macro_f1', 'macro-F1')):
         rows.append((f'BDNeuro\n{name}', {v: (bd[v]['image_level'][key], tuple(bd[v]['image_level_ci'][key])) for v in COMPARE}))
@@ -324,17 +324,17 @@ def plot_compare():
     ax.axhline(0.8, color=TARGET, lw=1.0, ls=':')
     ax.text(-0.48, 0.805, '목표 0.80', ha='left', va='bottom', fontsize=8.5, color=TARGET)
     ax.set_ylabel('값 (0–1)', fontsize=10)
-    ax.set_title('v0.4 (현재 웹 모델) vs v0.8 vs v0.9 (선택된 후보, 웹 미적용) · 한눈에 비교', fontsize=13, loc='left', color=TITLE)
+    ax.set_title('v0.4 (현재 웹 모델) vs v0.9 vs v1.0 (예외 채택, 웹 미적용) · 한눈에 비교', fontsize=13, loc='left', color=TITLE)
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color=VERSION_COLOR[v], label=COMPARE_KO[v]) for v in COMPARE],
               loc='upper right', bbox_to_anchor=(1.0, 1.13), ncol=3, fontsize=9, frameon=False)
-    note = ('* 내부 교차검증은 v0.4(개발 4,425장)와 v0.8·v0.9(v0.6 풀 fold + MEN-RT)의 자료·분할이 달라 v0.4와 직접 비교 불가. '
-            '외부 수치는 같은 자료를 다섯 번 재사용한 예비 외부 테스트(독립 검증 아님), 오차 막대는 95% CI(부트스트랩·Wilson). '
-            'v0.8·v0.9는 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. 임상 성능 아님.')
+    note = ('* 내부 교차검증은 v0.4(개발 4,425장)와 v0.9·v1.0(v0.6 풀 fold + MEN-RT)의 자료·분할이 달라 v0.4와 직접 비교 불가. '
+            '외부 수치는 같은 자료를 여섯 번 재사용한 예비 외부 테스트(독립 검증 아님), 오차 막대는 95% CI(부트스트랩·Wilson). '
+            'v0.8–v1.0은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. v1.0은 내부 기준 (a) 미달을 본 뒤 예외 채택. 임상 성능 아님.')
     fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     decorate(fig)
-    fig.savefig(OUT / 'v04-vs-v09.png', dpi=200)
+    fig.savefig(OUT / 'v04-vs-v10.png', dpi=200)
     plt.close(fig)
     return True
 
@@ -432,7 +432,7 @@ def plot_worst_vs_v10():
               loc='upper right', bbox_to_anchor=(1.0, 1.16), ncol=2, fontsize=9, frameon=False)
     note = (f'최악 모델 = 주요 외부 지표 3개(BDNeuro macro-F1, PitNET 축상, BraTS-MEN) 평균이 가장 낮은 버전 ({wk} {scores[worst]:.3f}). '
             '* 내부 교차검증은 자료·분할이 달라 직접 비교 불가. 외부 수치는 같은 자료를 재사용한 예비 외부 테스트(독립 검증 아님), 오차 막대 95% CI. '
-            'v1.0은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. 점선 막대는 아직 평가 전. 임상 성능 아님.')
+            'v1.0은 BraTS 2024 MEN-RT로 학습해 BraTS-MEN과 기관이 겹칠 수 있음. 임상 성능 아님.')
     fig.text(0.01, 0.01, note, fontsize=7.8, color=MUTED, wrap=True)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     decorate(fig)
@@ -455,7 +455,7 @@ def main():
     pair = plot_compare()
     plot_worst_vs_v10()
     print('wrote', OUT / 'internal-validation.png', OUT / 'external-validation.png' if drew else '(no external results)',
-          OUT / 'v04-vs-v09.png' if pair else '(no v0.9 results)')
+          OUT / 'v04-vs-v10.png' if pair else '(no v1.0 results)')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,378 @@
+{
+  "model": "v1.0 candidate, owner exception (model.pth e58203ae...), protocol reports/external-validation-v10-comparison-protocol.json",
+  "short_name": "BDNeuro-MRI",
+  "unit_of_analysis": "IMAGE-LEVEL. No patient identifiers: patient_level fields equal image level.",
+  "patients": 1418,
+  "images": 1418,
+  "patients_per_class": {
+    "glioma_tumor": 580,
+    "meningioma_tumor": 299,
+    "pituitary_tumor": 318,
+    "no_tumor": 221
+  },
+  "development_patient_overlap": 0,
+  "image_level": {
+    "n": 1418,
+    "accuracy": 0.902,
+    "macro_f1": 0.8978,
+    "classes_present": [
+      "glioma_tumor",
+      "meningioma_tumor",
+      "pituitary_tumor",
+      "no_tumor"
+    ],
+    "per_class": {
+      "glioma_tumor": {
+        "support": 580,
+        "precision": 0.9826,
+        "recall": 0.8741,
+        "f1": 0.9252
+      },
+      "meningioma_tumor": {
+        "support": 299,
+        "precision": 0.7789,
+        "recall": 0.99,
+        "f1": 0.8719
+      },
+      "pituitary_tumor": {
+        "support": 318,
+        "precision": 0.9962,
+        "recall": 0.8208,
+        "f1": 0.9
+      },
+      "no_tumor": {
+        "support": 221,
+        "precision": 0.8269,
+        "recall": 0.9729,
+        "f1": 0.894
+      }
+    },
+    "confusion_matrix": [
+      [
+        507,
+        45,
+        0,
+        28
+      ],
+      [
+        2,
+        296,
+        0,
+        1
+      ],
+      [
+        4,
+        37,
+        261,
+        16
+      ],
+      [
+        3,
+        2,
+        1,
+        215
+      ]
+    ]
+  },
+  "image_level_ci": {
+    "method": "patient-cluster bootstrap",
+    "resamples": 2000,
+    "level": 0.95,
+    "accuracy": [
+      0.8865,
+      0.9168
+    ],
+    "macro_f1": [
+      0.8815,
+      0.9133
+    ]
+  },
+  "patient_level": {
+    "n": 1418,
+    "accuracy": 0.902,
+    "macro_f1": 0.8978,
+    "classes_present": [
+      "glioma_tumor",
+      "meningioma_tumor",
+      "pituitary_tumor",
+      "no_tumor"
+    ],
+    "per_class": {
+      "glioma_tumor": {
+        "support": 580,
+        "precision": 0.9826,
+        "recall": 0.8741,
+        "f1": 0.9252
+      },
+      "meningioma_tumor": {
+        "support": 299,
+        "precision": 0.7789,
+        "recall": 0.99,
+        "f1": 0.8719
+      },
+      "pituitary_tumor": {
+        "support": 318,
+        "precision": 0.9962,
+        "recall": 0.8208,
+        "f1": 0.9
+      },
+      "no_tumor": {
+        "support": 221,
+        "precision": 0.8269,
+        "recall": 0.9729,
+        "f1": 0.894
+      }
+    },
+    "confusion_matrix": [
+      [
+        507,
+        45,
+        0,
+        28
+      ],
+      [
+        2,
+        296,
+        0,
+        1
+      ],
+      [
+        4,
+        37,
+        261,
+        16
+      ],
+      [
+        3,
+        2,
+        1,
+        215
+      ]
+    ]
+  },
+  "patient_level_by_site": {
+    "Test": {
+      "n": 245,
+      "accuracy": 0.8531,
+      "macro_f1": 0.8695,
+      "classes_present": [
+        "glioma_tumor",
+        "meningioma_tumor"
+      ],
+      "per_class": {
+        "glioma_tumor": {
+          "support": 116,
+          "precision": 0.9765,
+          "recall": 0.7155,
+          "f1": 0.8259
+        },
+        "meningioma_tumor": {
+          "support": 129,
+          "precision": 0.8571,
+          "recall": 0.9767,
+          "f1": 0.913
+        },
+        "pituitary_tumor": {
+          "support": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "no_tumor": {
+          "support": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          83,
+          21,
+          0,
+          12
+        ],
+        [
+          2,
+          126,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "Train": {
+      "n": 1173,
+      "accuracy": 0.9122,
+      "macro_f1": 0.9025,
+      "classes_present": [
+        "glioma_tumor",
+        "meningioma_tumor",
+        "pituitary_tumor",
+        "no_tumor"
+      ],
+      "per_class": {
+        "glioma_tumor": {
+          "support": 464,
+          "precision": 0.9838,
+          "recall": 0.9138,
+          "f1": 0.9475
+        },
+        "meningioma_tumor": {
+          "support": 170,
+          "precision": 0.7296,
+          "recall": 1.0,
+          "f1": 0.8437
+        },
+        "pituitary_tumor": {
+          "support": 318,
+          "precision": 0.9962,
+          "recall": 0.8208,
+          "f1": 0.9
+        },
+        "no_tumor": {
+          "support": 221,
+          "precision": 0.8704,
+          "recall": 0.9729,
+          "f1": 0.9188
+        }
+      },
+      "confusion_matrix": [
+        [
+          424,
+          24,
+          0,
+          16
+        ],
+        [
+          0,
+          170,
+          0,
+          0
+        ],
+        [
+          4,
+          37,
+          261,
+          16
+        ],
+        [
+          3,
+          2,
+          1,
+          215
+        ]
+      ]
+    }
+  },
+  "classes_below_minimum": [],
+  "minimum_patients_per_class": 20,
+  "interpretable_as_four_class_result": true,
+  "protocol_sha256": "60e03c15116c98d0ddb16e1211e80667c86c8b12be1fe13812dc95c59b14642e",
+  "manifest_sha256": "26cba27aa99ff6a25a9481987636f975171a92b91b193fecfdb2e003b1e9aaa4",
+  "clinical_validation": false,
+  "recall_wilson_95": {
+    "method": "Wilson score interval per class, from the confusion matrix (pre-registered)",
+    "image_level": {
+      "glioma_tumor": {
+        "correct": 507,
+        "n": 580,
+        "recall": 0.8741,
+        "wilson_95": [
+          0.8447,
+          0.8987
+        ]
+      },
+      "meningioma_tumor": {
+        "correct": 296,
+        "n": 299,
+        "recall": 0.99,
+        "wilson_95": [
+          0.9709,
+          0.9966
+        ]
+      },
+      "pituitary_tumor": {
+        "correct": 261,
+        "n": 318,
+        "recall": 0.8208,
+        "wilson_95": [
+          0.7748,
+          0.859
+        ]
+      },
+      "no_tumor": {
+        "correct": 215,
+        "n": 221,
+        "recall": 0.9729,
+        "wilson_95": [
+          0.942,
+          0.9875
+        ]
+      }
+    },
+    "patient_level": {
+      "glioma_tumor": {
+        "correct": 507,
+        "n": 580,
+        "recall": 0.8741,
+        "wilson_95": [
+          0.8447,
+          0.8987
+        ]
+      },
+      "meningioma_tumor": {
+        "correct": 296,
+        "n": 299,
+        "recall": 0.99,
+        "wilson_95": [
+          0.9709,
+          0.9966
+        ]
+      },
+      "pituitary_tumor": {
+        "correct": 261,
+        "n": 318,
+        "recall": 0.8208,
+        "wilson_95": [
+          0.7748,
+          0.859
+        ]
+      },
+      "no_tumor": {
+        "correct": 215,
+        "n": 221,
+        "recall": 0.9729,
+        "wilson_95": [
+          0.942,
+          0.9875
+        ]
+      }
+    }
+  },
+  "predicted_class_distribution": {
+    "image_level": {
+      "glioma_tumor": 516,
+      "meningioma_tumor": 380,
+      "pituitary_tumor": 262,
+      "no_tumor": 260
+    },
+    "patient_level": {
+      "glioma_tumor": 516,
+      "meningioma_tumor": 380,
+      "pituitary_tumor": 262,
+      "no_tumor": 260
+    }
+  }
+}
