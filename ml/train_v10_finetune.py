@@ -43,6 +43,8 @@ def main():
     parser.add_argument('--v06', type=Path, required=True)
     parser.add_argument('--v07', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--owner-exception', action='store_true',
+                        help='train the final model although the pre-declared rule did not select v1.0 (owner decision after seeing CV; recorded in model_meta.json)')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(12)
@@ -162,9 +164,11 @@ def main():
     (args.output / 'cross-validation.json').write_text(json.dumps(cv, indent=2))
     log(json.dumps({'mean': mean, 'menrt_hdbet_recall': rec_strip, 'dev_pituitary_recall': pit_rec, 'menrt_native_recall': rec_native,
                     'ixi_rate': ixi_rate, 'criteria': crit, 'selected': cv['selected']}))
-    if cv['selected'] != 'v10':
+    if cv['selected'] != 'v10' and not args.owner_exception:
         log('v1.0 not selected: no final model trained')
         return
+    if cv['selected'] != 'v10':
+        log('v1.0 not selected by the pre-declared rule; final model trained as an OWNER EXCEPTION after seeing CV results (see reports/model-selection-v10.json)')
     epochs = int(np.median([p['best_epoch'] for p in progress]))
     ap = np.concatenate([paths, s_paths, m_paths[is_strip]])
     ay = np.concatenate([y, s_y, m_y[is_strip]])
@@ -178,6 +182,7 @@ def main():
             'settings': SETTINGS, 'augmentation': AUGMENT, 'final_epochs': epochs, 'pool_total': int(len(ay)),
             'grouped_cv_macro_f1': mean, 'v07_same_folds_macro_f1': V07_MEAN,
             'training_data_licences': 'includes BraTS 2024 MEN-RT (CC BY-NC 4.0): non-commercial use only',
+            'selection': cv['selected'] if cv['selected'] == 'v10' else 'owner exception after CV results: pre-declared criterion (a) failed (mean CV macro-F1 below v0.7 - 0.003); (b)(c)(d) passed',
             'clinical_validation': False, 'external_cohorts_used': False, 'holdout_used': False}
     (args.output / 'model_meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
     log('done')

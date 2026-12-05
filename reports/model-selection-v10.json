@@ -412,7 +412,16 @@
     "d_dev_pituitary_recall_ge_0_95": true
   },
   "selected": "none",
-  "outcome": "v1.0 NOT selected: criterion (a) failed (mean 0.98839 < 0.99004). Per the pre-declared rule no final model was trained, no comparison protocol was registered and no external prediction was made; the external cohorts were not used for a sixth time.",
   "external_cohorts_used": false,
-  "holdout_used": false
+  "holdout_used": false,
+  "outcome_by_preregistered_rule": "v1.0 NOT selected: criterion (a) failed (mean 0.98839 < 0.99004). Per the pre-declared rule no final model was trained, no comparison protocol was registered and no external prediction was made; the external cohorts were not used for a sixth time.",
+  "owner_exception": {
+    "decided_at_utc": "2026-12-05T18:20Z",
+    "decision": "After seeing the CV results, the project owner chose to adopt v1.0 anyway (owner message in the project chat: since the other criteria passed comfortably, use v1.0; then confirmed). This is a POST-HOC EXCEPTION to the pre-declared rule in reports/v10-training-config.json (c5d560b), which is left unchanged.",
+    "failed_criterion": "(a) mean CV macro-F1 0.98839 < 0.99004 (v0.7 0.99304 - 0.003); v1.0 is 0.0042 below v0.7 and 0.0028 below v0.9 on the same validation images",
+    "passed_criteria": "(b) held-out MEN-RT HD-BET patient recall 0.983; (c) IXI native normals called meningioma 0%; (d) development pituitary recall 0.993",
+    "consequence": "v1.0 is NOT a pre-registered selection. Its final model is trained (median best epoch) only because of this exception, then frozen and evaluated once on the external cohorts as the SIXTH comparison. Results must be reported with this exception disclosed.",
+    "web_model": "unchanged (v0.4); the owner asked not to change the web model"
+  },
+  "selected_final": "v10 (owner exception, criterion (a) failed)"
 }
