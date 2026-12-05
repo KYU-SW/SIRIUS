@@ -71,13 +71,7 @@
 - MRI가 보편화되면서 증상 없이 **우연히 발견되는 수막종**이 늘고 있습니다. 중·노년 인구(평균 65세, 5,800명) 대상 MRI 연구에서 우연 발견 빈도는 **약 2.5%**였습니다. 새로 진단되는 수막종의 약 30%는 이렇게 우연히 발견됩니다(Islim 외, 2019).
 - 작고 증상 없는 수막종은 보통 **경과관찰(active surveillance)**을 합니다. 유럽신경종양학회(EANO)는 1등급·추정 수막종에 대해 **5년간 매년 MRI, 이후 간격을 두 배로** 늘리는 방식을 권고합니다(근거 등급 4, 전문가 의견 수준).
 
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'pie1': '#11254F', 'pie2': '#9ACFF8', 'pieStrokeColor': '#ffffff', 'pieOuterStrokeColor': '#5B8FCF', 'pieTitleTextColor': '#11254F', 'pieSectionTextColor': '#ffffff', 'pieLegendTextColor': '#11254F'}}}%%
-pie showData
-    title 원발성 뇌·중추신경계 종양 중 수막종 비율 (CBTRUS 2018–2022)
-    "수막종" : 42.6
-    "기타 원발성 종양" : 57.4
-```
+<p align="center"><img src="docs/readme/meningioma-share.svg" alt="원발성 뇌·중추신경계 종양 중 수막종 비율: 미국 42.6%(CBTRUS 2018–2022), 한국 37.3%(2013)" width="100%" /></p>
 
 **문제는 MRI와 MRI 사이의 1년입니다.**
 
