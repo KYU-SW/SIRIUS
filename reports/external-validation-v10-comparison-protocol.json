@@ -1,0 +1,55 @@
+{
+  "title": "SIRIUS imaging model v1.0 candidate (owner exception): SIXTH comparison on the reused external cohorts (single evaluation)",
+  "status": "registered-before-predictions",
+  "registered_at_utc": "2026-12-05T21:01:24Z",
+  "frozen_model": {
+    "name": "v1.0 candidate: EfficientNet-B0 fully fine-tuned on the v1.0 pool (ml/train_v10_finetune.py --owner-exception), experiment run-015-v10-finetune",
+    "architecture": "efficientnet_b0_finetuned (loader: ml/cnn_backend.EfficientNetFinetuned)",
+    "torch_version": "2.15.0+cpu",
+    "files_sha256": {
+      "model.pth": "e58203ae1d38cdbf9a204d853c0acbc90412fdc7cbda55ee9bdb5a7bf273e8e9"
+    },
+    "preprocessing": "ml/infer_server.py analyze() (EfficientNet-B0 ImageNet transform: resize 256, center crop 224); argmax, no threshold, no test-time augmentation",
+    "licence_note": "trained partly on BraTS 2024 MEN-RT (CC BY-NC 4.0): the model inherits the non-commercial restriction"
+  },
+  "reference_models": {
+    "v0.9": "model.pth 8f68643c...; results reports/external-validation-*-v09-result.json (recorded, unchanged)",
+    "v0.8": "model.pth dc3dfc1a...; results reports/external-validation-*-v08-result.json (recorded, unchanged)",
+    "v0.7": "model.pth 05a75188...; results reports/external-validation-*-v07-result.json (recorded, unchanged)",
+    "v0.6": "model.pth 5811edcc...; results reports/external-validation-*-v06-result.json (recorded, unchanged)",
+    "v0.5": "model.pth 3fcfb81f...; results reports/external-validation-*-v05-result.json (recorded, unchanged)",
+    "v0.4": "classifier.joblib bbb7e7d7..., backbone.pth 29483d25...; results reports/external-validation-*-result.json (recorded, unchanged)"
+  },
+  "selection_or_training_on_this_dataset": false,
+  "reused_data_warning": "These cohorts are being used for the SIXTH model comparison (v0.5, v0.6, v0.7, v0.8, v0.9, v1.0). The v1.0 design (validated HD-BET skull stripping of MEN-RT) was motivated by the v0.8/v0.9 external results. The results are a preliminary external test on reused data, not independent validation.",
+  "brats_men_specific_caveat": "v1.0 is trained on HD-BET skull-stripped BraTS 2024 MEN-RT renders (480 patients). No identical or same-geometry scans were found (reports/v08-training-data.json), but MEN-RT and BraTS-MEN 2023 may share contributing institutions and patients; the v1.0 BraTS-MEN number is labelled accordingly.",
+  "cohorts_and_manifests": {
+    "bdneuro (image level)": {
+      "protocol": "reports/external-validation-bdneuro-protocol.json",
+      "manifest_sha256": "26cba27aa99ff6a25a9481987636f975171a92b91b193fecfdb2e003b1e9aaa4"
+    },
+    "pitnet axial (patient level, primary)": {
+      "protocol": "reports/external-validation-pitnet-protocol.json",
+      "manifest_sha256": "220f1e7ab5b6dcb643f9e4410efb38003ca0a289394c9f39febe423d36513160"
+    },
+    "pitnet coronal (patient level, secondary)": {
+      "protocol": "reports/external-validation-pitnet-protocol.json",
+      "manifest_sha256": "a317016b8de7e18de44a75b7348bc917137b16f4f6dfa78dd0b9c7ace4d905e7"
+    },
+    "brats-men axial (patient level)": {
+      "protocol": "reports/external-validation-brats-men-protocol.json",
+      "manifest_sha256": "90b07b18ba3508cc5e467ce01038e5c95d21874cc98ce31d8805c925327002df"
+    }
+  },
+  "procedure": "Exactly one v1.0 model, evaluated once on the identical manifests and rendered images used for v0.4-v0.9, with ml/evaluate_external_cohort.py (this protocol as --protocol), 2000 bootstrap resamples, seed 0, then per-class Wilson intervals. Outputs: reports/external-validation-{bdneuro,pitnet,pitnet-coronal,brats-men}-v10-result.json.",
+  "metrics": "as in the v0.5-v0.9 comparison protocols; the owner's 0.80 target per headline metric is reported descriptively; differences descriptive only, no significance claim",
+  "decision_rules": "No model is put into the web service on the basis of these results. No thresholds, calibration, TTA or re-selection after seeing them. Any further round is proposed and confirmed before training, uses no evaluation data, and is counted as a seventh reuse.",
+  "limitations": [
+    "Sixth comparison on the same cohorts: adaptation to them through design choices is possible even though their images were never used for training.",
+    "v1.0 failed pre-registered criterion (a) and was adopted by owner decision after seeing CV results.",
+    "Possible institution/patient overlap between MEN-RT (training) and BraTS-MEN 2023 (evaluation).",
+    "All limitations of the individual cohort protocols apply (image-level BDNeuro, single-class PitNET/BraTS-MEN)."
+  ],
+  "how_v10_was_chosen": "NOT selected by the pre-declared rule in reports/v10-training-config.json (c5d560b, before training, unchanged): (a) mean grouped CV macro-F1 0.98839 < 0.99304 - 0.003 = 0.99004 -> FAILED; (b) held-out MEN-RT HD-BET patient recall 0.983 (480 patients) >= 0.90 passed; (c) IXI native normals called meningioma 0% <= 5% passed; (d) development pituitary recall 0.993 >= 0.95 passed. The owner decided AFTER seeing these CV results (2026-12-05T18:20Z) to adopt v1.0 anyway as a disclosed post-hoc exception (reports/model-selection-v10.json: owner_exception). The rule itself was not changed. No external result was seen for v1.0 before this registration.",
+  "owner_exception_disclosure": "Post-hoc exception to a pre-registered rule; README and reports label v1.0 as 예외 채택 (기준 (a) 미달). This weakens the pre-registration and is reported as such."
+}
