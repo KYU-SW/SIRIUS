@@ -435,7 +435,7 @@ def plot_gap_v10():
         ax.spines[side].set_visible(False)
     ax.tick_params(axis='y', length=0)
     ax.text(1.035, len(rows) - 0.45, '차이', fontsize=9, color=MUTED, ha='left', va='bottom')
-    ax.set_title('v1.0 (예외 채택) 내부 수치 vs 외부 수치: 얼마나 떨어졌나', fontsize=13, loc='left', color=TITLE, pad=14)
+    ax.set_title('v1.0 (예외 채택) 내부 vs 외부 수치', fontsize=13, loc='left', color=TITLE, pad=14)
     from matplotlib.lines import Line2D
     handles = [Line2D([], [], marker='o', ls='', markersize=9, markerfacecolor=c, markeredgecolor='white', label=t)
                for c, t in ((SKY, '내부 (개발 쪽 검증)'), (NAVY, '외부 (개발에 쓰지 않은 자료)'))]
