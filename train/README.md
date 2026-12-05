@@ -138,7 +138,7 @@ function modelAnalyze(canvas){
 | `model.json 404` | 경로 확인. `C:\neuro\model\model.json` 이어야 합니다 (`web_model` 폴더째로 넣으면 안 됩니다) |
 | `tf is not defined` | `index.html` 에서 `tf.min.js` 가 `engine.js` 보다 **뒤**에 있습니다 |
 | 결과 종류가 항상 뒤바뀜 | 학습 때 `CLASS_NAMES` 순서가 `engine.js` 의 `CLASSES` 와 달랐습니다. `model/labels.json` 의 `classes` 를 확인하세요 |
-| 분석이 1~2초 멈춘다 | 정상입니다. 첫 추론은 GPU 셰이더 컴파일 때문에 느립니다 |
+| 분석이 1–2초 멈춘다 | 정상입니다. 첫 추론은 GPU 셰이더 컴파일 때문에 느립니다 |
 
 ## 4. 지금 안 되는 것
 
