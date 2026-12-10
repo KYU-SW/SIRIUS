@@ -11,6 +11,7 @@ const FUS = {
   view:'home', save:'', msg:'', msgOk:false, delAsk:'', exportAsk:false, copyMsg:'',
   draft:null, careOk:false, test:null, timers:new Set(), keyOn:false, opener:null, dead:false, audio:null,
   bkSeq:0, busy:false, rid:0, pid:0, copyTok:0, locked:[], rs:null, bkMsg:'', bkOk:false,   // 백업·복원: 요청 번호, 교체 저장 중, 복호화한 미리보기(종료 시 지움), 안내문
+  rp:null, rpSeq:0, rpMsg:'', rpOk:false,   // 판독문 읽기: 읽어 낸 제안 값(메모리만, 원문 없음) · 요청 번호 · 안내문
 };
 const fuEl = id => document.getElementById(id);
 const fuNow = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -58,11 +59,11 @@ function followupEnter(){
   FUS.dead = false; FUS.pid++; FUS.copyTok++; FUS.copyMsg = ''; fuStageClose();
   fuState();
   FUS.view = 'home'; FUS.msg = ''; FUS.delAsk = ''; FUS.exportAsk = false; FUS.draft = null; FUS.save = ''; FUS.busy = false;
-  fuBkClear(); fuRender();
+  fuBkClear(); fuRpClear(); fuRender();
 }
 function followupReset(){
   FUS.dead = true; FUS.pid++; FUS.copyTok++; FUS.busy = false; FUS.locked = [];
-  fuBkClear(); fuStageClose();
+  fuBkClear(); fuRpClear(); fuStageClose();
   FUS.view = 'home'; FUS.save = ''; FUS.msg = ''; FUS.delAsk = ''; FUS.exportAsk = false; FUS.copyMsg = ''; FUS.draft = null; FUS.careOk = false;
   S.followup = null;
   const r = fuEl('fuRoot'); if(r) r.innerHTML = '';
@@ -167,6 +168,7 @@ function fuRender(){
   else if(v === 'meds') html = fuMedsForm();
   else if(v === 'summary') html = fuSummary();
   else if(v === 'backup') html = fuBackup();
+  else if(v === 'report') html = fuReport();
   const msg = FUS.msg ? `<div class="${FUS.msgOk ? 'okmsg' : 'err'}" role="${FUS.msgOk ? 'status' : 'alert'}">${esc(FUS.msg)}</div>` : '';
   root.innerHTML = msg + html;
   fuRenderSave(); if(v === 'backup') fuBkShow();
@@ -175,7 +177,7 @@ function fuRender(){
 function fuGo(view){
   if(FUS.busy) return;                                        // 교체 저장 중에는 화면을 옮기지 않음
   if(view === 'backup' && (FUS.view === 'tapDone' || FUS.view === 'vfDone' || FUS.view === 'rhythmDone') && FUS.draft){ FUS.msg = '저장하지 않은 검사 결과가 있습니다. 먼저 저장하거나 버린 뒤 백업·복원을 열어 주세요.'; FUS.msgOk = false; return fuRender(); }
-  fuBkClear(); fuAudioStop(); FUS.copyTok++; FUS.view = view; FUS.msg = ''; FUS.delAsk = ''; FUS.exportAsk = false; FUS.copyMsg = ''; if(view !== 'care') FUS.careOk = false; fuRender(); }
+  fuBkClear(); if(view !== 'report') fuRpClear(); fuAudioStop(); FUS.copyTok++; FUS.view = view; FUS.msg = ''; FUS.delAsk = ''; FUS.exportAsk = false; FUS.copyMsg = ''; if(view !== 'care') FUS.careOk = false; fuRender(); }
 
 function fuHome(){
   const s = fuState(), cfg = FU.setupFor(s.loc);
@@ -197,6 +199,7 @@ function fuHome(){
   return `${FU_EMERGENCY_HTML}
   <div class="card"><div class="card-hd"><h3>내 종양 정보</h3><span class="right" id="fuSave" role="status" aria-live="polite"></span></div><div class="card-pad">
     <p class="tiny">판독지의 내용을 보고 직접 입력합니다. 입력한 값은 계정별로 암호화해 이 브라우저에만 저장하며 서버로 보내지 않습니다.</p>
+    <div class="fu-rpcta"><button class="btn sm primary" data-fu="go" data-v="report">판독문으로 채우기</button><span class="tiny">판독문 PDF·글을 올리면 위치·치우친 쪽·크기·촬영일을 찾아 미리 채웁니다. 저장하기 전에 직접 확인합니다.</span></div>
     <div class="fu-grid">
       <div class="field"><label for="fuLoc">종양 위치</label>${fuSel('fuLoc', s.loc, locOpts)}<span class="help">${esc(FU.LOCS.find(l => l.id === s.loc).hint)}. 위치를 바꾸면 아래 체크 구성이 바뀝니다.</span></div>
       <div class="field"><label for="fuSide">치우친 쪽</label>${fuSel('fuSide', s.side, sideOpts)}<span class="help">판독지 표기: <b>Rt.</b> = 오른쪽, <b>Lt.</b> = 왼쪽, <b>midline</b> = 가운데. 모르면 ‘모름’(가운데와 같은 검사 지도)을 고르세요. ${esc(FU.SIDES.find(x => x.id === s.side).hint)}.</span></div>
@@ -724,6 +727,7 @@ function fuLock(on){                                          // 교체 저장 �
 function followupLeave(){
   if(FUS.busy){ fuBkSay('기록을 교체해 저장하는 중입니다. 끝난 뒤 이동해 주세요.', false); return false; }
   if(FUS.view === 'backup'){ fuBkClear(); FUS.view = 'home'; fuRender(); }
+  if(FUS.view === 'report'){ fuRpClear(); FUS.view = 'home'; fuRender(); }   // 판독문 글·읽은 값은 화면을 떠나면 지움
   return true;
 }
 function fuBkSay(msg, ok){
@@ -893,6 +897,8 @@ function fuOnClick(e){
     const r = FU.setMeds(S.followup, sel ? sel.value : '', fuVal('fuMedDate'), today);
     if(fuApply(r, '기록했습니다.')){ FUS.view = 'home'; fuRender(); } return;
   }
+  if(a === 'rpRead') return void fuRpRead();
+  if(a === 'rpApply') return fuRpApply();
   if(a === 'exportAsk'){ FUS.exportAsk = true; return fuRender(); }
   if(a === 'bkExport') return void fuBkExport();
   if(a === 'bkRead') return void fuBkRead();
@@ -903,6 +909,7 @@ function fuOnClick(e){
 }
 function fuOnChange(e){
   const t = e.target; if(!t || !fuLogged() || FUS.busy) return;
+  if(t.id === 'fuRpFile') return void fuRpFile(t);
   if(t.id === 'fuRsFile'){ FUS.rs = null; FUS.bkSeq++; fuBkPreview(); const e = fuEl('fuRsPass'); if(e) e.value = ''; return fuBkSay('', true); }   // 새 파일 선택 — 이전 결과 무효
   if(t.id === 'fuLoc') return void fuApply(FU.setLoc(S.followup, t.value), '종양 위치를 바꿨습니다. 아래 체크 구성이 바뀝니다.');
   if(t.id === 'fuSide') return void fuApply(FU.setSide(S.followup, t.value), '치우친 쪽을 바꿨습니다. 정밀 시야검사 지도가 바뀌면 새 기준선을 만듭니다.');
@@ -928,3 +935,110 @@ function fuOnChange(e){
   fuEl('fuTapPad').addEventListener('pointerdown', onPointer);   // 두드리기는 스페이스바만 세므로 여기 입력은 무시됨
   fuEl('fuField').addEventListener('pointerdown', onPointer);    // 간단 시야는 화면 누르기도 받음
 })();
+
+/* ── 판독문으로 채우기 ─────────────────────────────────────
+   · 판독문(붙여 넣은 글·PDF·.txt)은 RP(report-parse.js)가 이 브라우저 안에서만 읽습니다. 서버로 보내지 않습니다.
+   · 원문은 저장하지 않습니다. 읽어 낸 값은 '제안'이며, 사용자가 확인·수정한 목록 값·숫자·날짜만 FU 규칙으로 검증해 기록합니다.
+   · 화면을 떠나거나 로그아웃·잠금하면 붙여 넣은 글과 제안 값을 모두 지웁니다. */
+function fuRpClear(){
+  FUS.rpSeq++; FUS.rp = null; FUS.rpMsg = ''; FUS.rpOk = false;
+  const t = fuEl('fuRpText'); if(t) t.value = '';
+  const f = fuEl('fuRpFile'); if(f){ try{ f.value = ''; }catch(e){} }
+}
+/** MRI 화면에서 함께 올린 판독문의 제안 값을 경과 관찰 확인 화면으로 넘깁니다(원문은 넘기지 않음) */
+function followupOpenReport(parsed){
+  if(!fuLogged() || FUS.busy || FUS.test) return false;
+  fuRpClear();
+  FUS.rp = parsed && parsed.ok ? parsed : null;
+  FUS.view = 'report'; FUS.msg = ''; FUS.delAsk = ''; FUS.exportAsk = false;
+  return true;
+}
+function fuRpSay(msg, ok){
+  FUS.rpMsg = msg || ''; FUS.rpOk = !!ok;
+  const el = fuEl('fuRpMsg');
+  if(el){ el.hidden = !FUS.rpMsg; el.className = ok ? 'okmsg' : 'err'; if(el.setAttribute) el.setAttribute('role', ok ? 'status' : 'alert'); el.textContent = FUS.rpMsg; }
+}
+const FU_TREND_KO = { up:'커졌다는 표현', down:'작아졌다는 표현', same:'변화가 없다는 표현' };
+function fuRpWhy(p, k){
+  const w = p && p.why && p.why[k];
+  return w ? `<span class="help fu-why">판독문: “${esc(w)}”</span>` : '<span class="help">판독문에서 찾지 못했습니다. 직접 고르거나 비워 두세요.</span>';
+}
+function fuRpPreview(){
+  const p = FUS.rp; if(!p) return '';
+  const s = fuState();
+  const loc = p.loc || s.loc, side = p.side || s.side;
+  const locOpts = FU.LOCS.map(l => [l.id, l.ko]), sideOpts = FU.SIDES.map(x => [x.id, x.ko]);
+  const curLoc = FU.LOCS.find(l => l.id === s.loc).ko, curSide = FU.SIDES.find(x => x.id === s.side).ko;
+  const ck = (id, on) => `<input type="checkbox" id="${id}"${on ? ' checked' : ''}>`;
+  const sizeVal = p.size !== null && p.size !== undefined ? String(p.size) : '';
+  const dateOk = p.date && FU.isDate(p.date) && p.date <= fuToday() ? p.date : '';
+  const trend = p.trend ? `<p class="tiny fu-rptrend">판독문에 <b>${esc(FU_TREND_KO[p.trend] || '')}</b>이 있습니다${p.prevSize ? ` (이전 ${p.prevSize} mm → 이번 ${esc(sizeVal || '—')} mm)` : ''}. 크기 변화의 의미는 담당 의사에게 확인하세요.${p.why && p.why.trend ? `<br><span class="fu-why">“${esc(p.why.trend)}”</span>` : ''}</p>` : '';
+  return `<div class="fu-rpbox">
+    <h4 class="fu-h4">읽어 낸 값 확인 <span class="tiny">(${p.found}개 찾음)</span></h4>
+    <p class="tiny">판독문과 하나씩 대조해 주세요. 틀린 값은 고치고, 저장하지 않을 항목은 체크를 끄세요. <b>판독문 원문은 저장하지 않습니다.</b></p>
+    <div class="fu-grid">
+      <div class="field"><label class="fu-rpck">${ck('fuRpUseLoc', !!p.loc && p.loc !== s.loc)} 종양 위치 바꾸기 <span class="tiny">(지금: ${esc(curLoc)})</span></label>${fuSel('fuRpLoc', loc, locOpts)}${fuRpWhy(p, 'loc')}</div>
+      <div class="field"><label class="fu-rpck">${ck('fuRpUseSide', !!p.side && p.side !== s.side)} 치우친 쪽 바꾸기 <span class="tiny">(지금: ${esc(curSide)})</span></label>${fuSel('fuRpSide', side, sideOpts)}${fuRpWhy(p, 'side')}</div>
+    </div>
+    <div class="fu-grid fu-grid3">
+      <div class="field"><label class="fu-rpck">${ck('fuRpUseMri', !!sizeVal)} MRI 크기 기록 추가 <span class="tiny">(mm)</span></label><input id="fuRpSize" type="text" inputmode="decimal" autocomplete="off" maxlength="6" value="${esc(sizeVal)}" placeholder="예: 18.5" aria-label="크기 (mm)">${fuRpWhy(p, 'size')}</div>
+      <div class="field"><label for="fuRpDate">촬영일</label>${fuDateIn('fuRpDate', dateOk, true)}${p.date && !dateOk ? '<span class="help no">판독문의 날짜가 오늘 이후라 비워 두었습니다.</span>' : fuRpWhy(p, 'date')}</div>
+    </div>
+    ${trend}
+    <p class="tiny">위치나 치우친 쪽을 바꾸면 아래 체크 구성과 정밀 시야검사 지도가 바뀔 수 있습니다.</p>
+    <div class="vf-actions"><button class="btn primary" data-fu="rpApply">확인한 값 저장</button><button class="btn ghost" data-fu="go" data-v="home">저장하지 않고 닫기</button></div>
+  </div>`;
+}
+function fuReport(){
+  return `${FU_EMERGENCY_HTML}
+  <div class="card"><div class="card-hd"><h3>판독문으로 채우기</h3><span class="right" id="fuSave" role="status" aria-live="polite"></span></div><div class="card-pad">
+    <p class="tiny">판독문은 <b>이 브라우저 안에서만</b> 읽고 서버로 보내지 않습니다. 원문은 저장하지 않으며, 아래에서 확인한 값(위치·치우친 쪽·크기·촬영일)만 암호화해 기록합니다. 값의 의미는 담당 의사의 설명이 우선입니다.</p>
+    <div class="field"><label for="fuRpFile">판독문 파일 (PDF · .txt)</label><input id="fuRpFile" type="file" accept=".pdf,.txt,application/pdf,text/plain"><span class="help">글자가 들어 있는 PDF만 읽을 수 있습니다. 사진·스캔본은 글을 복사해 아래에 붙여 넣어 주세요.</span></div>
+    <div class="field"><label for="fuRpText">또는 판독문 글 붙여 넣기</label><textarea id="fuRpText" class="fu-rptext" rows="7" maxlength="${typeof RP !== 'undefined' ? RP.MAX_TEXT : 60000}" spellcheck="false" autocomplete="off" placeholder="예) Impression: Rt. CPA meningioma, 1.8 cm, stable.  /  결론: 좌측 소뇌교각부 수막종 18 mm"></textarea><span class="help">이름·등록번호 같은 개인정보는 지우고 붙여 넣어도 됩니다.</span></div>
+    <div class="vf-actions"><button class="btn primary" data-fu="rpRead">판독문 읽기</button><button class="btn ghost" data-fu="go" data-v="home">닫기</button></div>
+    <div id="fuRpMsg" class="${FUS.rpOk ? 'okmsg' : 'err'}" role="${FUS.rpOk ? 'status' : 'alert'}"${FUS.rpMsg ? '' : ' hidden'}>${esc(FUS.rpMsg)}</div>
+    <div id="fuRpOut">${fuRpPreview()}</div>
+  </div></div>`;
+}
+function fuRpShow(){ const o = fuEl('fuRpOut'); if(o) o.innerHTML = fuRpPreview(); }
+function fuRpUse(text){
+  const r = RP.parse(text, fuToday());
+  if(!r.ok){ FUS.rp = null; fuRpShow(); return fuRpSay(r.error, false); }
+  FUS.rp = r; fuRpShow();
+  fuRpSay(`판독문에서 ${r.found}개 항목을 찾았습니다. 아래 값을 판독문과 대조한 뒤 저장해 주세요.`, true);
+}
+function fuRpRead(){
+  if(typeof RP === 'undefined') return fuRpSay('판독문 읽기 기능을 불러오지 못했습니다. 새로고침해 주세요.', false);
+  FUS.rpSeq++;
+  fuRpUse(fuVal('fuRpText'));
+}
+async function fuRpFile(input){
+  const file = input && input.files && input.files[0]; if(!file || typeof RP === 'undefined') return;
+  const seq = ++FUS.rpSeq, acc = S.acc;
+  FUS.rp = null; fuRpShow(); fuRpSay('판독문 파일을 읽는 중…', true);
+  const r = await RP.readFile(file);
+  if(seq !== FUS.rpSeq || FUS.dead || S.acc !== acc || FUS.view !== 'report') return;   // 그 사이 화면을 떠났거나 다른 파일을 골랐으면 버림
+  try{ input.value = ''; }catch(e){}
+  if(!r.ok) return fuRpSay(r.error, false);
+  const t = fuEl('fuRpText'); if(t) t.value = r.text.slice(0, 60000);   // 꺼낸 글을 보여 주어 직접 확인·수정할 수 있게
+  fuRpUse(r.text);
+}
+function fuRpApply(){
+  const p = FUS.rp; if(!p) return fuRpSay('먼저 판독문을 읽어 주세요.', false);
+  const on = id => { const e = fuEl(id); return !!(e && e.checked); };
+  const useLoc = on('fuRpUseLoc'), useSide = on('fuRpUseSide'), useMri = on('fuRpUseMri');
+  if(!useLoc && !useSide && !useMri) return fuRpSay('저장할 항목을 하나 이상 체크해 주세요.', false);
+  // 모두 검증한 뒤 한 번에 바꿉니다 — 하나라도 틀리면 아무것도 바꾸지 않음
+  let st = S.followup; const done = [];
+  const step = (r, label) => { if(!r.ok) throw new Error(r.error || '입력을 확인해 주세요.'); st = r.state; done.push(label); };
+  try{
+    if(useLoc) step(FU.setLoc(st, fuVal('fuRpLoc')), '종양 위치');
+    if(useSide) step(FU.setSide(st, fuVal('fuRpSide')), '치우친 쪽');
+    if(useMri){
+      const r = FU.addMri(st, fuVal('fuRpDate'), fuVal('fuRpSize'), fuToday());
+      step(r, r.ok && r.replaced ? 'MRI 크기(같은 촬영일 값 바꿈)' : 'MRI 크기 기록');
+    }
+  }catch(e){ return fuRpSay(e.message + ' 아무것도 저장하지 않았습니다.', false); }
+  fuRpClear(); FUS.view = 'home';
+  fuApply({ ok:true, state:st }, `판독문에서 확인한 값을 저장했습니다: ${done.join(' · ')}.`);
+}

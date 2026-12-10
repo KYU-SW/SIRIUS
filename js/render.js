@@ -39,7 +39,9 @@ function renderAll(){
       <span class="track"><span class="fill" style="width:${(c.p*100).toFixed(1)}%"></span></span>
       <span class="pct mono">${(c.p*100).toFixed(0)}%</span>
     </div>`).join('');
-  $('questions').innerHTML = buildQuestions(a, R, S.compared).map(q=>`<li>${esc(q)}</li>`).join('');
+  const extraQ = typeof reportQuestions === 'function' ? reportQuestions() : [];   // 판독문을 함께 올렸으면 그 값으로 만든 질문
+  $('questions').innerHTML = buildQuestions(a, R, S.compared).concat(extraQ).map(q=>`<li>${esc(q)}</li>`).join('');
+  if(typeof renderReportCard === 'function') renderReportCard();
   $('checkBox').hidden = false;
   $('saveScan').disabled = S.guest || !S.src;
   $('scanLabel').textContent = `${S.scans.length+1}차 분석 · ${new Date().toLocaleDateString('ko-KR')}`;
