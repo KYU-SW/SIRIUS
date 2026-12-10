@@ -167,3 +167,30 @@ test('판독문 모듈: 네트워크·브라우저 저장소·eval·HTML 조작�
   }
   assert.doesNotMatch(SRC, /innerHTML|document\./, '읽기 모듈은 DOM 을 만지지 않음');
 });
+
+/* 병원 판독지처럼 꾸민 합성 판독문 5종(머리말·생년월일·비교검사·절편 두께·편위·영문 날짜 포함) */
+const REAL = {
+ "r1": "영상의학과 판독 결과지\n등록번호: 00000000   성명: 합성환자   성별/나이: F/56   생년월일: 1969-04-12\n검사명: MRI Brain (Gd enhanced)\n검사일시: 2025-09-18 14:22    판독일시: 2025-09-19 09:10\n비교검사: Brain MRI 2025-03-10\n\n[Findings]\nAn extra-axial, dural-based homogeneously enhancing mass is noted at the left\ncerebellopontine angle, measuring about 2.1 x 1.7 x 1.9 cm (previously 1.9 x 1.6 cm).\nDural tail sign (+). Mild compression of left middle cerebellar peduncle.\nNo hydrocephalus. No midline shift.\nSlice thickness: 3 mm.\n\n[Conclusion]\n1. Left CPA meningioma, slightly increased in size compared with prior study.\n2. No other remarkable finding.\n\n판독의: 합성의사 / 영상의학과 전문의\n",
+ "r2": "판독소견\n검사일자 : 2024.06.03\n검사명 : Brain MRI (조영증강)\n\n소견:\n우측 전두부 원개부(convexity)에 경막에 붙은 약 14 mm 크기의 균일하게 조영증강되는 종괴가 관찰됨.\n주변 부종은 뚜렷하지 않음. 정중선 편위 없음.\n이전 검사(2023.06.01)와 비교하여 크기 변화 없음.\n\n결론:\nRt. frontal convexity meningioma, 1.4 cm, no interval change.\n",
+ "r3": "EXAM: MRI BRAIN WITH AND WITHOUT CONTRAST\nDATE OF EXAM: 01/15/2025\nCLINICAL HISTORY: Follow-up meningioma.\nCOMPARISON: 07/12/2024.\nFINDINGS: There is a 28 mm enhancing extra-axial mass arising from the planum sphenoidale / tuberculum sellae, at midline, abutting the optic chiasm. Previously measured 26 mm.\nIMPRESSION: Tuberculum sellae meningioma at midline, slightly enlarged (28 mm, previously 26 mm). Recommend follow-up MRI.\n",
+ "r4": "결과보고\n검사일: 2025년 2월 7일\n뇌 MRI 상 대뇌겸 좌측에 붙은 parasagittal meningioma 가 있으며 크기는 32×25mm 로 측정됨. 상시상정맥동 침범 의심.\n결론) 좌측 시상동 옆 수막종, 3.2 cm, 이전보다 커짐.\n",
+ "r5": "검사일 2025-11-02\nRt. cavernous sinus meningioma, encasing the right ICA, about 18 mm. Stable compared with previous MRI (2025-05-01).\n"
+};
+const REAL_EXP = {"r1": ["cpa", "left", 21, 19, "2025-09-18", "up"], "r2": ["convexity", "right", 14, null, "2024-06-03", "same"], "r3": ["sellar", "mid", 28, 26, "2025-01-15", "up"], "r4": ["parasagittal", "left", 32, null, "2025-02-07", "up"], "r5": ["cavernous", "right", 18, null, "2025-11-02", "same"]};
+test('병원 판독지 형식 5종: 위치·쪽·크기·이전 크기·검사일·변화를 모두 맞게 읽는다', () => {
+  for(const [k, txt] of Object.entries(REAL)){
+    const r = parse(txt, '2026-12-11');
+    assert.deepEqual([r.loc, r.side, r.size, r.prevSize, r.date, r.trend], REAL_EXP[k], k);
+  }
+});
+
+test('PDF 줄바꿈으로 끊긴 영문 문장(단위·Stable 이 다음 줄)도 이어 읽고, 영문 날짜 표기를 읽는다', () => {
+  let r = parse('Lt. CPA mass measuring 2.1 x 1.7 cm (previously 1.9 x 1.6\ncm).\nIt is meningioma.');
+  assert.equal(r.size, 21); assert.equal(r.prevSize, 19);
+  r = parse('Rt. cavernous sinus meningioma about 18 mm. Stable\ncompared with previous MRI.');
+  assert.equal(r.trend, 'same');
+  assert.equal(parse('DATE OF EXAM: 01/15/2025\nCPA meningioma 2 cm').date, '2025-01-15');
+  assert.equal(parse('Exam date: 25/03/2025\nCPA meningioma 2 cm').date, '2025-03-25');
+  assert.equal(parse('Exam date: Mar 4, 2025\nCPA meningioma 2 cm').date, '2025-03-04');
+  assert.equal(parse('Exam date: 4-Mar-2025\nCPA meningioma 2 cm').date, '2025-03-04');
+});

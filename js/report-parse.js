@@ -57,6 +57,7 @@ const RP = (() => {
 
   /** 판독문을 문장 단위로 나눕니다(줄바꿈·마침표·번호 목록). 숫자 사이 마침표(2.3 cm, Rt. CPA)는 자르지 않습니다. */
   function sentences(text){
+    text = text.replace(/([^.:;)\]\n])[ \t]*\n(?=[a-z(])/g, '$1 ');   // PDF 줄바꿈으로 끊긴 영문 문장(다음 줄이 소문자로 시작)은 이어 붙임
     return text.split(/\n+|(?<=[^\d\s(rRlL][a-z가-힣)])\.\s+(?=[A-Z가-힣0-9])|(?<=[다요음함됨])\.\s*/).map(s => s.trim()).filter(Boolean);
   }
   function clip(s, at, len){
@@ -126,7 +127,7 @@ const RP = (() => {
     // PDF 는 문장 중간에서 줄이 바뀌는 일이 많아, 종양 문장에 크기가 없으면 바로 다음 줄까지 이어서 봅니다
     const withNext = s => { const i = sents.indexOf(s); return i >= 0 && i + 1 < sents.length ? s + ' ' + sents[i + 1] : s; };
     for(const s of order){ if(!cur && (s === (loc && loc.sent) || TUMOR_RE.test(s) || /size|크기|measur|직경|지름/i.test(s))) cur = pick(s, { prev:false }) || pick(withNext(s), { prev:false }); }
-    for(const s of order){ if(!prev) prev = pick(s, { prev:true }); }
+    for(const s of order){ if(!prev) prev = pick(s, { prev:true }) || pick(withNext(s), { prev:true }); }
     return { cur, prev };
   }
   /** 날짜 표기: 2025-03-14 · 2025.03.14 · 2025/3/14 · 2025년 3월 14일 · 20250314 */
@@ -137,6 +138,18 @@ const RP = (() => {
       const v = m[1] ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : `${m[4]}-${m[5]}-${m[6]}`;
       if(isDate(v)) out.push({ v, at:m.index, len:m[0].length });
     }
+    // 영문 판독지: 01/15/2025 (월/일/연, 앞 숫자가 12보다 크면 일/월/연) · Jan 15, 2025 · 15 Jan 2025 · 15-Jan-2025
+    for(const m of s.matchAll(/(?<![\d./-])(\d{1,2})[./-](\d{1,2})[./-](20\d{2})(?![\d./-])/g)){
+      let a = +m[1], b = +m[2]; if(a > 12){ [a, b] = [b, a]; }
+      const v = `${m[3]}-${pad(a)}-${pad(b)}`;
+      if(isDate(v)) out.push({ v, at:m.index, len:m[0].length });
+    }
+    const MON = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+    for(const m of s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2})\b|\b(\d{1,2})[\s-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s-]+(20\d{2})\b/gi)){
+      const v = m[1] ? `${m[3]}-${pad(MON[m[1].toLowerCase()])}-${pad(m[2])}` : `${m[6]}-${pad(MON[m[5].toLowerCase()])}-${pad(m[4])}`;
+      if(isDate(v)) out.push({ v, at:m.index, len:m[0].length });
+    }
+    out.sort((x, y) => x.at - y.at);
     return out;
   }
   function findDate(lines, today){
@@ -161,7 +174,7 @@ const RP = (() => {
   }
   function findTrend(sents){
     for(const s of sents){
-      if(!TUMOR_RE.test(s) && !/size|크기/i.test(s)) continue;
+      if(!TUMOR_RE.test(s) && !/size|크기|compar|비교|prior|previous|이전/i.test(s)) continue;   // "Stable compared with previous MRI." 처럼 따로 쓴 문장도 봄
       for(const t of TREND_RULES){
         const m = t.re.exec(s);
         if(m) return { id:t.id, at:m.index, len:m[0].length, sent:s };

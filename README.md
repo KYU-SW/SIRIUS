@@ -9,7 +9,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-20+-7AB2E6?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=11254F)
 ![Python](https://img.shields.io/badge/Python-3.11+-5B8FCF?style=for-the-badge&logo=python&logoColor=white&labelColor=11254F)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EfficientNet--B0-3F6FAE?style=for-the-badge&logo=pytorch&logoColor=white&labelColor=11254F)
-![Tests](https://img.shields.io/badge/JS%20tests-254%20passed-2A4F8A?style=for-the-badge&labelColor=11254F)
+![Tests](https://img.shields.io/badge/JS%20tests-256%20passed-2A4F8A?style=for-the-badge&labelColor=11254F)
 ![Status](https://img.shields.io/badge/status-학습·시연용-1C3A6E?style=for-the-badge&labelColor=11254F)
 
 [**웹 화면**](#️-웹-화면) · [**연구 배경**](#1-연구-배경) · [**연구 목적**](#2-연구-목적) · [**근거**](#3-근거) · [**수치**](#4-근거-자료-수치화) · [**모델 검증**](#4-3-영상-보기참고용-유형-분류-모델-수치) · [**결론**](#5-결론-모델-개발은-v10에서-마무리합니다) · [**실행 방법**](#-실행-및-개발-안내) · [**팀원**](#-팀원-및-역할)
@@ -286,7 +286,7 @@ EANO 가이드라인은 MRI를 수막종의 추정 진단에 사용하며, 조�
 | 간단 시야 체크 | **한 눈씩 4방향** |
 | 정밀 시야 지도 (기본 / 안장결절) | **28점 / 34점** (눈마다) |
 | 진료 요약 출력 | **A4 1페이지** |
-| JavaScript 회귀 테스트 | **254개 통과** (`npm test`, 2026-12-11 재실행 확인) |
+| JavaScript 회귀 테스트 | **256개 통과** (`npm test`, 2026-12-11 재실행 확인) |
 | Python 단위 테스트 | **37개** (모델 검증·개인정보 처리, GitHub Actions에서 실행) |
 | 실제 브라우저 검증 화면 | **데스크톱 + 390px 모바일** |
 
